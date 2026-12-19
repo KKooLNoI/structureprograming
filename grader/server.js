@@ -7,6 +7,9 @@ const { grade } = require('./judge');
 const PORT = Number(process.env.PORT) || 3000;
 // โค้ดของผู้ส่งถูกคอมไพล์และรันบนเครื่องนี้ จึง bind เฉพาะ localhost เป็นค่าเริ่มต้น
 const HOST = process.env.HOST || '127.0.0.1';
+// หน้าเว็บบนโดเมนอื่น (เช่น Vercel) ที่อนุญาตให้เรียก API: ตั้ง ALLOWED_ORIGIN=https://ชื่อ.vercel.app (หลายค่าคั่นด้วย ,) หรือ * เพื่ออนุญาตทุกที่
+const ORIGINS = (process.env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
+const RATE_PER_MIN = Number(process.env.RATE_PER_MIN) || 20;
 const DATA = path.join(__dirname, 'problems', 'data.json');
 const PUB = path.join(__dirname, 'public');
 
@@ -17,6 +20,27 @@ const byId = id => problems.find(p => p.id === id);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+
+function cors(req, res) {
+  const o = req.headers.origin;
+  if (o && (ORIGINS.includes('*') || ORIGINS.includes(o))) {
+    res.setHeader('Access-Control-Allow-Origin', ORIGINS.includes('*') ? '*' : o);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+}
+
+// จำกัดจำนวนการส่งตรวจต่อ IP ต่อนาที (ในหน่วยความจำ)
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now();
+  const arr = (hits.get(ip) || []).filter(t => now - t < 60000);
+  arr.push(now); hits.set(ip, arr);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(t => now - t < 60000)) hits.delete(k);
+  return arr.length > RATE_PER_MIN;
+}
+const clientIp = req => req.headers['fly-client-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
 
 // จำกัดจำนวนงานที่ตรวจพร้อมกัน
 let running = 0; const waiting = [];
@@ -36,6 +60,9 @@ function body(req, max = 400000) {
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
+    cors(req, res);
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+    if (url.pathname === '/healthz') return json(res, 200, { ok: true });
     if (req.method === 'GET' && url.pathname === '/api/problems') {
       return json(res, 200, problems.map(p => ({ id: p.id, week: p.week, no: p.no, title: p.title, tests: p.tests.length })));
     }
@@ -51,6 +78,7 @@ http.createServer(async (req, res) => {
       });
     }
     if (req.method === 'POST' && url.pathname === '/api/submit') {
+      if (limited(clientIp(req))) return json(res, 429, { error: `ส่งถี่เกินไป (สูงสุด ${RATE_PER_MIN} ครั้งต่อนาที) รอสักครู่แล้วลองใหม่` });
       let data;
       try { data = JSON.parse(await body(req)); } catch (e) { return json(res, 400, { error: 'ข้อมูลไม่ถูกต้อง' }); }
       const p = byId(data.problemId);

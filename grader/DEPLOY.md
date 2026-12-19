@@ -1,0 +1,30 @@
+# Deploy: ตัวตรวจบน Fly.io + หน้าเว็บบน Vercel
+
+## 1) ตัวตรวจบน Fly.io
+ทำในเทอร์มินัลบนเครื่องคุณ (ต้องสมัคร Fly.io และผูกบัตรก่อน)
+
+```bash
+curl -L https://fly.io/install.sh | sh      # ติดตั้ง flyctl (Windows: iwr https://fly.io/install.ps1 -useb | iex)
+fly auth login
+cd grader
+fly launch --no-deploy --copy-config        # ถามชื่อแอป ใช้ fly.toml ที่มีอยู่
+fly deploy
+```
+
+เสร็จแล้วจะได้ URL เช่น `https://ชื่อแอป.fly.dev` ลองเปิด `https://ชื่อแอป.fly.dev/healthz` ควรได้ `{"ok":true}`
+(ตอนนี้หน้าเว็บก็เปิดที่ URL นี้ได้เลยด้วย เพราะตัวตรวจให้บริการหน้าเว็บในตัว)
+
+## 2) หน้าเว็บบน Vercel
+1. แก้ `grader/public/config.js` ให้เป็น `window.API_BASE = 'https://ชื่อแอป.fly.dev';` แล้ว commit/push
+2. Vercel → Add New Project → เลือก repo นี้ → ตั้ง **Root Directory = `grader/public`** → Framework: Other → Deploy
+3. นำโดเมน Vercel ที่ได้ (เช่น `https://xxx.vercel.app`) ไปใส่ `ALLOWED_ORIGIN` ใน `fly.toml` แล้ว `fly deploy` อีกครั้ง
+   (ถ้าไม่ตั้ง เบราว์เซอร์จะบล็อกการเรียก API ข้ามโดเมน)
+
+## ปรับแต่ง
+- `min_machines_running = 1` ใน `fly.toml` = ไม่หลับเลย (เสียค่าเครื่องตลอดเวลา) ค่าเริ่มต้น 0 = หยุดเมื่อไม่มีคนใช้ ครั้งแรกที่เข้าจะช้าไม่กี่วินาที
+- `RATE_PER_MIN` = จำนวนครั้งที่ส่งตรวจได้ต่อ IP ต่อนาที (ค่าเริ่มต้น 20)
+- เพิ่ม/แก้โจทย์: แก้ `problems/src/*.txt` แล้ว `fly deploy` ใหม่
+
+## ความปลอดภัย (อ่านก่อนเปิดให้คนอื่นใช้)
+ใครมีลิงก์ก็ส่งโค้ด C มารันบนเครื่อง Fly ได้ มีการกั้นไว้: รันด้วยผู้ใช้ไม่มีสิทธิ์พิเศษ, จำกัดเวลา/หน่วยความจำ/จำนวน process/ขนาดไฟล์, ไม่ส่ง environment ของเซิร์ฟเวอร์ให้โปรแกรม, จำกัดจำนวนครั้งต่อ IP
+แต่ยังไม่ได้ปิดการเข้าเครือข่ายของโปรแกรมที่ถูกส่งมา และเครื่อง Fly แต่ละเครื่องแยกเป็น VM ของตัวเอง ไม่ควรเก็บ secret อื่นไว้ในแอปนี้

@@ -1,0 +1,29 @@
+# เปลี่ยน app เป็นชื่อที่ไม่ซ้ำใคร หรือให้ `fly launch --no-deploy --copy-config` ถามชื่อให้
+app = "c-lab-grader"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  # ใส่โดเมน Vercel ของคุณ (หลายค่าคั่นด้วย ,) เช่น https://c-lab-grader.vercel.app
+  ALLOWED_ORIGIN = "https://c-lab-grader.vercel.app"
+  RATE_PER_MIN = "20"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"   # หยุดเครื่องเมื่อไม่มีคนใช้ (ประหยัด) แล้วตื่นเองเมื่อมีคนเข้า
+  auto_start_machines = true
+  min_machines_running = 0      # ตั้งเป็น 1 ถ้าอยากให้ไม่หลับเลย (เสียค่าใช้จ่ายตลอดเวลา)
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

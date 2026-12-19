@@ -10,8 +10,9 @@ const closedWeeks = new Set(store.get('closed', []));
 
 const TEMPLATE = '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
 
+const API = (window.API_BASE || '').replace(/\/$/, '');
 async function api(path, opt) {
-  const r = await fetch(path, opt);
+  const r = await fetch(API + path, opt);
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;

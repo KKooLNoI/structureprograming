@@ -55,7 +55,8 @@ function staticChecks(code, problem) {
 function exec(cmd, args, { input = '', timeout = 2000, cwd, shell = false } = {}) {
   return new Promise(resolve => {
     const t0 = Date.now();
-    const child = spawn(cmd, args, { cwd, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    // ไม่ส่ง environment ของเซิร์ฟเวอร์ (เช่น secret) ให้โปรแกรมของผู้ส่ง
+    const child = spawn(cmd, args, { cwd, detached: true, stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: process.env.PATH, LANG: 'C.UTF-8', HOME: cwd || '/tmp' } });
     let out = '', err = '', killed = null, done = false;
     const kill = why => {
       if (killed) return;
@@ -86,7 +87,7 @@ async function compile(code, dir) {
 }
 
 async function runCase(dir, tc, timeout) {
-  const sh = 'ulimit -v 524288; ulimit -f 2048; exec ./main';
+  const sh = 'ulimit -v 524288; ulimit -f 2048; ulimit -u 256; ulimit -c 0; exec ./main';
   const r = await exec('bash', ['-c', sh], { cwd: dir, input: tc.input, timeout });
   let verdict = 'AC';
   if (r.killed === 'TLE') verdict = 'TLE';
