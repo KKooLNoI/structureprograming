@@ -1,0 +1,111 @@
+##### 1
+=== title
+แสดงชื่อภาควิชา
+=== statement
+เขียนโปรแกรมแสดงผลดังนี้ (ไม่มี input)
+
+Department of Computer Science and Information Sciences
+=== ref
+#include <stdio.h>
+int main(void){ printf("Department of Computer Science and Information Sciences\n"); return 0; }
+=== test
+
+##### 2
+=== title
+สี่เหลี่ยมดาว 4x4
+=== statement
+เขียนโปรแกรมแสดงผลดังรูป (ไม่มี input)
+
+****
+****
+****
+****
+=== ref
+#include <stdio.h>
+int main(void){ for(int i=0;i<4;i++) printf("****\n"); return 0; }
+=== test
+
+##### 3
+=== title
+สามเหลี่ยม * และ +
+=== statement
+เขียนโปรแกรมแสดงผลดังรูป (ไม่มี input)
+
+*+++
+**++
+***+
+****
+=== ref
+#include <stdio.h>
+int main(void){ printf("*+++\n**++\n***+\n****\n"); return 0; }
+=== test
+
+##### 4
+=== title
+พีระมิด * และ +
+=== statement
+เขียนโปรแกรมแสดงผลดังรูป (ไม่มี input)
+
++++*+++
+++***++
++*****+
+*******
+=== ref
+#include <stdio.h>
+int main(void){ printf("+++*+++\n++***++\n+*****+\n*******\n"); return 0; }
+=== test
+
+##### 5
+=== title
+แสดงข้อความ I love KMUTNB
+=== statement
+เขียนโปรแกรมแสดงข้อความต่อไปนี้ (รวมเครื่องหมาย " ด้วย)
+
+"I love KMUTNB"
+=== ref
+#include <stdio.h>
+int main(void){ printf("\"I love KMUTNB\"\n"); return 0; }
+=== test
+
+##### 6
+=== title
+แสดงข้อความ 4 บรรทัด
+=== statement
+เขียนโปรแกรมแสดงข้อความดังนี้
+
+KOR ma di KUB
+ONE TO ONE
+I get Grade F
+Election Cheat in TH
+=== ref
+#include <stdio.h>
+int main(void){ printf("KOR ma di KUB\nONE TO ONE\nI get Grade F\nElection Cheat in TH\n"); return 0; }
+=== test
+
+##### 7
+=== title
+เครื่องหมายคำพูดและ backslash
+=== statement
+เขียนโปรแกรมแสดงข้อความดังนี้ (ระวังเครื่องหมาย ' " และ \)
+
+'10 / 2 = 5'
+"21 - 20 = 1"
+\Who \are \YoU.
+=== ref
+#include <stdio.h>
+int main(void){ printf("'10 / 2 = 5'\n\"21 - 20 = 1\"\n\\Who \\are \\YoU.\n"); return 0; }
+=== test
+
+##### 8
+=== title
+ข้อความมีเครื่องหมายคำพูด
+=== statement
+เขียนโปรแกรมแสดงข้อความดังนี้
+
+You "GOOD BOY"
+I 'BAD boy'
+=== ref
+#include <stdio.h>
+int main(void){ printf("You \"GOOD BOY\"\nI 'BAD boy'\n"); return 0; }
+=== test
+
