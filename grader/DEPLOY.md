@@ -34,3 +34,13 @@ fly deploy
 2. New → Blueprint → เลือก repo นี้ branch ที่มี `render.yaml` → Apply
 3. รอ build เสร็จ ได้ URL เช่น `https://c-lab-grader.onrender.com` เปิดใช้ได้เลย (ตัวตรวจให้บริการหน้าเว็บในตัว ไม่ต้องใช้ Vercel)
 แผนฟรีจะหลับเมื่อไม่มีคนใช้ ~15 นาที ครั้งแรกที่เข้าหลังจากนั้นรอประมาณ 30-60 วินาที
+
+## โหมดของหน้าเว็บ
+- **วาง output เทียบ** (ทำงานได้ทุกที่ รวมถึง Vercel ที่เป็นไฟล์ static ไม่ต้องมีเซิร์ฟเวอร์): นักเรียนรันโค้ดเองบนเครื่อง แล้ววาง output ให้เว็บเทียบ ข้อจำกัด: ไม่ตรวจชื่อฟังก์ชัน/ข้อห้ามใช้ loop และเฉลยอยู่ใน `problems-static.json` (ใครเปิด DevTools ก็เห็น)
+- **ส่งโค้ดให้ตรวจ**: จะขึ้นเองเมื่อหน้าเว็บต่อกับตัวตรวจได้ (Render/Fly/รันเอง) หน้าเว็บเช็คจาก `/healthz`
+
+### ใช้ Vercel (ฟรี ไม่ต้องมีเซิร์ฟเวอร์) — ได้โหมดวาง output
+Vercel → Add New Project → เลือก repo → Root Directory = `grader/public` → Framework: Other → Deploy
+อยากให้ Vercel มีโหมดส่งโค้ดด้วย: ตั้ง `window.API_BASE` ใน `grader/public/config.js` เป็น URL ของ Render แล้วใส่โดเมน Vercel ใน `ALLOWED_ORIGIN` ของ Render
+
+หลังแก้โจทย์ ต้องรัน `npm run build` (หรือ `npm start`) แล้ว commit `public/problems-static.json` ด้วย

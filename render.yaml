@@ -10,3 +10,6 @@ services:
     envVars:
       - key: RATE_PER_MIN
         value: "20"
+      # ใส่โดเมน Vercel ของคุณ (ถ้าจะให้หน้าเว็บบน Vercel เรียกตัวตรวจนี้) แล้วกด Save ใน Render dashboard
+      - key: ALLOWED_ORIGIN
+        sync: false

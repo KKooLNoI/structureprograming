@@ -80,6 +80,8 @@ async function main() {
   fs.rmSync(tmp, { recursive: true, force: true });
   problems.sort((a, b) => a.week - b.week || String(a.no).localeCompare(String(b.no), undefined, { numeric: true }));
   fs.writeFileSync(OUT, JSON.stringify(problems));
+  // ไฟล์สำหรับหน้าเว็บ (โหมดวาง output ตรวจในเบราว์เซอร์ ไม่ต้องมีเซิร์ฟเวอร์) — มีเฉลย output ของทุก test case
+  fs.writeFileSync(path.join(__dirname, '..', 'public', 'problems-static.json'), JSON.stringify(problems));
   const weeks = {};
   problems.forEach(p => { weeks[p.week] = (weeks[p.week] || 0) + 1; });
   console.log(`built ${problems.length} problems:`, Object.entries(weeks).map(([w, n]) => `W${w}=${n}`).join(' '));

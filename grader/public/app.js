@@ -5,7 +5,7 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-let problems = [], current = null, progress = store.get('progress', {});
+let problems = [], current = null, judgeOn = false, progress = store.get('progress', {});
 const closedWeeks = new Set(store.get('closed', []));
 
 const TEMPLATE = '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
@@ -55,8 +55,11 @@ $('#list').addEventListener('click', e => {
 $('#q').addEventListener('input', renderList);
 
 async function openProblem(id) {
-  const p = await api('/api/problems/' + id);
-  current = p;
+  const full = problems.find(x => x.id === id);
+  if (!full) return;
+  const p = Object.assign({}, full, { require: full.require || [], forbid: full.forbid || [], timeout: full.timeout || 2,
+    samples: full.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output })), tests: full.tests.length });
+  current = p; current.all = full.tests;
   location.hash = id;
   renderList();
   const saved = localStorage.getItem('code:' + id);
@@ -69,7 +72,9 @@ async function openProblem(id) {
       <div class="stmt">${esc(p.statement)}</div>
       ${p.samples.map((s, i) => `<div class="samples"><div><b>ตัวอย่าง Input ${i + 1}</b><pre>${esc(s.input)}</pre></div><div><b>Output</b><pre>${esc(s.output)}</pre></div></div>`).join('')}
     </div>
-    <div class="card">
+    <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}">วาง output เทียบ</button></div>
+    <div class="card" id="paneOut" ${judgeOn ? 'hidden' : ''}>${pasteHtml(current)}</div>
+    <div class="card" id="paneCode" ${judgeOn ? '' : 'hidden'}>
       <div class="drop" id="drop">ลากไฟล์ <b>.c</b> มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
       <input type="file" id="file" accept=".c,text/plain" hidden>
       <div class="editor"><pre class="gutter" id="gutter">1</pre><textarea id="code" spellcheck="false" wrap="off" placeholder="เขียนหรือวางโค้ด C ที่นี่ แล้วกด ส่งตรวจ (Ctrl+Enter)"></textarea></div>
@@ -77,6 +82,10 @@ async function openProblem(id) {
     </div>
     <div id="result"></div>`;
   const code = $('#code');
+  const setTab = out => { $('#paneOut').hidden = !out; $('#paneCode').hidden = out; $('#result').innerHTML = ''; $('#tabOut').classList.toggle('on', out); if ($('#tabCode')) $('#tabCode').classList.toggle('on', !out); };
+  $('#tabOut').addEventListener('click', () => setTab(true));
+  if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
+  bindPaste(current);
   code.value = saved != null ? saved : TEMPLATE;
   code.addEventListener('input', () => localStorage.setItem('code:' + id, code.value));
   const gutter = $('#gutter');
@@ -154,8 +163,62 @@ function renderResult(r) {
   return h + '</div>';
 }
 
+// เทียบ output ในเบราว์เซอร์ (เหมือน judge.js)
+const normLines = t => t.replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/[ \t]+$/g, '')).join('\n').replace(/\n+$/g, '');
+const toks = t => t.split(/\s+/).filter(Boolean);
+function same(exp, act, mode) {
+  if (mode === 'float') {
+    const a = toks(exp), b = toks(act);
+    return a.length === b.length && a.every((t, i) => {
+      if (t === b[i]) return true;
+      const x = Number(t), y = Number(b[i]);
+      return Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= 1e-5 * Math.max(1, Math.abs(x));
+    });
+  }
+  if (mode === 'tokens') { const a = toks(exp), b = toks(act); return a.length === b.length && a.every((t, i) => t === b[i]); }
+  return normLines(exp) === normLines(act);
+}
+
 (async () => {
-  problems = await api('/api/problems');
+  problems = await (await fetch('problems-static.json')).json();
+  try { const h = await fetch(API + '/healthz', { cache: 'no-store' }); judgeOn = h.ok && (await h.json()).ok === true; } catch (e) { judgeOn = false; }
   renderList();
   if (location.hash.length > 1) openProblem(location.hash.slice(1)).catch(() => {});
 })();
+
+function pasteHtml(p) {
+  return `<div class="hint">รันโปรแกรมของคุณบนเครื่องตัวเองด้วย input ของแต่ละ test แล้ววาง output ลงช่อง จากนั้นกด "ตรวจ output"
+    ${p.require.length || p.forbid.length ? '<br><b>หมายเหตุ:</b> โหมดนี้ไม่ได้ตรวจชื่อฟังก์ชัน/ข้อห้ามใช้คำสั่ง (ต้องตรวจเองหรือใช้โหมดส่งโค้ด)' : ''}</div>
+    <div class="cases">${p.all.map((t, i) => `<div class="pcase" data-i="${i}">
+      <div class="phead"><span class="tag">Test ${i + 1}${t.sample ? ' (ตัวอย่าง)' : ''}</span><span class="pres"></span><button class="ghost cp" type="button">คัดลอก input</button></div>
+      <div class="pgrid"><div><b>Input</b><pre>${esc(t.input)}</pre></div><div><b>output ของคุณ</b><textarea class="pout" spellcheck="false" placeholder="วาง output ที่นี่"></textarea></div></div>
+      <div class="pexp" hidden><b>Expected</b><pre>${esc(t.output)}</pre></div></div>`).join('')}</div>
+    <div class="row"><button class="go" id="checkOut">ตรวจ output</button><span class="fname" id="outSum"></span></div>`;
+}
+
+function bindPaste(p) {
+  const saveKey = 'out:' + p.id;
+  const saved = store.get(saveKey, []);
+  document.querySelectorAll('.pcase').forEach(el => {
+    const i = Number(el.dataset.i), ta = el.querySelector('.pout');
+    ta.value = saved[i] || '';
+    ta.addEventListener('input', () => { const a = [...document.querySelectorAll('.pout')].map(x => x.value); store.set(saveKey, a); });
+    el.querySelector('.cp').addEventListener('click', e => {
+      navigator.clipboard && navigator.clipboard.writeText(p.all[i].input);
+      e.target.textContent = 'คัดลอกแล้ว'; setTimeout(() => { e.target.textContent = 'คัดลอก input'; }, 1200);
+    });
+  });
+  $('#checkOut').addEventListener('click', () => {
+    let ok = 0;
+    document.querySelectorAll('.pcase').forEach(el => {
+      const i = Number(el.dataset.i), t = p.all[i], v = el.querySelector('.pout').value;
+      const pass = v.trim() !== '' && same(t.output, v, p.compare);
+      if (pass) ok++;
+      el.querySelector('.pres').innerHTML = `<span class="tag ${pass ? 'AC' : 'WA'}">${pass ? 'AC' : v.trim() === '' ? 'ยังไม่วาง' : 'WA'}</span>`;
+      el.querySelector('.pexp').hidden = pass || v.trim() === '';
+    });
+    $('#outSum').textContent = `ผ่าน ${ok} / ${p.all.length}`;
+    progress[p.id] = { passed: ok, total: p.all.length, verdict: ok === p.all.length ? 'AC' : 'WA' };
+    store.set('progress', progress); renderList();
+  });
+}
