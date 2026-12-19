@@ -1,0 +1,457 @@
+##### 2
+=== title
+ดึงข้อมูลตามตำแหน่ง 3 4 9 8
+=== statement
+รับตัวเลข 10 ตัวเก็บใน list (array) แสดงข้อมูลที่ตำแหน่ง (index) 3 4 9 8 ตามลำดับ คั่นด้วยช่องว่าง
+=== ref
+#include <stdio.h>
+int main(void){ int a[10]; for(int i=0;i<10;i++) scanf("%d",&a[i]); printf("%d %d %d %d\n",a[3],a[4],a[9],a[8]); return 0; }
+=== sample
+7 8 9 3 1 2 10 4 5 6
+---
+3 1 6 5
+=== test
+0 1 2 3 4 5 6 7 8 9
+=== test
+9 8 7 6 5 4 3 2 1 0
+=== test
+-1 -2 -3 -4 -5 -6 -7 -8 -9 -10
+=== test
+100 200 300 400 500 600 700 800 900 1000
+=== test
+5 5 5 5 5 5 5 5 5 5
+
+##### 3
+=== title
+หาตำแหน่งของค่าใน list ที่กำหนด
+=== statement
+list คือ 7 8 9 3 1 2 10 4 5 6 รับตัวเลข 4 ตัว (ค่าระหว่าง 1 ถึง 10) แสดงตำแหน่ง (index เริ่มจาก 0) ของตัวเลขแต่ละตัวใน list คั่นด้วยช่องว่าง
+=== ref
+#include <stdio.h>
+int main(void){ int a[10]={7,8,9,3,1,2,10,4,5,6}; for(int k=0;k<4;k++){ int x,p=-1; scanf("%d",&x); for(int i=0;i<10;i++) if(a[i]==x) p=i; printf(k?" %d":"%d",p);} printf("\n"); return 0; }
+=== sample
+2 3 1 8
+---
+5 3 4 1
+=== test
+7 8 9 3
+=== test
+10 10 10 10
+=== test
+6 5 4 3
+=== test
+1 2 3 4
+=== test
+9 7 8 6
+
+##### 4
+=== title
+list เพิ่มทีละ 1
+=== statement
+รับค่า x แล้วเก็บ x, x+1, ..., x+9 ลงใน list ขนาด 10 ตัว แสดงข้อมูลที่ตำแหน่ง 0 5 8 7 4 คั่นด้วยช่องว่าง
+=== ref
+#include <stdio.h>
+int main(void){ int x,a[10]; scanf("%d",&x); for(int i=0;i<10;i++) a[i]=x+i; printf("%d %d %d %d %d\n",a[0],a[5],a[8],a[7],a[4]); return 0; }
+=== sample
+5
+---
+5 10 13 12 9
+=== test
+0
+=== test
+-5
+=== test
+100
+=== test
+1
+=== test
+-20
+
+##### 5
+=== title
+แสดงข้อมูลที่ตำแหน่งที่ระบุ
+=== statement
+รับ n แล้วรับตัวเลข n ตัวเก็บใน list จากนั้นรับตัวเลขอีก 1 ตัวเป็นตำแหน่ง (index เริ่มจาก 0) แสดงข้อมูลที่ตำแหน่งนั้น
+=== ref
+#include <stdio.h>
+int main(void){ int n,a[1000],k; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]); scanf("%d",&k); printf("%d\n",a[k]); return 0; }
+=== sample
+5
+1 2 3 4 5
+3
+---
+4
+=== test
+1
+42
+0
+=== test
+3
+9 8 7
+0
+=== test
+3
+9 8 7
+2
+=== test
+6
+-1 -2 -3 -4 -5 -6
+4
+=== test
+4
+10 20 30 40
+1
+
+##### 6
+=== title
+มากสุด น้อยสุด และผลรวมใน list
+=== statement
+รับ n แล้วรับตัวเลข n ตัวเก็บใน list แสดง ค่ามากที่สุด, ค่าน้อยที่สุด, ผลรวม (บรรทัดละค่า ตามลำดับ)
+=== ref
+#include <stdio.h>
+int main(void){ int n,a,mx,mn; long s=0; scanf("%d",&n); for(int i=0;i<n;i++){ scanf("%d",&a); if(!i||a>mx)mx=a; if(!i||a<mn)mn=a; s+=a; } printf("%d\n%d\n%ld\n",mx,mn,s); return 0; }
+=== sample
+3
+12 13 100
+---
+100
+12
+125
+=== test
+1
+5
+=== test
+4
+-1 -2 -3 -4
+=== test
+5
+0 0 0 0 0
+=== test
+6
+10 20 30 40 50 60
+=== test
+3
+7 7 7
+
+##### 7
+=== title
+เรียงลำดับน้อยไปมาก และมากไปน้อย
+=== statement
+รับ n แล้วรับตัวเลข n ตัว แสดงข้อมูลเรียงจากน้อยไปมาก 1 บรรทัด และมากไปน้อยอีก 1 บรรทัด คั่นแต่ละตัวด้วย ", " (คอมมา+ช่องว่าง)
+=== ref
+#include <stdio.h>
+int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]);
+ for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(a[j]>a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t;}
+ for(int i=0;i<n;i++) printf(i?", %d":"%d",a[i]); printf("\n");
+ for(int i=n-1;i>=0;i--) printf(i<n-1?", %d":"%d",a[i]); printf("\n"); return 0; }
+=== sample
+5
+13 5 100 9 45
+---
+5, 9, 13, 45, 100
+100, 45, 13, 9, 5
+=== test
+1
+7
+=== test
+3
+3 2 1
+=== test
+4
+-1 5 -3 0
+=== test
+6
+1 1 2 2 3 3
+=== test
+5
+5 4 3 2 1
+
+##### 8
+=== title
+ค่าเฉลี่ย (Mean) และ Median
+=== statement
+รับ n แล้วรับตัวเลขจำนวนเต็ม n ตัว แสดงค่าเฉลี่ย (ทศนิยม 2 ตำแหน่ง) และ Median
+Median: เรียงค่าจากน้อยไปมาก แล้วนำค่าที่ index = (n-1)/2 (หารจำนวนเต็ม ถ้า n เป็นคู่จึงได้ตัวน้อย ไม่ต้องหาค่าเฉลี่ย 2 ตัวกลาง)
+เช่น 3 1 2 5 -> เรียง 1 2 3 5 -> index 1 -> Median = 2
+=== ref
+#include <stdio.h>
+int main(void){ int n,a[1000]; long s=0; scanf("%d",&n); for(int i=0;i<n;i++){scanf("%d",&a[i]); s+=a[i];}
+ for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(a[j]>a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t;}
+ printf("%.2f\n%d\n",(double)s/n,a[(n-1)/2]); return 0; }
+=== sample
+4
+3 1 2 5
+---
+2.75
+2
+=== test
+1
+9
+=== test
+3
+1 2 3
+=== test
+5
+10 20 30 40 50
+=== test
+6
+-3 -2 -1 1 2 3
+=== test
+4
+100 1 1 100
+
+##### 9
+=== title
+ค้นหาใน list (MEET / MISS)
+=== statement
+รับ n แล้วรับตัวเลข n ตัวเก็บใน list จากนั้นรับตัวเลขที่ต้องการค้นหา ถ้าพบแสดง "MEET" ถ้าไม่พบแสดง "MISS"
+=== ref
+#include <stdio.h>
+int main(void){ int n,a[1000],k,f=0; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]); scanf("%d",&k); for(int i=0;i<n;i++) if(a[i]==k) f=1; puts(f?"MEET":"MISS"); return 0; }
+=== sample
+3
+1 2 3
+2
+---
+MEET
+=== sample
+3
+1 2 3
+5
+---
+MISS
+=== test
+1
+0
+0
+=== test
+5
+10 20 30 40 50
+50
+=== test
+5
+10 20 30 40 50
+10
+=== test
+4
+-1 -2 -3 -4
+4
+=== test
+2
+7 8
+9
+
+##### 10
+=== title
+Fibonacci ใน list
+=== statement
+เก็บลำดับ Fibonacci ใน list: index 0 = 0, index 1 = 1, index ถัดไป = ผลรวมของ 2 ตำแหน่งก่อนหน้า รับตำแหน่ง k แสดงค่าที่ตำแหน่งนั้น (k <= 90)
+=== ref
+#include <stdio.h>
+int main(void){ long long f[100]; f[0]=0; f[1]=1; for(int i=2;i<100;i++) f[i]=f[i-1]+f[i-2]; int k; scanf("%d",&k); printf("%lld\n",f[k]); return 0; }
+=== sample
+6
+---
+8
+=== test
+0
+=== test
+1
+=== test
+2
+=== test
+10
+=== test
+50
+=== test
+90
+
+##### 11
+=== title
+นักวิ่ง 100 เมตร (3 อันดับแรก)
+=== statement
+นักวิ่ง 10 คน รับ ID และเวลา (วินาที) ทีละบรรทัด (ID เวลา) แสดง ID ของ 3 อันดับแรกที่ใช้เวลาน้อยที่สุด ตามลำดับ บรรทัดละ ID (ไม่มีเวลาที่เท่ากัน)
+=== ref
+#include <stdio.h>
+int main(void){ int id[10]; double t[10]; for(int i=0;i<10;i++) scanf("%d %lf",&id[i],&t[i]);
+ for(int i=0;i<10;i++) for(int j=0;j<9-i;j++) if(t[j]>t[j+1]){double x=t[j];t[j]=t[j+1];t[j+1]=x;int y=id[j];id[j]=id[j+1];id[j+1]=y;}
+ for(int i=0;i<3;i++) printf("%d\n",id[i]); return 0; }
+=== sample
+1 12
+2 20
+3 14
+4 16
+5 8
+6 7
+7 11
+8 15
+9 3
+0 1
+---
+0
+9
+6
+=== test
+0 10.5
+1 11.5
+2 12.5
+3 13.5
+4 14.5
+5 15.5
+6 16.5
+7 17.5
+8 18.5
+9 19.5
+=== test
+0 19.5
+1 18.5
+2 17.5
+3 16.5
+4 15.5
+5 14.5
+6 13.5
+7 12.5
+8 11.5
+9 10.5
+=== test
+5 12.01
+6 12.02
+7 12.03
+1 13
+2 14
+3 15
+4 16
+8 17
+9 18
+0 19
+=== test
+10 9.58
+11 9.69
+12 9.79
+13 10.1
+14 10.2
+15 10.3
+16 10.4
+17 10.5
+18 10.6
+19 10.7
+=== test
+0 20
+1 19
+2 18
+3 17
+4 16
+5 15
+6 14
+7 13
+8 12
+9 11
+
+##### 12
+=== title
+ตรวจเลขบัตรประชาชน
+=== statement
+รับเลขบัตรประชาชน 13 หลัก ตรวจ Check Digit: นำ 12 หลักแรกคูณเลขประจำตำแหน่ง (13,12,...,2) รวมกัน หารเอาเศษด้วย 11 แล้วนำ 11 ลบเศษ นำหลักหน่วยของผลลัพธ์เป็น Check Digit เทียบกับหลักที่ 13
+ถูกต้องแสดง Valid ไม่ถูกต้องแสดง Invalid
+=== ref
+#include <stdio.h>
+#include <string.h>
+int main(void){ char s[64]; scanf("%63s",s); if(strlen(s)!=13){puts("Invalid");return 0;} int sum=0; for(int i=0;i<12;i++) sum+=(s[i]-'0')*(13-i); int c=(11-sum%11)%10; puts(c==s[12]-'0'?"Valid":"Invalid"); return 0; }
+=== sample
+3340100019856
+---
+Valid
+=== test
+1234567890129
+=== test
+1234567890121
+=== test
+1101700203451
+=== test
+1101700203452
+=== test
+3100600123456
+
+##### 13
+=== title
+ค่าสูงสุดและจำนวนครั้งที่ปรากฏ
+=== statement
+อ่านจำนวนเต็มบวกไปเรื่อย ๆ จนกว่าจะเจอ 0 หาค่าที่มากที่สุด และนับจำนวนครั้งที่ค่านั้นปรากฏ แสดง "ค่าสูงสุด จำนวนครั้ง" คั่นด้วยช่องว่าง
+(หมายเหตุ: ตัวอย่างใน PDF 3 5 2 5 5 0 ระบุว่านับได้ 4 แต่ในข้อมูลนั้น 5 ปรากฏ 3 ครั้ง ระบบนี้นับตามจริง)
+=== ref
+#include <stdio.h>
+int main(void){ int x,mx=0,c=0; while(scanf("%d",&x)==1&&x!=0){ if(x>mx){mx=x;c=1;} else if(x==mx) c++; } printf("%d %d\n",mx,c); return 0; }
+=== sample
+3 5 2 5 5 0
+=== test
+1 0
+=== test
+7 7 7 7 0
+=== test
+1 2 3 4 5 0
+=== test
+5 4 3 2 1 5 0
+=== test
+100 1 100 50 100 100 0
+
+##### 14
+=== title
+ค่าเช่าเครื่องไอพ่นเจ็ต
+=== statement
+สนามมี N แถว M คอลัมน์ ค่าไฟแต่ละช่องไม่เท่ากัน เครื่องไอพ่น 1 เครื่องบินได้ K ครั้ง ครั้งละใช้เชื้อเพลิง L บาท มีผู้เล่น C คน
+ค่าใช้จ่ายรวม = ผลรวมค่าไฟทุกช่อง + C*K*L  ต้องการค่าเช่าต่อคน (จำนวนเต็ม) ที่น้อยที่สุดที่ไม่ขาดทุน
+input: บรรทัด 1: N M, บรรทัด 2: L K, บรรทัด 3: C, ต่อมาอีก N บรรทัด แต่ละบรรทัดมี M จำนวน (ค่าไฟ)
+output: ค่าเช่าต่อคน
+=== ref
+#include <stdio.h>
+int main(void){ int N,M,L,K,C; long s=0,x; scanf("%d %d %d %d %d",&N,&M,&L,&K,&C); for(int i=0;i<N*M;i++){scanf("%ld",&x); s+=x;}
+ long tot=s+(long)C*K*L; printf("%ld\n",(tot+C-1)/C); return 0; }
+=== sample
+3 3
+2 1
+1
+1 1 1
+1 1 1
+1 1 1
+---
+11
+=== sample
+3 4
+3 2
+7
+1 2 3 4
+4 3 2 1
+1 1 1 1
+---
+10
+=== test
+1 1
+1 1
+1
+5
+=== test
+2 2
+10 10
+5
+100 200
+300 400
+=== test
+1 3
+5 2
+3
+3000 3000 3000
+=== test
+2 3
+7 3
+10
+1 1 1
+2 2 2
+=== test
+4 1
+100 100
+999
+1
+2
+3
+4
+

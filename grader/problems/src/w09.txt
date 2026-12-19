@@ -1,0 +1,143 @@
+##### 2
+=== title
+ปริมาตรทรงกระบอก (ฟังก์ชัน cylinder)
+=== statement
+รับจำนวนเต็มบวก r และ h (ตามลำดับ) เรียกใช้ฟังก์ชัน cylinder เพื่อคำนวณปริมาตร = π r² h (π = 3.14) แสดงผลทศนิยม 2 ตำแหน่ง
+=== options
+require=cylinder
+=== ref
+#include <stdio.h>
+double cylinder(int r,int h){ return 3.14*r*r*h; }
+int main(void){ int r,h; scanf("%d %d",&r,&h); printf("%.2f\n",cylinder(r,h)); return 0; }
+=== sample
+2 5
+---
+62.80
+=== test
+1 1
+=== test
+3 4
+=== test
+10 10
+=== test
+7 2
+=== test
+100 3
+
+##### 3
+=== title
+ความเร็ว (ฟังก์ชัน velocity)
+=== statement
+รับจำนวนเต็มบวก ระยะทาง s และเวลา t คำนวณความเร็ว v = s/t ด้วยฟังก์ชัน velocity แสดงทศนิยม 2 ตำแหน่ง
+=== options
+require=velocity
+=== ref
+#include <stdio.h>
+double velocity(int s,int t){ return (double)s/t; }
+int main(void){ int s,t; scanf("%d %d",&s,&t); printf("%.2f\n",velocity(s,t)); return 0; }
+=== sample
+100 8
+---
+12.50
+=== test
+10 3
+=== test
+1 1
+=== test
+500 20
+=== test
+7 9
+=== test
+1000 7
+
+##### 7
+=== title
+ฟังก์ชัน f(x) (ฟังก์ชัน fx)
+=== statement
+f(x) = x^2 + 2x + 3 เมื่อ x < 0 ; f(x) = 0 เมื่อ x = 0 ; f(x) = x - 2 เมื่อ x > 0
+ส่วนคำนวณอยู่ในฟังก์ชัน fx รับ x และแสดงผลอยู่ใน main ห้ามใช้ตัวแปร global (แสดงเฉพาะค่า f(x))
+=== options
+require=fx
+compare=float
+=== ref
+#include <stdio.h>
+int fx(int x){ if(x<0) return x*x+2*x+3; if(x==0) return 0; return x-2; }
+int main(void){ int x; scanf("%d",&x); printf("%d\n",fx(x)); return 0; }
+=== sample
+-3
+---
+6
+=== test
+0
+=== test
+5
+=== test
+-1
+=== test
+1
+=== test
+-10
+
+##### 8
+=== title
+ระยะห่างสองจุด 3 มิติ (Distance)
+=== statement
+รับจำนวนเต็ม 6 ตัว x1 y1 z1 x2 y2 z2 คำนวณระยะห่างด้วยฟังก์ชัน Distance แสดงทศนิยม 2 ตำแหน่ง
+=== options
+require=Distance
+=== ref
+#include <stdio.h>
+#include <math.h>
+double Distance(int a,int b,int c,int d,int e,int f){ return sqrt((double)(a-d)*(a-d)+(b-e)*(b-e)+(c-f)*(c-f)); }
+int main(void){ int a,b,c,d,e,f; scanf("%d %d %d %d %d %d",&a,&b,&c,&d,&e,&f); printf("%.2f\n",Distance(a,b,c,d,e,f)); return 0; }
+=== sample
+0 0 0 1 2 2
+---
+3.00
+=== test
+1 1 1 1 1 1
+=== test
+0 0 0 1 1 1
+=== test
+-1 -2 -3 4 5 6
+=== test
+10 20 30 40 50 60
+=== test
+0 0 0 3 4 12
+
+##### 10
+=== title
+min / max / sum ของ Array (ฟังก์ชัน)
+=== statement
+รับจำนวนเลข n แล้วรับค่าเก็บใน Array เขียนฟังก์ชัน minArray, maxArray, sumArray เพื่อหาค่าต่ำสุด ค่าสูงสุด และผลรวม แสดงผลบรรทัดละค่า (ต่ำสุด, สูงสุด, ผลรวม)
+=== options
+require=minArray,maxArray,sumArray
+=== ref
+#include <stdio.h>
+int minArray(int A[],int n){ int m=A[0]; for(int i=1;i<n;i++) if(A[i]<m) m=A[i]; return m; }
+int maxArray(int A[],int n){ int m=A[0]; for(int i=1;i<n;i++) if(A[i]>m) m=A[i]; return m; }
+int sumArray(int A[],int n){ int s=0; for(int i=0;i<n;i++) s+=A[i]; return s; }
+int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]); printf("%d\n%d\n%d\n",minArray(a,n),maxArray(a,n),sumArray(a,n)); return 0; }
+=== sample
+5
+3 21 14 8 10
+---
+3
+21
+56
+=== test
+1
+7
+=== test
+3
+-5 0 5
+=== test
+4
+1 1 1 1
+=== test
+6
+100 -100 50 -50 25 -25
+=== test
+2
+9 -9
+

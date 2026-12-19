@@ -1,0 +1,132 @@
+##### 1
+=== title
+ดอกเบี้ยทบต้น 5% ต่อปี
+=== statement
+ฝากเงิน X บาท ดอกเบี้ย 5% ต่อปี ทบต้น รับเงินฝากและจำนวนปี แสดงเงินในบัญชีเมื่อครบปี ทศนิยม 2 ตำแหน่ง (Pn = 1.05 * Pn-1)
+=== ref
+#include <stdio.h>
+int main(void){ double p; int n; scanf("%lf %d",&p,&n); for(int i=0;i<n;i++) p*=1.05; printf("%.2f\n",p); return 0; }
+=== sample
+1000
+30
+---
+4321.94
+=== test
+1000 0
+=== test
+1000 1
+=== test
+5000 10
+=== test
+250.5 5
+=== test
+100000 20
+
+##### 2
+=== title
+น้ำมันที่เหลือ (ลดลง 10% ต่อปี)
+=== statement
+ในปี 2564 ประเทศไทยมีน้ำมัน X ล้านบาร์เรล ทุกปีใช้ไป 10% รับ X และ Y (ปี) แสดงน้ำมันที่เหลือเมื่อถึงปี Y ทศนิยม 2 ตำแหน่ง
+=== ref
+#include <stdio.h>
+int main(void){ double x; int y; scanf("%lf %d",&x,&y); for(int i=2564;i<y;i++) x*=0.9; printf("%.2f\n",x); return 0; }
+=== sample
+100000
+2569
+---
+59049.00
+=== test
+100000 2564
+=== test
+100000 2565
+=== test
+500 2570
+=== test
+12345 2600
+=== test
+1 2574
+
+##### 3
+=== title
+Fibonacci กระต่าย
+=== statement
+กระต่ายเริ่มต้น 1 คู่ เมื่ออายุครบ 2 เดือนให้กำเนิดอีก 1 คู่ รับ n (เดือน) แสดงจำนวนคู่กระต่ายทั้งหมด (ลำดับ Fibonacci: F1=1, F2=1, F3=2, ...)
+=== ref
+#include <stdio.h>
+long long f(int n){ return n<=2?1:f(n-1)+f(n-2); }
+int main(void){ int n; scanf("%d",&n); printf("%lld\n",f(n)); return 0; }
+=== sample
+5
+---
+5
+=== test
+1
+=== test
+2
+=== test
+3
+=== test
+10
+=== test
+20
+=== test
+30
+
+##### 4
+=== title
+ผลบวก 1+2+...+n ด้วย recursion
+=== statement
+รับ n แสดงผลบวก 1+2+3+...+n โดยใช้ความสัมพันธ์แบบเวียนเกิด (recursion)
+=== ref
+#include <stdio.h>
+long s(int n){ return n<=0?0:n+s(n-1); }
+int main(void){ int n; scanf("%d",&n); printf("%ld\n",s(n)); return 0; }
+=== sample
+5
+---
+15
+=== test
+1
+=== test
+2
+=== test
+10
+=== test
+100
+=== test
+1000
+=== test
+5000
+
+##### 5
+=== title
+Factorial แบบ recursion (ห้ามใช้ loop)
+=== statement
+รับค่า 1 ค่า แสดง factorial ในรูปแบบ  n! = ผลลัพธ์  เช่น  3! = 6  ห้ามใช้คำสั่งวนซ้ำ (for, while, do-while) ให้ใช้ recursion
+=== options
+forbid=for,while,do
+=== ref
+#include <stdio.h>
+long f(int n){ return n<=1?1:n*f(n-1); }
+int main(void){ int n; scanf("%d",&n); printf("%d! = %ld\n",n,f(n)); return 0; }
+=== sample
+3
+---
+3! = 6
+=== sample
+5
+---
+5! = 120
+=== test
+0
+=== test
+1
+=== test
+2
+=== test
+7
+=== test
+10
+=== test
+12
+

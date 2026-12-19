@@ -1,0 +1,387 @@
+##### 1
+=== title
+เรียงเลขคู่/เลขคี่ จากมากไปน้อย
+=== statement
+รับตัวอักษร 1 ตัวก่อน: 'o' = ต้องการเลขคี่, 'e' = ต้องการเลขคู่ จากนั้นรับจำนวนเต็ม 10 ตัว
+แสดงเลขคี่ (หรือคู่) เรียงจากมากไปน้อย คั่นด้วยช่องว่าง 1 ช่อง
+ถ้าป้อนตัวอักษรอื่นให้จบโปรแกรมโดยไม่แสดงอะไร
+=== ref
+#include <stdio.h>
+int main(void){ char c; int a[10],n=0; if(scanf(" %c",&c)!=1) return 0; if(c!='o'&&c!='e') return 0;
+ for(int i=0;i<10;i++) scanf("%d",&a[i]);
+ for(int i=0;i<10;i++) for(int j=0;j<9-i;j++) if(a[j]<a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t;}
+ int first=1; for(int i=0;i<10;i++){ int odd=(a[i]%2!=0); if((c=='o')==odd){ printf(first?"%d":" %d",a[i]); first=0; } }
+ if(!first) printf("\n"); return 0; }
+=== sample
+e
+1 2 3 4 5 6 7 8 9 10
+---
+10 8 6 4 2
+=== sample
+o
+1 3 4 5 6 7 8 9 10 20
+---
+9 7 5 3 1
+=== sample
+a
+1 1 1 1 1 2 2 2 2 2
+---
+=== test
+e
+10 3 8 1 6 5 4 7 2 9
+=== test
+o
+2 4 6 8 10 12 14 16 18 20
+=== test
+e
+-2 -4 0 7 7 8 8 100 -100 3
+=== test
+o
+-1 -3 -5 7 9 11 0 2 4 5
+=== test
+x
+1 2 3 4 5 6 7 8 9 10
+
+##### 2
+=== title
+จำนวนเฉพาะที่มากที่สุด
+=== statement
+อ่านจำนวนเต็มบวกไปเรื่อย ๆ จนกว่าจะเจอ 0 หาจำนวนเฉพาะที่มีค่ามากที่สุด แสดงค่านั้น ถ้าไม่มีจำนวนเฉพาะเลยให้แสดง -1
+=== ref
+#include <stdio.h>
+int isp(int n){ if(n<2) return 0; for(int i=2;i*i<=n;i++) if(n%i==0) return 0; return 1; }
+int main(void){ int x,best=-1; while(scanf("%d",&x)==1&&x!=0){ if(isp(x)&&x>best) best=x; } printf("%d\n",best); return 0; }
+=== sample
+3 5 2 5 5 0
+---
+5
+=== sample
+103 2 4 8 9 24 53 59 111 0
+---
+103
+=== sample
+4 8 6 10 12 14 0
+---
+-1
+=== test
+0
+=== test
+1 0
+=== test
+2 0
+=== test
+97 89 83 100 0
+=== test
+7919 7907 7917 0
+
+##### 4
+=== title
+ลดทีละ 3
+=== statement
+รับตัวเลข n (มากกว่า 30) แสดง n แล้วแสดงค่าที่ลดลงทีละ 3 ไปเรื่อย ๆ จนได้ค่าน้อยกว่าหรือเท่ากับ 10 (พิมพ์ตัวที่ <= 10 ก่อนแล้วจึงหยุด) บรรทัดละค่า
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n); printf("%d\n",n); while(n>10){ n-=3; printf("%d\n",n);} return 0; }
+=== sample
+40
+---
+40
+37
+34
+31
+28
+25
+22
+19
+16
+13
+10
+=== sample
+41
+---
+41
+38
+35
+32
+29
+26
+23
+20
+17
+14
+11
+8
+=== test
+42
+=== test
+43
+=== test
+31
+=== test
+100
+=== test
+50
+
+##### 6
+=== title
+ตรวจจำนวนเฉพาะ
+=== statement
+รับจำนวนเต็ม 1 ค่า ถ้าเป็นจำนวนเฉพาะแสดง "prime number" ถ้าไม่ใช่แสดง "No prime number"
+=== ref
+#include <stdio.h>
+int main(void){ int n,p=1; scanf("%d",&n); if(n<2)p=0; for(int i=2;i*i<=n;i++) if(n%i==0){p=0;break;} puts(p?"prime number":"No prime number"); return 0; }
+=== sample
+7
+---
+prime number
+=== sample
+8
+---
+No prime number
+=== test
+2
+=== test
+1
+=== test
+0
+=== test
+97
+=== test
+100
+=== test
+7919
+
+##### 7
+=== title
+ค่าเฉลี่ยของ n จำนวน
+=== statement
+รับ n แล้วรับจำนวนทศนิยม n ตัว แสดงค่าเฉลี่ย ทศนิยม 2 ตำแหน่ง
+=== ref
+#include <stdio.h>
+int main(void){ int n; double s=0,x; scanf("%d",&n); for(int i=0;i<n;i++){scanf("%lf",&x); s+=x;} printf("%.2f\n",s/n); return 0; }
+=== sample
+3
+1.5 2.5 3.5
+---
+2.50
+=== test
+1
+7
+=== test
+4
+10 20 30 41
+=== test
+5
+-1.5 2 3 4.25 0
+=== test
+2
+1 2
+=== test
+6
+100 99 98 97 96 95
+
+##### 8
+=== title
+ค่าเฉลี่ยจนกว่าจะเจอ 0
+=== statement
+รับตัวเลขทศนิยมไปเรื่อย ๆ จนกว่าจะเจอ 0 (ไม่นับ 0) แสดงค่าเฉลี่ยของตัวเลขที่รับ ทศนิยม 2 ตำแหน่ง (รับประกันว่ามีอย่างน้อย 1 ตัวก่อน 0)
+=== ref
+#include <stdio.h>
+int main(void){ double x,s=0; int n=0; while(scanf("%lf",&x)==1&&x!=0){s+=x;n++;} printf("%.2f\n",s/n); return 0; }
+=== sample
+1 2 3 0
+---
+2.00
+=== test
+5 0
+=== test
+1.5 2.5 0
+=== test
+10 20 30 40 51 0
+=== test
+-3 3 -4 4 7 0
+=== test
+100 0 200
+
+##### 10
+=== title
+ค.ร.น. ของจำนวนเต็ม 4 ค่า
+=== statement
+รับจำนวนเต็มบวก 4 ค่า แสดงค่า ค.ร.น. (LCM)
+=== ref
+#include <stdio.h>
+long g(long a,long b){ return b?g(b,a%b):a; }
+int main(void){ long a[4],l=1; for(int i=0;i<4;i++){scanf("%ld",&a[i]); l=l/g(l,a[i])*a[i];} printf("%ld\n",l); return 0; }
+=== sample
+2 3 4 5
+---
+60
+=== test
+1 1 1 1
+=== test
+6 8 12 18
+=== test
+7 7 7 7
+=== test
+10 20 30 40
+=== test
+13 17 19 23
+
+##### 11
+=== title
+ห.ร.ม. ของจำนวนเต็ม 4 ค่า
+=== statement
+รับจำนวนเต็มบวก 4 ค่า แสดงค่า ห.ร.ม. (GCD)
+=== ref
+#include <stdio.h>
+int g(int a,int b){ return b?g(b,a%b):a; }
+int main(void){ int a,r=0; for(int i=0;i<4;i++){scanf("%d",&a); r=g(r,a);} printf("%d\n",r); return 0; }
+=== sample
+12 18 24 30
+---
+6
+=== test
+1 1 1 1
+=== test
+7 14 21 28
+=== test
+17 19 23 29
+=== test
+100 200 300 400
+=== test
+48 36 60 84
+
+##### 12
+=== title
+ผลรวมจนเจอ 0 แล้วคูณตามช่วง
+=== statement
+รับตัวเลขไปเรื่อย ๆ จนกว่าจะเจอ 0 หาผลรวม
+  ถ้าผลรวม <= 100       ให้คูณ 0.255 แล้วแสดง
+  ถ้าผลรวม > 100 ถึง 500 ให้คูณ 0.754 แล้วแสดง
+  ถ้าผลรวม > 500        ให้คูณ 1.532 แล้วแสดง
+แสดงผลทศนิยม 2 ตำแหน่ง
+=== options
+compare=float
+=== ref
+#include <stdio.h>
+int main(void){ double x,s=0; while(scanf("%lf",&x)==1&&x!=0) s+=x; double r=s<=100?s*0.255:s<=500?s*0.754:s*1.532; printf("%.2f\n",r); return 0; }
+=== sample
+50 50 0
+---
+25.50
+=== test
+0
+=== test
+100 1 0
+=== test
+200 300 0
+=== test
+200 301 0
+=== test
+1000 2000 0
+=== test
+10 20 30 0
+
+##### 15
+=== title
+ระยะทางรถยนต์
+=== statement
+บรรทัดแรก: จำนวนช่วง n  อีก n บรรทัด: ความเร็ว (กม./ชม.) และระยะเวลา (นาที) หาระยะทางรวม (กม.)
+=== options
+compare=float
+=== ref
+#include <stdio.h>
+int main(void){ int n; double v,t,s=0; scanf("%d",&n); for(int i=0;i<n;i++){scanf("%lf %lf",&v,&t); s+=v*t/60;} printf("%.2f\n",s); return 0; }
+=== sample
+3
+40 15
+60 20
+90 45
+---
+97.5
+=== test
+1
+60 60
+=== test
+2
+100 30 50 30
+=== test
+4
+10 6 20 12 30 18 40 24
+=== test
+1
+0 100
+=== test
+3
+80 90 70 45 120 15
+
+##### 16
+=== title
+กำไรขายเสื้อยืด
+=== statement
+ราคาจากโรงงาน: ซื้อไม่เกิน 100 ตัว ตัวละ 80 บาท, ตัวที่ 101-250 ตัวละ 70 บาท, ตัวที่ 251 ขึ้นไป ตัวละ 60 บาท
+ขายต่อตัวละ 100 บาท input: ยอดจองรายวัน 7 วัน (บรรทัดเดียว) output 3 บรรทัด: ค่าใช้จ่ายที่ต้องจ่ายโรงงาน, รายได้, กำไร
+=== ref
+#include <stdio.h>
+int main(void){ long n=0,x; for(int i=0;i<7;i++){scanf("%ld",&x); n+=x;}
+ long c = n<=100? n*80 : n<=250? 8000+(n-100)*70 : 8000+150*70+(n-250)*60;
+ printf("%ld\n%ld\n%ld\n",c,n*100,n*100-c); return 0; }
+=== sample
+20 10 15 15 13 32 35
+---
+10800
+14000
+3200
+=== test
+1 1 1 1 1 1 1
+=== test
+10 10 10 10 10 10 10
+=== test
+50 50 50 50 50 0 0
+=== test
+0 0 0 0 0 0 0
+=== test
+100 100 100 100 100 100 100
+=== test
+14 14 14 14 14 14 14
+
+##### 17
+=== title
+สร้างรหัสลับ 8 หลัก
+=== statement
+รับจำนวนเต็มบวก สร้างรหัส 8 ตำแหน่ง
+ 1: 1 ถ้าเป็นเลขคู่, 0 ถ้าคี่
+ 2: 1 ถ้าหลักหน่วยเป็นเลขคี่, 0 ถ้าคู่
+ 3: คี่ -> 0 ถ้าหาร 3 ลงตัว, 1 ถ้าไม่; คู่ -> 0 ถ้าหาร 4 ลงตัว, 1 ถ้าไม่
+ 4: คี่ -> 0 ถ้าหาร 5 ลงตัว, 1 ถ้าไม่; คู่ -> 0 ถ้าหาร 6 ลงตัว, 1 ถ้าไม่
+ 5: 0 ถ้า > 10, 1 ถ้า < 10
+ 6: 0 ถ้า > 100, 1 ถ้า < 100
+ 7: 0 ถ้า > 1000, 1 ถ้า < 1000
+ 8: 0 ถ้า > 10000, 1 ถ้า < 10000
+(ชุดทดสอบไม่มีค่าที่เท่ากับ 10, 100, 1000, 10000)
+=== ref
+#include <stdio.h>
+int main(void){ long n; scanf("%ld",&n); int ev=n%2==0;
+ putchar(ev?'1':'0'); putchar(n%2?'1':'0');
+ putchar(ev?(n%4==0?'0':'1'):(n%3==0?'0':'1'));
+ putchar(ev?(n%6==0?'0':'1'):(n%5==0?'0':'1'));
+ putchar(n>10?'0':'1'); putchar(n>100?'0':'1'); putchar(n>1000?'0':'1'); putchar(n>10000?'0':'1'); putchar('\n'); return 0; }
+=== sample
+124514
+---
+10110000
+=== test
+7
+=== test
+8
+=== test
+15
+=== test
+12
+=== test
+999
+=== test
+12345
+=== test
+2000
+

@@ -62,7 +62,7 @@ async function main() {
     const cases = [];
     for (const s of all('sample')) {
       const i = s.search(/^---\s*$/m);
-      if (i >= 0) cases.push({ sample: true, input: nl(s.slice(0, i).replace(/\s+$/, '')), pdf: s.slice(i).replace(/^---\s*\n?/, '').replace(/\s+$/, '') + '\n' });
+      if (i >= 0) cases.push({ sample: true, input: nl(s.slice(0, i).replace(/\s+$/, '')), pdf: s.slice(i).replace(/^---[ \t]*\n?/, '').replace(/\s+$/, '') + '\n' });
       else cases.push({ sample: true, input: nl(s) });
     }
     for (const t of all('test')) cases.push({ sample: false, input: nl(t) });
