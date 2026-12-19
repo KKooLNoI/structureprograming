@@ -1,0 +1,156 @@
+##### 1
+=== title
+POINT: Quadrant และระยะห่างระหว่างจุด
+=== statement
+ใช้ typedef struct { int x; int y; } POINT
+บรรทัดแรกเป็นจำนวนจุด n (ข้อมูลทดสอบใช้ n = 2) ต่อมา n บรรทัดเป็นพิกัด x y (ไม่มีจุดบนแกน)
+output: n บรรทัดแรกแสดง Quadrant (1-4) ของแต่ละจุด บรรทัดสุดท้ายแสดงระยะทางยูคลิเดียนระหว่างสองจุด
+=== options
+compare=float
+=== ref
+#include <stdio.h>
+#include <math.h>
+typedef struct { int x; int y; } POINT;
+double Dist(POINT a, POINT b){ return sqrt((double)(a.x-b.x)*(a.x-b.x)+(double)(a.y-b.y)*(a.y-b.y)); }
+int Quad(POINT p){ return p.x>0&&p.y>0?1:p.x<0&&p.y>0?2:p.x<0&&p.y<0?3:4; }
+int main(void){ int n; POINT p[100]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d %d",&p[i].x,&p[i].y);
+ for(int i=0;i<n;i++) printf("%d\n",Quad(p[i])); printf("%.2f\n",Dist(p[0],p[1])); return 0; }
+=== sample
+2
+2 -2
+2 2
+---
+4
+1
+4.00
+=== test
+2
+-1 1
+-4 5
+=== test
+2
+-3 -4
+3 4
+=== test
+2
+10 10
+13 14
+=== test
+2
+-100 -200
+-100 200
+=== test
+2
+1 -1
+-1 -1
+
+##### 2
+=== title
+vector3D: FindLength
+=== statement
+struct vector3D มี X, Y, Z (ทศนิยม) รับ n (ข้อมูลทดสอบใช้ n = 1) แล้วรับ X Y Z คำนวณความยาว l = sqrt(X²+Y²+Z²) ด้วยฟังก์ชัน FindLength แสดงทศนิยม 2 ตำแหน่ง
+=== options
+require=FindLength
+=== ref
+#include <stdio.h>
+#include <math.h>
+struct vector3D { double X,Y,Z; };
+double FindLength(struct vector3D v){ return sqrt(v.X*v.X+v.Y*v.Y+v.Z*v.Z); }
+int main(void){ int n; struct vector3D v; scanf("%d %lf %lf %lf",&n,&v.X,&v.Y,&v.Z); printf("%.2f\n",FindLength(v)); return 0; }
+=== sample
+1
+0.5 1.2 2.0
+---
+2.39
+=== test
+1
+3 4 0
+=== test
+1
+1 1 1
+=== test
+1
+-2 -3 -6
+=== test
+1
+10.5 20.25 30.125
+=== test
+1
+0 0 0
+
+##### 3
+=== title
+ช่องเก็บเงิน (struct)
+=== statement
+รับจำนวนเงิน a (0 <= a <= 1000000) ส่งไปยังฟังก์ชันที่คืนค่า struct ซึ่งเก็บจำนวนแต่ละชนิดราคา 1000, 500, 100, 50, 20, 10, 1 บาท ตามลำดับ แสดงผลบรรทัดเดียวคั่นด้วยช่องว่าง
+=== ref
+#include <stdio.h>
+typedef struct { int c[7]; } CASH;
+CASH calc(long a){ CASH r; int d[7]={1000,500,100,50,20,10,1}; for(int i=0;i<7;i++){ r.c[i]=a/d[i]; a%=d[i]; } return r; }
+int main(void){ long a; scanf("%ld",&a); CASH r=calc(a); for(int i=0;i<7;i++) printf(i?" %d":"%d",r.c[i]); printf("\n"); return 0; }
+=== sample
+1751
+---
+1 1 2 1 0 0 1
+=== test
+0
+=== test
+1
+=== test
+999
+=== test
+1000000
+=== test
+12345
+
+##### 4
+=== title
+เรียงไพ่และรวมแต้ม
+=== statement
+ไพ่ 1 ใบเขียนเป็น "ค่า+ดอก" เช่น 3C 7S AH (face: A 2 3 4 5 6 7 8 9 J Q K, suit: S H D C) A=1, 2-9 ตามเลข, J=11, Q=12, K=13
+บรรทัดแรก: จำนวนไพ่ n (1..52) อีก n บรรทัด: ไพ่ (ข้อมูลทดสอบไม่มีค่า face ซ้ำกัน)
+output บรรทัดที่ 1: ไพ่ทั้งหมดเรียงจากน้อยไปมาก รูปแบบ  A-H, 3-C, 7-S (คั่นด้วย ", ")
+output บรรทัดที่ 2: ผลรวมแต้มของไพ่ที่ป้อนเข้ามา
+=== ref
+#include <stdio.h>
+#include <string.h>
+typedef struct { char f; char s; int v; } CARD;
+int val(char c){ if(c=='A')return 1; if(c=='J')return 11; if(c=='Q')return 12; if(c=='K')return 13; return c-'0'; }
+int main(void){ int n; CARD c[52]; char b[8]; scanf("%d",&n); for(int i=0;i<n;i++){ scanf("%7s",b); c[i].f=b[0]; c[i].s=b[1]; c[i].v=val(b[0]); }
+ int sum=0; for(int i=0;i<n;i++) sum+=c[i].v;
+ for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(c[j].v>c[j+1].v){CARD t=c[j];c[j]=c[j+1];c[j+1]=t;}
+ for(int i=0;i<n;i++) printf(i?", %c-%c":"%c-%c",c[i].f,c[i].s); printf("\n%d\n",sum); return 0; }
+=== sample
+3
+3C
+7S
+AH
+---
+A-H, 3-C, 7-S
+11
+=== test
+1
+KS
+=== test
+2
+QD
+JH
+=== test
+4
+9C
+2D
+5H
+8S
+=== test
+5
+AS
+KH
+QD
+JC
+9S
+=== test
+3
+6D
+4C
+2H
+

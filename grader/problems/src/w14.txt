@@ -1,0 +1,133 @@
+##### 1
+=== title
+ต้นไม้ที่มองเห็นได้
+=== statement
+บรรทัดแรก: จำนวน test case n (1 <= n <= 10) อีก n บรรทัด: จำนวนต้นไม้ T ตามด้วยความสูงของต้นไม้ T ต้น (เรียงเป็นแถว)
+ญาญายืนที่ปลายแถวด้านท้าย มองย้อนกลับไปทางต้นแถว ต้นไม้ต้นหนึ่งจะมองเห็นได้เมื่อสูงกว่าต้นไม้ทุกต้นที่อยู่ระหว่างตัวเรากับต้นนั้น (ต้องสูงกว่าโดยเด็ดขาด)
+output: แต่ละ test case แสดงจำนวนต้นไม้ที่มองเห็นได้ บรรทัดละค่า
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n); while(n--){ int t,h[1000]; scanf("%d",&t); for(int i=0;i<t;i++) scanf("%d",&h[i]); int mx=0,c=0; for(int i=t-1;i>=0;i--) if(h[i]>mx){mx=h[i];c++;} printf("%d\n",c); } return 0; }
+=== sample
+3
+12 1 2 3 4 5 6 7 8 9 10 11 12
+8 2 13 6 1 7 2 1 3
+5 15 10 10 9 8
+---
+1
+3
+4
+=== test
+1
+1 5
+=== test
+2
+3 1 1 1
+4 4 3 2 1
+=== test
+1
+6 1 3 2 5 4 6
+=== test
+3
+2 9 9
+5 1 2 3 2 1
+7 7 6 5 4 3 2 1
+=== test
+1
+10 3 1 4 1 5 9 2 6 5 3
+
+##### 5
+=== title
+f(x, n) = ผลบวก x^i (i = 0..n)
+=== statement
+รับ x (จำนวนจริง) และ n (จำนวนเต็ม) คำนวณ f(x, n) = Σ x^i สำหรับ i = 0 ถึง n แสดงผลทศนิยม 2 ตำแหน่ง (ยอมรับตัวเลขที่ค่าเท่ากัน)
+=== options
+compare=float
+=== ref
+#include <stdio.h>
+int main(void){ double x,t=1,s=0; int n; scanf("%lf %d",&x,&n); for(int i=0;i<=n;i++){ s+=t; t*=x; } printf("%.2f\n",s); return 0; }
+=== sample
+10 3
+---
+1111.00
+=== test
+2 10
+=== test
+1 5
+=== test
+0.5 4
+=== test
+-2 3
+=== test
+3 0
+
+##### 6
+=== title
+Recurrence ak = k^2 a(k-1) - a(k-2) + 3^k
+=== statement
+รับ n, a0 และ a1 แสดงค่า a0, a1, ..., an ที่สัมพันธ์กับสมการ ak = k²·a(k-1) − a(k-2) + 3^k เมื่อ k = 2, 3, 4, ... (คั่นด้วยช่องว่าง บรรทัดเดียว)
+=== ref
+#include <stdio.h>
+int main(void){ int n; long long a[40]; scanf("%d %lld %lld",&n,&a[0],&a[1]); long long p=3; for(int k=2;k<=n;k++){ p*=3; a[k]=(long long)k*k*a[k-1]-a[k-2]+p; }
+ for(int i=0;i<=n;i++) printf(i?" %lld":"%lld",a[i]); printf("\n"); return 0; }
+=== sample
+3 3 7
+---
+3 7 34 326
+=== test
+1 5 6
+=== test
+2 0 0
+=== test
+4 1 1
+=== test
+5 2 3
+=== test
+6 1 0
+
+##### 7
+=== title
+Matrix P = A x B (สมาชิก Pij = ai * bj)
+=== statement
+บรรทัดแรก: N (1 <= N <= 10)  บรรทัดที่สอง: อาร์เรย์ A ขนาด N  บรรทัดที่สาม: อาร์เรย์ B ขนาด N  สร้าง Matrix P ขนาด NxN ที่ Pij = ai * bj แสดงแต่ละแถวคั่นด้วยช่องว่าง
+=== ref
+#include <stdio.h>
+int main(void){ int n,a[10],b[10]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]); for(int i=0;i<n;i++) scanf("%d",&b[i]);
+ for(int i=0;i<n;i++){ for(int j=0;j<n;j++) printf(j?" %d":"%d",a[i]*b[j]); printf("\n"); } return 0; }
+=== sample
+2
+2 7
+9 5
+---
+18 10
+63 35
+=== sample
+4
+1 2 3 4
+5 6 7 8
+---
+5 6 7 8
+10 12 14 16
+15 18 21 24
+20 24 28 32
+=== test
+1
+3
+4
+=== test
+3
+1 0 -1
+2 2 2
+=== test
+2
+-1 -2
+3 4
+=== test
+3
+1 2 3
+1 2 3
+=== test
+5
+1 1 1 1 1
+2 3 4 5 6
+

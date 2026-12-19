@@ -71,21 +71,43 @@ async function openProblem(id) {
     <div class="card">
       <div class="drop" id="drop">ลากไฟล์ <b>.c</b> มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
       <input type="file" id="file" accept=".c,text/plain" hidden>
-      <textarea id="code" spellcheck="false" placeholder="หรือวางโค้ดที่นี่"></textarea>
+      <div class="editor"><pre class="gutter" id="gutter">1</pre><textarea id="code" spellcheck="false" wrap="off" placeholder="เขียนหรือวางโค้ด C ที่นี่ แล้วกด ส่งตรวจ (Ctrl+Enter)"></textarea></div>
       <div class="row"><button class="go" id="submit">ส่งตรวจ</button><button class="ghost" id="reset">ล้างโค้ด</button><span class="fname" id="fname"></span></div>
     </div>
     <div id="result"></div>`;
   const code = $('#code');
   code.value = saved != null ? saved : TEMPLATE;
   code.addEventListener('input', () => localStorage.setItem('code:' + id, code.value));
+  const gutter = $('#gutter');
+  const lines = () => { const n = code.value.split('\n').length; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); };
+  const changed = () => { localStorage.setItem('code:' + id, code.value); lines(); };
+  code.addEventListener('input', changed);
+  code.addEventListener('scroll', () => { gutter.scrollTop = code.scrollTop; });
+  const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
   code.addEventListener('keydown', e => {
-    if (e.key === 'Tab') { e.preventDefault(); const s = code.selectionStart; code.setRangeText('    ', s, code.selectionEnd, 'end'); code.dispatchEvent(new Event('input')); }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submit();
+    const a = code.selectionStart, b = code.selectionEnd, v = code.value;
+    if (e.key === 'Tab') { e.preventDefault(); code.setRangeText('    ', a, b, 'end'); changed(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submit(); }
+    else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      const ls = v.lastIndexOf('\n', a - 1) + 1;
+      const indent = /^[ \t]*/.exec(v.slice(ls, a))[0];
+      const open = v[a - 1] === '{', close = v[b] === '}';
+      let ins = '\n' + indent + (open ? '    ' : '');
+      if (open && close) { const pos = a + ins.length; code.setRangeText(ins + '\n' + indent, a, b, 'end'); code.setSelectionRange(pos, pos); }
+      else code.setRangeText(ins, a, b, 'end');
+      changed();
+    } else if (PAIRS[e.key] && a === b && !(e.key === '"' || e.key === "'") ) {
+      e.preventDefault(); code.setRangeText(e.key + PAIRS[e.key], a, b, 'end'); code.setSelectionRange(a + 1, a + 1); changed();
+    } else if ((e.key === ')' || e.key === ']' || e.key === '}') && a === b && v[a] === e.key) {
+      e.preventDefault(); code.setSelectionRange(a + 1, a + 1);
+    }
   });
+  lines();
   const load = f => {
     if (!f) return;
     const r = new FileReader();
-    r.onload = () => { code.value = r.result; localStorage.setItem('code:' + id, code.value); $('#fname').textContent = f.name; };
+    r.onload = () => { code.value = r.result; changed(); $('#fname').textContent = f.name; };
     r.readAsText(f);
   };
   $('#file').addEventListener('change', e => load(e.target.files[0]));
@@ -94,7 +116,7 @@ async function openProblem(id) {
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => load(e.dataTransfer.files[0]));
-  $('#reset').addEventListener('click', () => { code.value = TEMPLATE; localStorage.setItem('code:' + id, TEMPLATE); $('#fname').textContent = ''; });
+  $('#reset').addEventListener('click', () => { code.value = TEMPLATE; changed(); $('#fname').textContent = ''; });
   $('#submit').addEventListener('click', submit);
   $('#main').scrollTop = 0;
 }
