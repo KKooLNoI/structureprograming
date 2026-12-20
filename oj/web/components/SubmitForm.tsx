@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function SubmitForm({ problemId }: { problemId: number }) {
+export default function SubmitForm({ problemId, ext }: { problemId: number; ext: string }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -24,7 +24,7 @@ export default function SubmitForm({ problemId }: { problemId: number }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <input type="file" accept=".c" onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+      <input type="file" accept={ext} onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         className="text-sm max-w-full" />
       <button onClick={submit} disabled={!file || busy}
         className="bg-blue-600 text-white rounded px-3 py-1 text-sm disabled:opacity-50">

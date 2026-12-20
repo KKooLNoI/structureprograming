@@ -46,3 +46,24 @@ python worker.py
 - ผู้ใช้เห็น/ส่ง submission ได้เฉพาะของตัวเอง (RLS) และ insert ได้เฉพาะแถว `pending` คะแนน 0
 - อัปโหลดผ่าน `/api/submit`: เฉพาะ `.c` ≤ 100KB ตรวจฝั่งเซิร์ฟเวอร์ ตั้งชื่อ `<user_id>/<uuid>.c` เอง; bucket เป็น private จำกัดโฟลเดอร์ตัวเอง
 - โค้ดผู้ใช้รันเฉพาะใน Docker sandbox ของ worker
+
+---
+
+# เฟส 3 — Python/SQL, แอดมิน, rejudge, คะแนนรวม
+
+- **ภาษา**: โจทย์มี `language` = `C` | `Python` | `SQL` (ส่ง `.c` / `.py` / `.sql` ตรวจนามสกุลตามภาษาของโจทย์ฝั่งเซิร์ฟเวอร์)
+  - Python: ตรวจ syntax ก่อน (พังเป็น Compile Error) แล้วรัน `python3` ใน sandbox เดิม (ไม่มีเครือข่าย, read-only)
+  - SQL: test case `input` = setup SQL (CREATE/INSERT) → รัน SELECT ของนักศึกษาบน SQLite ในหน่วยความจำ
+    ด้วย authorizer อนุญาตเฉพาะอ่าน (ห้าม DROP/INSERT/ATTACH/PRAGMA/load_extension, คำสั่งเดียว) · output เป็นแถวคั่นด้วย `|`
+    `compare_mode = unordered` เทียบแบบไม่สนลำดับบรรทัด (ไม่ต้อง ORDER BY)
+  - ตัวอย่าง: `W05_01` (Python แฟกทอเรียล), `S01_01` (SQL)
+- **แอดมิน** (`/admin/problems`, `/admin/scores`): เพิ่ม/แก้โจทย์ เพิ่ม/ลบ test case (weight, ซ่อน), Rejudge ทั้งโจทย์ หรือรายการเดียวจากหน้า submission
+- **คะแนนรวม**: `/admin/scores` ตารางผู้ใช้ × โจทย์ (คะแนนสูงสุด) + `Export CSV` (BOM ให้ Excel อ่านไทยได้, กัน formula injection)
+
+## ตั้งค่าเพิ่มเติม
+1. รัน `supabase/migrations/002_phase3.sql` แล้วรัน `supabase/seed.sql` ใหม่ (`python seed_problems.py > supabase/seed.sql`)
+2. ตั้งตัวเองเป็นแอดมิน (ทำใน SQL editor เท่านั้น — ผู้ใช้แก้ `is_admin` เองไม่ได้):
+```sql
+update public.profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');
+```
+3. worker เดิมใช้ได้เลย (อ่านภาษาและ compare_mode จากตาราง `problems`)

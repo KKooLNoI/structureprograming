@@ -44,7 +44,8 @@ class Supabase:
         cases = self._req("GET", f"/rest/v1/test_cases?problem_id=eq.{problem_id}&select=*&order=n")
         return {"code": p["code"], "title": p["title"], "language": p["language"],
                 "time_limit_ms": p["time_limit_ms"], "memory_limit_mb": p["memory_limit_mb"],
-                "max_score": float(p["max_score"]),
+                "max_score": float(p["max_score"]), "compare_mode": p.get("compare_mode", "exact"),
+                "statement": p.get("statement", ""),
                 "cases": [{"n": c["n"], "input": c["input"], "expected": c["expected_output"],
                            "weight": c["weight"], "hidden": c["is_hidden"]} for c in cases]}
 

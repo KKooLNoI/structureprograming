@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AutoRefresh from "@/components/AutoRefresh";
+import { isAdmin } from "@/lib/admin";
+import { rejudge } from "../../admin/actions";
 import { STATUS_LABEL, VERDICT_LABEL } from "@/lib/status";
 
 type Case = { n: number; verdict: string; ms: number; hidden: boolean; input?: string; expected?: string; actual?: string };
@@ -16,6 +18,7 @@ export default async function SubmissionDetail({ params }: PageProps<"/submissio
   if (!s) notFound();
   const p = s.problems as unknown as { code: string; title: string; max_score: number };
   const d = (s.detail_json ?? {}) as { cases?: Case[]; compile_log?: string; passed?: number; total?: number };
+  const admin = await isAdmin();
   const waiting = s.status === "pending" || s.status === "running";
   return (
     <>
@@ -23,6 +26,11 @@ export default async function SubmissionDetail({ params }: PageProps<"/submissio
       <p className="my-2">สถานะ: <b>{STATUS_LABEL[s.status]}</b> · คะแนน {s.score}/{p.max_score}
         {d.total ? ` · ผ่าน ${d.passed}/${d.total} test case` : ""}</p>
       {waiting && <AutoRefresh />}
+      {admin && !waiting && (
+        <form action={rejudge.bind(null, { submission: s.id })}>
+          <button className="border rounded px-3 py-1 text-sm">Rejudge</button>
+        </form>
+      )}
       {s.status === "compile_error" && (
         <pre className="bg-red-50 dark:bg-red-950 p-3 rounded text-sm overflow-x-auto whitespace-pre-wrap">{d.compile_log}</pre>
       )}

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { EXT } from "@/lib/admin";
 import SubmitForm from "@/components/SubmitForm";
 
 export default async function Home() {
@@ -21,7 +22,7 @@ export default async function Home() {
               </span>
             </div>
             {p.statement && <pre className="whitespace-pre-wrap text-sm opacity-80 my-2 font-sans">{p.statement}</pre>}
-            <SubmitForm problemId={p.id} />
+            <SubmitForm problemId={p.id} ext={EXT[p.language]} />
           </li>
         );
       })}

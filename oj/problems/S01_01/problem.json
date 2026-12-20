@@ -1,0 +1,3 @@
+{"title": "นักเรียนที่สอบผ่าน (SQL)", "language": "SQL", "time_limit_ms": 2000, "memory_limit_mb": 64, "max_score": 100,
+ "statement": "ตาราง students(id, name, score) เขียน SELECT แสดง name และ score ของนักเรียนที่ score >= 50 เรียงจาก score มากไปน้อย (ถ้าเท่ากันเรียง name ก-ฮ/A-Z)\n\nส่งไฟล์ .sql ที่มีคำสั่ง SELECT คำสั่งเดียว",
+ "cases": {"3": {"hidden": true}}}

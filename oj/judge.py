@@ -37,30 +37,37 @@ def load_problem(code: str, root: str = PROBLEMS_DIR) -> dict:
             "time_limit_ms": meta.get("time_limit_ms", 1000),
             "memory_limit_mb": meta.get("memory_limit_mb", 64),
             "max_score": meta.get("max_score", 100),
+            "compare_mode": meta.get("compare_mode", "exact"),
             "statement": meta.get("statement", ""), "cases": cases}
+
+
+EXT = {"C": ".c", "Python": ".py", "SQL": ".sql"}
 
 
 def judge(source: bytes, problem: dict) -> dict:
     """คืน dict (ใช้เป็น detail_json ได้) — hidden test ไม่ส่ง expected/input กลับ"""
+    lang = problem.get("language", "C")
+    unordered = problem.get("compare_mode") == "unordered"
     wd = sandbox.new_workdir()
     try:
-        ok, log = sandbox.compile_c(wd, source)
+        ok, log = sandbox.prepare(wd, lang, source)
         if not ok:
             return {"status": "compile_error", "score": 0, "max_score": problem["max_score"],
                     "compile_log": log, "cases": []}
         total_w = sum(c["weight"] for c in problem["cases"])
         got_w, results = 0, []
         for c in problem["cases"]:
-            r = sandbox.run_binary(wd, c["input"], problem["time_limit_ms"], problem["memory_limit_mb"])
+            r = sandbox.run_binary(wd, c["input"], problem["time_limit_ms"], problem["memory_limit_mb"], lang)
             if r.status == "ok":
-                verdict = "pass" if outputs_match(r.stdout, c["expected"]) else "fail"
+                verdict = "pass" if outputs_match(r.stdout, c["expected"], unordered) else "fail"
             else:
                 verdict = r.status
             if verdict == "pass":
                 got_w += c["weight"]
             item = {"n": c["n"], "verdict": verdict, "ms": r.ms, "hidden": c["hidden"]}
             if not c["hidden"]:
-                item.update(input=c["input"], expected=c["expected"], actual=r.stdout[:2000])
+                item.update(input=c["input"], expected=c["expected"], actual=r.stdout[:2000],
+                            stderr=r.stderr[:500])
             results.append(item)
         score = round(got_w / total_w * problem["max_score"], 2)
         return {"status": "done", "score": score, "max_score": problem["max_score"],
@@ -90,10 +97,11 @@ def main(argv=None) -> int:
     ap.add_argument("--problem", required=True)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
-    if not a.source.endswith(".c"):
-        print("รองรับเฉพาะไฟล์ .c ในเฟส 1", file=sys.stderr)
-        return 2
     problem = load_problem(a.problem)
+    want = EXT.get(problem["language"])
+    if not want or not a.source.endswith(want):
+        print(f"โจทย์นี้ต้องส่งไฟล์ {want} ({problem['language']})", file=sys.stderr)
+        return 2
     with open(a.source, "rb") as f:
         src = f.read()
     res = judge(src, problem)

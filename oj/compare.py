@@ -8,5 +8,7 @@ def normalize(text: str) -> list[str]:
     return lines
 
 
-def outputs_match(actual: str, expected: str) -> bool:
-    return normalize(actual) == normalize(expected)
+def outputs_match(actual: str, expected: str, unordered: bool = False) -> bool:
+    """unordered=True: เทียบแบบไม่สนลำดับบรรทัด (ใช้กับ SQL ที่ไม่มี ORDER BY)"""
+    a, e = normalize(actual), normalize(expected)
+    return sorted(a) == sorted(e) if unordered else a == e

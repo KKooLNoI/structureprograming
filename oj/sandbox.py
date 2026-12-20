@@ -43,16 +43,29 @@ def new_workdir() -> str:
     return d
 
 
-def compile_c(workdir: str, source_bytes: bytes, timeout_s: int = 20):
-    """ชื่อไฟล์ตั้งเองฝั่งเซิร์ฟเวอร์ (main.c) ไม่ใช้ชื่อจากผู้ใช้ -> (ok, log)"""
+SRC_NAME = {"C": "main.c", "Python": "main.py", "SQL": "main.sql"}
+RUNNER_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def prepare(workdir: str, language: str, source_bytes: bytes, timeout_s: int = 20):
+    """เตรียมโค้ดให้รันได้ -> (ok, log)  C: คอมไพล์ · Python: ตรวจ syntax · SQL: แค่เขียนไฟล์
+    ชื่อไฟล์ตั้งเองฝั่งเซิร์ฟเวอร์ ไม่ใช้ชื่อจากผู้ใช้"""
+    if language not in SRC_NAME:
+        return False, f"ไม่รองรับภาษา {language}"
     if len(source_bytes) > MAX_SOURCE:
         return False, "ไฟล์ใหญ่เกิน 100KB"
-    with open(os.path.join(workdir, "main.c"), "wb") as f:
+    with open(os.path.join(workdir, SRC_NAME[language]), "wb") as f:
         f.write(source_bytes)
+    if language == "SQL":
+        return True, ""
     name = f"oj-cc-{uuid.uuid4().hex[:12]}"
+    if language == "C":
+        tool = ["gcc", "-O2", "-std=c11", "-o", "/work/main", "/work/main.c", "-lm"]
+    else:  # Python: แค่ parse เพื่อจับ SyntaxError (ไม่รันโค้ด)
+        tool = ["python3", "-B", "-c",
+                "import ast,sys; ast.parse(open('/work/main.py',encoding='utf-8').read(), 'main.py')"]
     cmd = _docker_base(name, 512) + [
-        "--tmpfs", "/tmp:rw,size=32m", "-v", f"{workdir}:/work:rw", IMAGE,
-        "gcc", "-O2", "-std=c11", "-o", "/work/main", "/work/main.c", "-lm"]
+        "--tmpfs", "/tmp:rw,size=32m", "-v", f"{workdir}:/work:rw", IMAGE] + tool
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
@@ -62,11 +75,22 @@ def compile_c(workdir: str, source_bytes: bytes, timeout_s: int = 20):
     return p.returncode == 0, log
 
 
-def run_binary(workdir: str, stdin_text: str, time_limit_ms: int, mem_mb: int) -> RunResult:
+def compile_c(workdir: str, source_bytes: bytes, timeout_s: int = 20):
+    return prepare(workdir, "C", source_bytes, timeout_s)
+
+
+def run_binary(workdir: str, stdin_text: str, time_limit_ms: int, mem_mb: int,
+               language: str = "C") -> RunResult:
     name = f"oj-run-{uuid.uuid4().hex[:12]}"
+    prog = {"C": ["/work/main"],
+            "Python": ["python3", "-B", "/work/main.py"],
+            "SQL": ["python3", "-B", "/opt/oj/sql_runner.py", "/work/main.sql"]}[language]
+    mounts = ["-v", f"{workdir}:/work:ro"]
+    if language == "SQL":
+        mounts += ["-v", f"{RUNNER_DIR}/sql_runner.py:/opt/oj/sql_runner.py:ro"]
     cmd = _docker_base(name, mem_mb) + [
-        "-i", "--tmpfs", "/tmp:rw,size=16m", "-v", f"{workdir}:/work:ro", IMAGE,
-        "timeout", "-k", "1", f"{time_limit_ms / 1000:.3f}", "/work/main"]
+        "-i", "--tmpfs", "/tmp:rw,size=16m", *mounts, "-e", "PYTHONDONTWRITEBYTECODE=1", IMAGE,
+        "timeout", "-k", "1", f"{time_limit_ms / 1000:.3f}", *prog]
     # เวลารวม overhead ของ docker start ให้เผื่อเพิ่ม แต่วัด TLE จากตัว wall-clock ของ container
     deadline = time_limit_ms / 1000 + 3.0
     t0 = time.monotonic()
