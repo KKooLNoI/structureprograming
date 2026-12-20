@@ -1,0 +1,28 @@
+{
+ "title": "ใครสูงกว่า",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับชื่อ (ไม่มีช่องว่าง) และส่วนสูง (จำนวนจริง) ของนักเรียน 2 คน (ชื่อ ส่วนสูง ชื่อ ส่วนสูง) นักเรียนคนแรกสูงกว่าคนที่สอง แสดงผลว่าสูงกว่าเท่าไร ตามรูปแบบ\n\nkak is taller than IherePin = 50.00\n\nตัวอย่างที่ 1\ninput:\nkak\n100\nIherePin\n50\noutput:\nkak is taller than IherePin = 50.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

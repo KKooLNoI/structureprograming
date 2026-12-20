@@ -1,0 +1,31 @@
+{
+ "title": "ตรวจสอบตัวเลขติดลบ",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม ถ้าเป็นตัวเลขติดลบให้แสดงข้อความ  number < 0\n\nตัวอย่างที่ 1\ninput:\n-5\noutput:\nnumber < 0",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

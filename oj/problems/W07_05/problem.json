@@ -1,0 +1,28 @@
+{
+ "title": "Mode (ถ้าซ้ำเท่ากัน เอาค่ามาก)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n แล้วรับตัวเลข n ตัว หาค่า Mode (ค่าที่ซ้ำมากที่สุด) ถ้าซ้ำเท่ากันหลายค่าให้เอาค่าที่มากที่สุด\n\nตัวอย่างที่ 1\ninput:\n4\n2 2 1 1\noutput:\n2",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

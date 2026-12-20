@@ -1,0 +1,28 @@
+{
+ "title": "list เพิ่มทีละ 1",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับค่า x แล้วเก็บ x, x+1, ..., x+9 ลงใน list ขนาด 10 ตัว แสดงข้อมูลที่ตำแหน่ง 0 5 8 7 4 คั่นด้วยช่องว่าง\n\nตัวอย่างที่ 1\ninput:\n5\noutput:\n5 10 13 12 9",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

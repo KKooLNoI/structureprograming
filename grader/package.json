@@ -1,0 +1,12 @@
+{
+  "name": "c-lab-grader",
+  "version": "1.0.0",
+  "description": "Grader สำหรับอัพโหลดโค้ดภาษา C ตรวจ test case ของ lab ทุก week (Structured Programming)",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.js",
+    "start": "node tools/build.js && node server.js",
+    "check": "node tools/build.js --strict"
+  },
+  "engines": { "node": ">=18" }
+}

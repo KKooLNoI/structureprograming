@@ -1,0 +1,28 @@
+{
+ "title": "POINT: Quadrant และระยะห่างระหว่างจุด",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "float",
+ "require": [],
+ "forbid": [],
+ "statement": "ใช้ typedef struct { int x; int y; } POINT\nบรรทัดแรกเป็นจำนวนจุด n (ข้อมูลทดสอบใช้ n = 2) ต่อมา n บรรทัดเป็นพิกัด x y (ไม่มีจุดบนแกน)\noutput: n บรรทัดแรกแสดง Quadrant (1-4) ของแต่ละจุด บรรทัดสุดท้ายแสดงระยะทางยูคลิเดียนระหว่างสองจุด\n\nตัวอย่างที่ 1\ninput:\n2\n2 -2\n2 2\noutput:\n4\n1\n4.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,97 @@
+##### 1
+=== title
+Stack (ST) ด้วย struct และ pointer
+=== statement
+สร้างโครงสร้าง typedef struct { int arr[10]; int t; } ST เริ่มต้น t = -1 คำสั่ง (บรรทัดละคำสั่ง)
+  U x : เพิ่ม x เข้าโครงสร้าง (t เพิ่มทีละ 1 แล้วเก็บที่ arr[t])
+  O   : นำข้อมูลออกที่ตำแหน่ง t แล้วแสดงค่านั้น (t ลดลง 1)
+  T   : แสดงค่าที่ t ชี้อยู่ (arr[t])
+  N   : แสดงขนาดปัจจุบัน (t + 1)
+  X   : ออกจากโปรแกรม
+แต่ละคำสั่งที่แสดงผล (O, T, N) พิมพ์บรรทัดละค่า (ข้อมูลทดสอบไม่มีการ O/T ตอนว่าง และไม่ push เกิน 10 ตัว)
+=== options
+require=
+=== ref
+#include <stdio.h>
+typedef struct { int arr[10]; int t; } ST;
+void push(ST *s,int x){ s->arr[++s->t]=x; }
+int pop(ST *s){ return s->arr[s->t--]; }
+int main(void){ ST s; s.t=-1; char c;
+ while(scanf(" %c",&c)==1){ if(c=='X') break;
+  if(c=='U'){ int x; scanf("%d",&x); push(&s,x); }
+  else if(c=='O') printf("%d\n",pop(&s));
+  else if(c=='T') printf("%d\n",s.arr[s.t]);
+  else if(c=='N') printf("%d\n",s.t+1); }
+ return 0; }
+=== sample
+U 10
+U 12
+U 14
+U 15
+T
+N
+U 17
+T
+N
+O
+O
+T
+N
+U 250
+O
+X
+---
+15
+4
+17
+5
+17
+15
+14
+3
+250
+=== test
+U 5
+T
+N
+X
+=== test
+U 1
+U 2
+U 3
+O
+O
+O
+N
+X
+=== test
+U 7
+O
+U 8
+O
+N
+X
+=== test
+U 1
+U 2
+U 3
+U 4
+U 5
+U 6
+U 7
+U 8
+U 9
+U 10
+N
+T
+O
+N
+X
+=== test
+N
+U -4
+T
+O
+N
+X
+

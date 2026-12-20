@@ -1,0 +1,28 @@
+{
+ "title": "นักวิ่ง 100 เมตร (3 อันดับแรก)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "นักวิ่ง 10 คน รับ ID และเวลา (วินาที) ทีละบรรทัด (ID เวลา) แสดง ID ของ 3 อันดับแรกที่ใช้เวลาน้อยที่สุด ตามลำดับ บรรทัดละ ID (ไม่มีเวลาที่เท่ากัน)\n\nตัวอย่างที่ 1\ninput:\n1 12\n2 20\n3 14\n4 16\n5 8\n6 7\n7 11\n8 15\n9 3\n0 1\noutput:\n0\n9\n6",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

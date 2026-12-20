@@ -1,0 +1,28 @@
+{
+ "title": "เรียงเลขและข้อความ (น้อยไปมาก)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n แล้วรับ \"ตัวเลข ข้อความ\" n คู่ (ข้อความไม่มีช่องว่าง ตัวเลขไม่ซ้ำกัน) เรียงจากตัวเลขน้อยไปมาก แสดงบรรทัดละคู่ (\"ตัวเลข ข้อความ\")\n\nตัวอย่างที่ 1\ninput:\n4\n36 man\n45 ohm\n12 IhereMimi\n20 ISadPin\noutput:\n12 IhereMimi\n20 ISadPin\n36 man\n45 ohm",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

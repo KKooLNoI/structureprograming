@@ -1,0 +1,16 @@
+{
+ "title": "แสดงข้อความ 4 บรรทัด",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "เขียนโปรแกรมแสดงข้อความดังนี้\n\nKOR ma di KUB\nONE TO ONE\nI get Grade F\nElection Cheat in TH",
+ "cases": {
+  "1": {
+   "hidden": true
+  }
+ }
+}

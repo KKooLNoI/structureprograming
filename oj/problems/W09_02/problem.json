@@ -1,0 +1,30 @@
+{
+ "title": "ปริมาตรทรงกระบอก (ฟังก์ชัน cylinder)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [
+  "cylinder"
+ ],
+ "forbid": [],
+ "statement": "รับจำนวนเต็มบวก r และ h (ตามลำดับ) เรียกใช้ฟังก์ชัน cylinder เพื่อคำนวณปริมาตร = π r² h (π = 3.14) แสดงผลทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n2 5\noutput:\n62.80",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

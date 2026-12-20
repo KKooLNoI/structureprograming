@@ -1,0 +1,28 @@
+{
+ "title": "f(x, n) = ผลบวก x^i (i = 0..n)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "float",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ x (จำนวนจริง) และ n (จำนวนเต็ม) คำนวณ f(x, n) = Σ x^i สำหรับ i = 0 ถึง n แสดงผลทศนิยม 2 ตำแหน่ง (ยอมรับตัวเลขที่ค่าเท่ากัน)\n\nตัวอย่างที่ 1\ninput:\n10 3\noutput:\n1111.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "title": "พื้นที่วงกลม small / large",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "float",
+ "require": [],
+ "forbid": [],
+ "statement": "รับรัศมี r คำนวณพื้นที่วงกลม (PI = 3.14159)\nถ้าพื้นที่อยู่ระหว่าง 0 ถึง 300 ตารางหน่วย ให้พิมพ์ค่าพื้นที่ (%f) ตามด้วย small\nถ้าพื้นที่มากกว่า 300 ให้พิมพ์ค่าพื้นที่ ตามด้วย large\n\nหมายเหตุ: ตัวอย่างใน PDF แสดง 21.870001 small สำหรับ r=2.7 ซึ่งไม่ตรงกับสูตร PI*r*r (ได้ 22.902251) ระบบนี้ตรวจตามสูตรที่ถูกต้อง\n\nตัวอย่างที่ 1\ninput:\n2.7\noutput:\n22.902191 small",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

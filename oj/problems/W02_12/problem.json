@@ -1,0 +1,34 @@
+{
+ "title": "Bit shift",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม 2 ตัว คือ ตัวเลข x และจำนวนครั้งที่ shift n\nถ้า n เป็นบวก ให้ shift ไปทางซ้าย n ครั้ง ถ้า n เป็นลบ ให้ shift ไปทางขวา |n| ครั้ง แล้วแสดงผล\n\nตัวอย่างที่ 1\ninput:\n10\n3\noutput:\n80\n\nตัวอย่างที่ 2\ninput:\n1024\n-5\noutput:\n32",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  },
+  "9": {
+   "hidden": true
+  }
+ }
+}

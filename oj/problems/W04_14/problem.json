@@ -1,0 +1,34 @@
+{
+ "title": "เกรดรวม (Mid 40% + Final 50% + HW 10%)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับคะแนน Mid-term (เต็ม 100), Final (เต็ม 100), Homework (เต็ม 10) คำนวณคะแนนรวม\n(ตามตัวอย่างใน PDF: 28, 50, 5 ได้ 41.20 จึงคิด HW ตามคะแนนที่ได้ตรง ๆ เพราะเต็ม 10 = 10%)\nx = Mid*0.4 + Final*0.5 + HW\nแสดง x ทศนิยม 2 ตำแหน่ง และเกรดในบรรทัดถัดไป\n  90<=x<=100 A | 85<=x<90 B+ | 80<=x<85 B | 70<=x<80 C+ | 60<=x<70 C | 55<=x<60 D+ | 50<=x<55 D | x<50 F\n\nตัวอย่างที่ 1\ninput:\n28\n50\n5\noutput:\n41.20\nF",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

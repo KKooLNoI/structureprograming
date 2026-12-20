@@ -1,0 +1,28 @@
+{
+ "title": "เจ้ากบน้อย",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "เจ้ากบน้อยกระโดดได้ทุกทิศทางบนระนาบ ครั้งละ X หน่วยพอดี ต้องการกระโดดจากจุด A ไปจุด B ที่อยู่ห่างกัน Y หน่วย ต้องกระโดดอย่างน้อยกี่ครั้งจึงหยุดที่จุด B พอดี\ninput: จำนวนเต็ม X และ Y (1 <= X,Y <= 1,000)   output: จำนวนครั้งที่น้อยที่สุด\n\nตัวอย่างที่ 1\ninput:\n3 12\noutput:\n4\n\nตัวอย่างที่ 2\ninput:\n5 23\noutput:\n5",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

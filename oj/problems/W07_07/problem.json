@@ -1,0 +1,28 @@
+{
+ "title": "เรียงมากไปน้อยจนกว่าจะเจอ 0",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลขไปเรื่อย ๆ จนกว่าจะเจอ 0 (ไม่นับ 0) แล้วแสดงข้อมูลเรียงจากมากไปน้อย คั่นด้วยช่องว่าง\n\nตัวอย่างที่ 1\ninput:\n36 45 12 20 0\noutput:\n45 36 20 12",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

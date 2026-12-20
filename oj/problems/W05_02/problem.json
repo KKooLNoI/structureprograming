@@ -1,0 +1,28 @@
+{
+ "title": "จำนวนเฉพาะที่มากที่สุด",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "อ่านจำนวนเต็มบวกไปเรื่อย ๆ จนกว่าจะเจอ 0 หาจำนวนเฉพาะที่มีค่ามากที่สุด แสดงค่านั้น ถ้าไม่มีจำนวนเฉพาะเลยให้แสดง -1\n\nตัวอย่างที่ 1\ninput:\n3 5 2 5 5 0\noutput:\n5\n\nตัวอย่างที่ 2\ninput:\n103 2 4 8 9 24 53 59 111 0\noutput:\n103\n\nตัวอย่างที่ 3\ninput:\n4 8 6 10 12 14 0\noutput:\n-1",
+ "cases": {
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

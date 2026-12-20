@@ -1,0 +1,37 @@
+{
+ "title": "ตัดเกรด",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับคะแนน (ทศนิยมได้) แล้วตัดเกรด\n  80 ขึ้นไป  = A\n  70 ขึ้นไป แต่ไม่ถึง 80 = B\n  60 ขึ้นไป แต่ไม่ถึง 70 = C\n  50 ขึ้นไป แต่ไม่ถึง 60 = D\n  ต่ำกว่า 50 = F\n\nตัวอย่างที่ 1\ninput:\n49.5\noutput:\nF",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  },
+  "9": {
+   "hidden": true
+  }
+ }
+}

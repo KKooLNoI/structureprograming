@@ -1,0 +1,28 @@
+{
+ "title": "ค่าเฉลี่ย (Mean) และ Median",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n แล้วรับตัวเลขจำนวนเต็ม n ตัว แสดงค่าเฉลี่ย (ทศนิยม 2 ตำแหน่ง) และ Median\nMedian: เรียงค่าจากน้อยไปมาก แล้วนำค่าที่ index = (n-1)/2 (หารจำนวนเต็ม ถ้า n เป็นคู่จึงได้ตัวน้อย ไม่ต้องหาค่าเฉลี่ย 2 ตัวกลาง)\nเช่น 3 1 2 5 -> เรียง 1 2 3 5 -> index 1 -> Median = 2\n\nตัวอย่างที่ 1\ninput:\n4\n3 1 2 5\noutput:\n2.75\n2",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

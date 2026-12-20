@@ -1,0 +1,2 @@
+create table students(id integer primary key, name text, score integer);
+insert into students values (1,"Zed",10);

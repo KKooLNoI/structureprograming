@@ -1,0 +1,28 @@
+{
+ "title": "คำนวณ Y จาก A B C m",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม A B C m (บรรทัดละค่า หรือในบรรทัดเดียวก็ได้) คำนวณ Y\n  Y = A*m^2 + B*m + C   เมื่อ m > 7\n  Y = A*m^2 - B*m - C   เมื่อ m = 7\n  Y = A*m^2 + B*m       เมื่อ m < 7\n\nตัวอย่างที่ 1\ninput:\n2 4 5 1\noutput:\n6\n\nตัวอย่างที่ 2\ninput:\n2 41 9 4\noutput:\n196",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

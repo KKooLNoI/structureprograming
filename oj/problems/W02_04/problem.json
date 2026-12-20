@@ -1,0 +1,25 @@
+{
+ "title": "รับข้อความ 3 ข้อความแล้วแสดงต่อกัน",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับข้อความ 3 ข้อความ (คำเดียวไม่มีช่องว่าง คั่นด้วยช่องว่างหรือขึ้นบรรทัดใหม่) แล้วแสดงผลต่อกันโดยไม่มีช่องว่างคั่น\n\nตัวอย่างที่ 1\ninput:\nHello\nWorld\nC\noutput:\nHelloWorldC",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  }
+ }
+}

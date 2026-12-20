@@ -1,0 +1,25 @@
+{
+ "title": "ค่ากลาง (median) ของจำนวนเต็ม 3 ตัว",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม 3 ตัว แสดงค่ากลาง (ค่าที่อยู่ตรงกลางเมื่อเรียงลำดับ) เช่น 35 69 12 ตอบ 35\n\nตัวอย่างที่ 1\ninput:\n35\n69\n12\noutput:\n35",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  }
+ }
+}

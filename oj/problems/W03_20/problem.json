@@ -1,0 +1,22 @@
+{
+ "title": "เรียงตัวเลข A < B < C ตามลำดับที่กำหนด",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "บรรทัดแรก: เลขจำนวนเต็มบวก 3 ตัว (ไม่เกิน 100) ซึ่งไม่ได้เรียงลำดับ แต่ทราบว่า A < B < C\nบรรทัดที่สอง: ตัวอักษร 3 ตัว (A B C เขียนติดกัน) แสดงลำดับที่ต้องการ\noutput: แสดงตัวเลขทั้งหมดตามลำดับที่โจทย์ต้องการ คั่นด้วยช่องว่าง 1 ช่อง\n\nตัวอย่างที่ 1\ninput:\n1 5 3\nABC\noutput:\n1 3 5\n\nตัวอย่างที่ 2\ninput:\n6 4 2\nCAB\noutput:\n6 2 4",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  }
+ }
+}

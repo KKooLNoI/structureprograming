@@ -1,0 +1,28 @@
+{
+ "title": "Stack (ST) ด้วย struct และ pointer",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "สร้างโครงสร้าง typedef struct { int arr[10]; int t; } ST เริ่มต้น t = -1 คำสั่ง (บรรทัดละคำสั่ง)\n  U x : เพิ่ม x เข้าโครงสร้าง (t เพิ่มทีละ 1 แล้วเก็บที่ arr[t])\n  O   : นำข้อมูลออกที่ตำแหน่ง t แล้วแสดงค่านั้น (t ลดลง 1)\n  T   : แสดงค่าที่ t ชี้อยู่ (arr[t])\n  N   : แสดงขนาดปัจจุบัน (t + 1)\n  X   : ออกจากโปรแกรม\nแต่ละคำสั่งที่แสดงผล (O, T, N) พิมพ์บรรทัดละค่า (ข้อมูลทดสอบไม่มีการ O/T ตอนว่าง และไม่ push เกิน 10 ตัว)\n\nตัวอย่างที่ 1\ninput:\nU 10\nU 12\nU 14\nU 15\nT\nN\nU 17\nT\nN\nO\nO\nT\nN\nU 250\nO\nX\noutput:\n15\n4\n17\n5\n17\n15\n14\n3\n250",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

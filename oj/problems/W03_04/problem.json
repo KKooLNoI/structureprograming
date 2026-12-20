@@ -1,0 +1,22 @@
+{
+ "title": "โบนัสแต้ม",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม (ยอด) ถ้ามากกว่า 5000 จะได้โบนัส 100 แต้ม ถ้าไม่ใช่ได้ 10 แต้ม แสดงจำนวนแต้ม\n\nตัวอย่างที่ 1\ninput:\n5001\noutput:\n100\n\nตัวอย่างที่ 2\ninput:\n75\noutput:\n10",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  }
+ }
+}

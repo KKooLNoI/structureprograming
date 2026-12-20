@@ -1,0 +1,31 @@
+{
+ "title": "ตรวจจำนวนเฉพาะ",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม 1 ค่า ถ้าเป็นจำนวนเฉพาะแสดง \"prime number\" ถ้าไม่ใช่แสดง \"No prime number\"\n\nตัวอย่างที่ 1\ninput:\n7\noutput:\nprime number\n\nตัวอย่างที่ 2\ninput:\n8\noutput:\nNo prime number",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

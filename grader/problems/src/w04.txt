@@ -1,0 +1,458 @@
+##### 1
+=== title
+สามเหลี่ยมมุมฉากกลับหัว (*)
+=== statement
+รับขนาดของสามเหลี่ยมมุมฉาก n แสดงรูปดาวโดยบรรทัดแรกมี n ดาว ลดลงทีละ 1 จนเหลือ 1 ดาว โดยจัดชิดขวา (เติมช่องว่างด้านหน้า)
+
+ตัวอย่าง n=3
+***
+ **
+  *
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n);
+ for(int i=0;i<n;i++){ for(int j=0;j<i;j++) putchar(' '); for(int j=0;j<n-i;j++) putchar('*'); putchar('\n'); } return 0; }
+=== sample
+3
+---
+***
+ **
+  *
+=== sample
+5
+---
+*****
+ ****
+  ***
+   **
+    *
+=== test
+1
+=== test
+2
+=== test
+4
+=== test
+7
+=== test
+10
+
+##### 2
+=== title
+มากสุด/น้อยสุด จาก 10 ค่า
+=== statement
+รับตัวเลข 10 ค่า หาค่ามากที่สุดและน้อยที่สุด
+  บรรทัด 1: "<max> is the greatest"
+  บรรทัด 2: "<min> is the lowest"
+ถ้าค่าเท่ากันทุกค่า ให้แสดง Equal
+=== ref
+#include <stdio.h>
+int main(void){ int a[10],mx,mn; for(int i=0;i<10;i++) scanf("%d",&a[i]); mx=mn=a[0];
+ for(int i=1;i<10;i++){ if(a[i]>mx)mx=a[i]; if(a[i]<mn)mn=a[i]; }
+ if(mx==mn) printf("Equal\n"); else printf("%d is the greatest\n%d is the lowest\n",mx,mn); return 0; }
+=== sample
+10 9 8 7 6 5 4 3 2 1
+---
+10 is the greatest
+1 is the lowest
+=== sample
+5 5 5 5 5 5 5 5 5 5
+---
+Equal
+=== sample
+3 4 2 1 0 10 20 30 100 -5
+---
+100 is the greatest
+-5 is the lowest
+=== test
+-1 -2 -3 -4 -5 -6 -7 -8 -9 -10
+=== test
+0 0 0 0 0 0 0 0 0 1
+=== test
+7 7 7 7 7 7 7 7 7 7
+=== test
+1 2 3 4 5 6 7 8 9 10
+=== test
+1000 -1000 0 5 5 5 5 5 5 5
+
+##### 3
+=== title
+ผลรวมจากเลขแรกถึงเลขที่สอง
+=== statement
+รับตัวเลข 2 ตัว (ตัวแรกน้อยกว่าหรือเท่ากับตัวที่สอง) หาผลรวมตั้งแต่ตัวแรกถึงตัวที่สอง เช่น 2 กับ 9 คือ 2+3+...+9 = 44
+=== ref
+#include <stdio.h>
+int main(void){ int a,b; long s=0; scanf("%d %d",&a,&b); for(int i=a;i<=b;i++) s+=i; printf("%ld\n",s); return 0; }
+=== sample
+2
+9
+---
+44
+=== test
+1 100
+=== test
+5 5
+=== test
+-3 3
+=== test
+0 0
+=== test
+10 20
+=== test
+1 1
+
+##### 4
+=== title
+สี่เหลี่ยม 1|2|3|
+=== statement
+รับตัวเลข n แล้วสร้างสี่เหลี่ยมขนาด n x n โดยแต่ละบรรทัดแสดง 1|2|...|n| ตัวอย่าง n=4
+
+1|2|3|4|
+1|2|3|4|
+1|2|3|4|
+1|2|3|4|
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n); for(int i=0;i<n;i++){ for(int j=1;j<=n;j++) printf("%d|",j); printf("\n"); } return 0; }
+=== sample
+4
+---
+1|2|3|4|
+1|2|3|4|
+1|2|3|4|
+1|2|3|4|
+=== test
+1
+=== test
+2
+=== test
+3
+=== test
+6
+=== test
+9
+
+##### 5
+=== title
+สามเหลี่ยม 1| 1|2| ... (ส่ง grader)
+=== statement
+รับตัวเลข n แล้วสร้างสามเหลี่ยม ตัวอย่าง n=4
+
+1|
+1|2|
+1|2|3|
+1|2|3|4|
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+=== sample
+4
+---
+1|
+1|2|
+1|2|3|
+1|2|3|4|
+=== test
+1
+=== test
+2
+=== test
+3
+=== test
+5
+=== test
+8
+
+##### 6
+=== title
+สามเหลี่ยมกลับหัว 1|2|3|
+=== statement
+รับตัวเลข n แล้วสร้างสามเหลี่ยม ตัวอย่าง n=5
+
+1|2|3|4|5|
+1|2|3|4|
+1|2|3|
+1|2|
+1|
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+=== sample
+5
+---
+1|2|3|4|5|
+1|2|3|4|
+1|2|3|
+1|2|
+1|
+=== test
+1
+=== test
+2
+=== test
+3
+=== test
+4
+=== test
+7
+
+##### 7
+=== title
+สามเหลี่ยมชิดขวา 1|2|3|
+=== statement
+รับตัวเลข n สร้างสามเหลี่ยมชิดขวา แต่ละตัวเลขตามด้วย | และเว้นช่องว่างนำหน้าให้ชิดขวา (บรรทัดสุดท้ายยาวที่สุด) ตัวอย่าง n=6
+
+     1|
+    1|2|
+   1|2|3|
+  1|2|3|4|
+ 1|2|3|4|5|
+1|2|3|4|5|6|
+
+(ช่องว่างนำหน้า = n - เลขบรรทัด ตัว)
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int k=0;k<n-i;k++) putchar(' '); for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+=== sample
+6
+---
+     1|
+    1|2|
+   1|2|3|
+  1|2|3|4|
+ 1|2|3|4|5|
+1|2|3|4|5|6|
+=== test
+1
+=== test
+2
+=== test
+3
+=== test
+5
+=== test
+8
+
+##### 8
+=== title
+สามเหลี่ยมกลับหัวชิดขวา 1|2|3|
+=== statement
+รับตัวเลข n สร้างสามเหลี่ยมกลับหัว บรรทัดแรกยาวที่สุดชิดซ้าย บรรทัดถัดไปเว้นช่องว่างนำหน้าเพิ่มทีละ 1 ตัว (ให้ปลายขวาตรงกัน) ตัวอย่าง n=7
+
+1|2|3|4|5|6|7|
+ 1|2|3|4|5|6|
+  1|2|3|4|5|
+   1|2|3|4|
+    1|2|3|
+     1|2|
+      1|
+
+หมายเหตุ: รูปใน PDF จัดชิดขวาในแบบเดียวกัน (บรรทัดสุดท้ายคือ 1|)
+=== ref
+#include <stdio.h>
+int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int k=0;k<n-i;k++) putchar(' '); for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+=== sample
+7
+---
+1|2|3|4|5|6|7|
+ 1|2|3|4|5|6|
+  1|2|3|4|5|
+   1|2|3|4|
+    1|2|3|
+     1|2|
+      1|
+=== test
+1
+=== test
+2
+=== test
+3
+=== test
+4
+=== test
+6
+
+##### 9
+=== title
+เลขคี่ 1 ถึง 150
+=== statement
+แสดงเลขคี่ตั้งแต่ 1 ถึง 150 (คั่นด้วยช่องว่างหรือขึ้นบรรทัดใหม่ก็ได้) ไม่มี input
+=== options
+compare=tokens
+=== ref
+#include <stdio.h>
+int main(void){ for(int i=1;i<=150;i+=2) printf("%d\n",i); return 0; }
+=== test
+
+##### 10
+=== title
+เลขคู่ 200 ถึง 448
+=== statement
+แสดงเลขคู่ตั้งแต่ 200 ถึง 448 (คั่นด้วยช่องว่างหรือขึ้นบรรทัดใหม่ก็ได้) ไม่มี input
+=== options
+compare=tokens
+=== ref
+#include <stdio.h>
+int main(void){ for(int i=200;i<=448;i+=2) printf("%d\n",i); return 0; }
+=== test
+
+##### 11
+=== title
+เครื่องคิดเลข
+=== statement
+รับข้อมูล 3 ตัว: ตัวเลขตัวที่ 1, ตัวเลขตัวที่ 2, เครื่องหมาย (+ - * / %) แล้วแสดงผลลัพธ์ทศนิยม 2 ตำแหน่ง
+ถ้า operator เป็น / หรือ % และตัวหารเป็น 0 ให้แสดง cannot divide by zero
+(ตัวเลขเป็นจำนวนเต็ม; % คือหารเอาเศษ)
+=== ref
+#include <stdio.h>
+int main(void){ int a,b; char o; scanf("%d %d %c",&a,&b,&o);
+ if((o=='/'||o=='%')&&b==0){ printf("cannot divide by zero\n"); return 0; }
+ double r=0; switch(o){case '+':r=a+b;break;case '-':r=a-b;break;case '*':r=(double)a*b;break;case '/':r=(double)a/b;break;case '%':r=a%b;break;}
+ printf("%.2f\n",r); return 0; }
+=== sample
+1
+2
++
+---
+3.00
+=== test
+10 3 /
+=== test
+10 3 %
+=== test
+5 0 /
+=== test
+5 0 %
+=== test
+7 8 *
+=== test
+3 10 -
+=== test
+-9 4 /
+
+##### 12
+=== title
+คำนวณ Y จาก A B C m
+=== statement
+รับจำนวนเต็ม A B C m (บรรทัดละค่า หรือในบรรทัดเดียวก็ได้) คำนวณ Y
+  Y = A*m^2 + B*m + C   เมื่อ m > 7
+  Y = A*m^2 - B*m - C   เมื่อ m = 7
+  Y = A*m^2 + B*m       เมื่อ m < 7
+=== ref
+#include <stdio.h>
+int main(void){ long A,B,C,m,y; scanf("%ld %ld %ld %ld",&A,&B,&C,&m);
+ if(m>7) y=A*m*m+B*m+C; else if(m==7) y=A*m*m-B*m-C; else y=A*m*m+B*m; printf("%ld\n",y); return 0; }
+=== sample
+2 4 5 1
+---
+6
+=== sample
+2 41 9 4
+---
+196
+=== test
+1 1 1 7
+=== test
+3 2 1 10
+=== test
+-2 5 8 0
+=== test
+2 -3 4 8
+=== test
+1 0 0 6
+
+##### 13
+=== title
+น้ำหนักมาตรฐาน
+=== statement
+รับ ชื่อ, เพศ (M/F), ส่วนสูง, น้ำหนัก (ทีละบรรทัด) น้ำหนักมาตรฐานชาย = สูง-105, หญิง = สูง-110
+แสดงผลตามรูปแบบ (ชื่อ, your ideal weight is X kg, you are Y kg underweight./overweight.)
+
+Yaya, your ideal weight is 60 kg, you are 5 kg underweight.
+
+ถ้าน้ำหนักเท่ากับมาตรฐานให้แสดง: <ชื่อ>, your ideal weight is X kg, you are normal weight.
+(ตัวเลขเป็นจำนวนเต็ม)
+=== ref
+#include <stdio.h>
+int main(void){ char n[64],s; int h,w; scanf("%63s %c %d %d",n,&s,&h,&w); int id=h-(s=='M'?105:110); int d=w-id;
+ if(d<0) printf("%s, your ideal weight is %d kg, you are %d kg underweight.\n",n,id,-d);
+ else if(d>0) printf("%s, your ideal weight is %d kg, you are %d kg overweight.\n",n,id,d);
+ else printf("%s, your ideal weight is %d kg, you are normal weight.\n",n,id); return 0; }
+=== sample
+Yaya
+F
+170
+55
+---
+Yaya, your ideal weight is 60 kg, you are 5 kg underweight.
+=== test
+Tom M 180 90
+=== test
+Mai F 160 50
+=== test
+Ann F 165 70
+=== test
+Bob M 170 65
+=== test
+Ken M 175 70
+
+##### 14
+=== title
+เกรดรวม (Mid 40% + Final 50% + HW 10%)
+=== statement
+รับคะแนน Mid-term (เต็ม 100), Final (เต็ม 100), Homework (เต็ม 10) คำนวณคะแนนรวม
+(ตามตัวอย่างใน PDF: 28, 50, 5 ได้ 41.20 จึงคิด HW ตามคะแนนที่ได้ตรง ๆ เพราะเต็ม 10 = 10%)
+x = Mid*0.4 + Final*0.5 + HW
+แสดง x ทศนิยม 2 ตำแหน่ง และเกรดในบรรทัดถัดไป
+  90<=x<=100 A | 85<=x<90 B+ | 80<=x<85 B | 70<=x<80 C+ | 60<=x<70 C | 55<=x<60 D+ | 50<=x<55 D | x<50 F
+=== ref
+#include <stdio.h>
+int main(void){ double m,f,h; scanf("%lf %lf %lf",&m,&f,&h); double x=m*0.4+f*0.5+h; printf("%.2f\n",x);
+ puts(x>=90?"A":x>=85?"B+":x>=80?"B":x>=70?"C+":x>=60?"C":x>=55?"D+":x>=50?"D":"F"); return 0; }
+=== sample
+28
+50
+5
+---
+41.20
+F
+=== test
+100 100 10
+=== test
+80 80 5
+=== test
+70 70 7
+=== test
+60 50 10
+=== test
+50 50 5
+=== test
+90 90 8
+=== test
+0 0 0
+
+##### 15
+=== title
+แฟกทอเรียล
+=== statement
+รับจำนวนเต็ม n (0 <= n <= 12) แสดง n!
+=== ref
+#include <stdio.h>
+int main(void){ int n; long f=1; scanf("%d",&n); for(int i=2;i<=n;i++) f*=i; printf("%ld\n",f); return 0; }
+=== sample
+3
+---
+6
+=== test
+0
+=== test
+1
+=== test
+5
+=== test
+6
+=== test
+10
+=== test
+12
+

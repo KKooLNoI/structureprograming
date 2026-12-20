@@ -1,0 +1,2 @@
+100 is the greatest
+-5 is the lowest

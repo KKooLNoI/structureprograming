@@ -1,0 +1,28 @@
+{
+ "title": "สามเหลี่ยมมุมฉากกลับหัว (*)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับขนาดของสามเหลี่ยมมุมฉาก n แสดงรูปดาวโดยบรรทัดแรกมี n ดาว ลดลงทีละ 1 จนเหลือ 1 ดาว โดยจัดชิดขวา (เติมช่องว่างด้านหน้า)\n\nตัวอย่าง n=3\n***\n **\n  *\n\nตัวอย่างที่ 1\ninput:\n3\noutput:\n***\n **\n  *\n\nตัวอย่างที่ 2\ninput:\n5\noutput:\n*****\n ****\n  ***\n   **\n    *",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

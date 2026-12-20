@@ -1,0 +1,15 @@
+# Render Blueprint: เชื่อม GitHub repo นี้แล้ว Render จะอ่านไฟล์นี้เอง
+services:
+  - type: web
+    name: c-lab-grader
+    runtime: docker
+    plan: free
+    dockerfilePath: ./grader/Dockerfile
+    dockerContext: ./grader
+    healthCheckPath: /healthz
+    envVars:
+      - key: RATE_PER_MIN
+        value: "20"
+      # ใส่โดเมน Vercel ของคุณ (ถ้าจะให้หน้าเว็บบน Vercel เรียกตัวตรวจนี้) แล้วกด Save ใน Render dashboard
+      - key: ALLOWED_ORIGIN
+        sync: false

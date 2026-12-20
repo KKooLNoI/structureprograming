@@ -1,0 +1,2 @@
+{"title": "ผลบวก 1..n ด้วยสูตร (ห้ามใช้ loop)", "language": "C", "time_limit_ms": 1000, "memory_limit_mb": 64, "max_score": 100,
+ "require": ["total"], "forbid": ["for", "while", "do"]}

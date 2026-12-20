@@ -1,0 +1,610 @@
+##### 1
+=== title
+เปรียบเทียบเลข 3 ค่า (มากสุด/น้อยสุด/เท่ากัน)
+=== statement
+รับตัวเลข 3 ค่า (บรรทัดละค่า) เปรียบเทียบว่าตัวใดมากที่สุด น้อยที่สุด หรือเท่ากันหมด
+
+กรณีตัวเลขไม่เท่ากัน
+  บรรทัดที่ 1: ตัวเลขที่น้อยที่สุด ตามด้วย " is the lowest"
+  บรรทัดที่ 2: ตัวเลขที่มากที่สุด ตามด้วย " is the greatest"
+กรณีตัวเลขเท่ากันหมด
+  บรรทัดที่ 1: Equal
+=== ref
+#include <stdio.h>
+int main(void){ int a,b,c; scanf("%d %d %d",&a,&b,&c);
+ if(a==b&&b==c){ printf("Equal\n"); return 0; }
+ int lo=a,hi=a; if(b<lo)lo=b; if(c<lo)lo=c; if(b>hi)hi=b; if(c>hi)hi=c;
+ printf("%d is the lowest\n%d is the greatest\n",lo,hi); return 0; }
+=== sample
+3
+3
+3
+---
+Equal
+=== sample
+3
+4
+5
+---
+3 is the lowest
+5 is the greatest
+=== sample
+5
+5
+3
+---
+3 is the lowest
+5 is the greatest
+=== test
+-7 0 -7
+=== test
+9 2 9
+=== test
+100 -100 0
+
+##### 2
+=== title
+เลขคู่ / เลขคี่
+=== statement
+รับจำนวนเต็ม x ที่ 0 < x < INT_MAX
+  ถ้า x เป็นเลขคู่ แสดง  "x is even"
+  ถ้า x เป็นเลขคี่ แสดง  "x is odd"
+  ถ้า x ไม่อยู่ในช่วงดังกล่าว แสดง  "0 < x < INT_MAX"  (โดย x คือค่าที่รับเข้ามา)
+
+เช่น input -1 จะแสดง  0 < -1 < INT_MAX
+=== ref
+#include <stdio.h>
+int main(void){ long long x; scanf("%lld",&x);
+ if(x<=0||x>=2147483647LL) printf("0 < %lld < INT_MAX\n",x);
+ else if(x%2==0) printf("%lld is even\n",x); else printf("%lld is odd\n",x); return 0; }
+=== sample
+3
+---
+3 is odd
+=== sample
+5
+---
+5 is odd
+=== sample
+2
+---
+2 is even
+=== sample
+-1
+---
+0 < -1 < INT_MAX
+=== test
+0
+=== test
+2147483646
+=== test
+2147483647
+=== test
+1000000
+
+##### 3
+=== title
+ตรวจสอบตัวเลขติดลบ
+=== statement
+รับจำนวนเต็ม ถ้าเป็นตัวเลขติดลบให้แสดงข้อความ  number < 0
+=== ref
+#include <stdio.h>
+int main(void){ int x; scanf("%d",&x); if(x<0) printf("number < 0\n"); return 0; }
+=== sample
+-5
+---
+number < 0
+=== test
+-1
+=== test
+-999999
+=== test
+-100
+=== test
+-2147483647
+=== test
+-3
+=== test
+-10
+
+##### 4
+=== title
+โบนัสแต้ม
+=== statement
+รับจำนวนเต็ม (ยอด) ถ้ามากกว่า 5000 จะได้โบนัส 100 แต้ม ถ้าไม่ใช่ได้ 10 แต้ม แสดงจำนวนแต้ม
+=== ref
+#include <stdio.h>
+int main(void){ int x; scanf("%d",&x); printf("%d\n", x>5000?100:10); return 0; }
+=== sample
+5001
+---
+100
+=== sample
+75
+---
+10
+=== test
+5000
+=== test
+0
+=== test
+123456
+
+##### 5
+=== title
+สถานะอุณหภูมิ
+=== statement
+รับค่าอุณหภูมิ
+  ตั้งแต่ 80 ขึ้นไป                แสดง High
+  ตั้งแต่ 50 แต่น้อยกว่า 80        แสดง Medium
+  ต่ำกว่า 50                       แสดง Low
+=== ref
+#include <stdio.h>
+int main(void){ double t; scanf("%lf",&t); puts(t>=80?"High":t>=50?"Medium":"Low"); return 0; }
+=== sample
+77
+---
+Medium
+=== test
+80
+=== test
+79.9
+=== test
+50
+=== test
+49
+=== test
+-5
+=== test
+120
+
+##### 6
+=== title
+ตัวเลขที่มากกว่า
+=== statement
+รับตัวเลขจำนวนเต็ม 2 ตัว แสดงค่าที่มากกว่า (ถ้าเท่ากันแสดงค่านั้น)
+=== ref
+#include <stdio.h>
+int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n",a>b?a:b); return 0; }
+=== sample
+20
+30
+---
+30
+=== test
+30 20
+=== test
+-5 -9
+=== test
+7 7
+=== test
+0 -1
+=== test
+1000 999
+=== test
+-3 -3
+
+##### 7
+=== title
+ยกกำลัง 2 หรือคูณ 3
+=== statement
+รับจำนวนเต็ม ถ้ามีค่ามากกว่าหรือเท่ากับ 50 ให้ยกกำลัง 2 แล้วแสดง
+แต่ถ้ามีค่าน้อยกว่า 50 ให้คูณ 3 แล้วแสดง
+=== ref
+#include <stdio.h>
+int main(void){ int x; scanf("%d",&x); printf("%d\n", x>=50? x*x : x*3); return 0; }
+=== sample
+55
+---
+3025
+=== test
+49
+=== test
+50
+=== test
+-4
+=== test
+0
+
+##### 8
+=== title
+ตัดเกรด
+=== statement
+รับคะแนน (ทศนิยมได้) แล้วตัดเกรด
+  80 ขึ้นไป  = A
+  70 ขึ้นไป แต่ไม่ถึง 80 = B
+  60 ขึ้นไป แต่ไม่ถึง 70 = C
+  50 ขึ้นไป แต่ไม่ถึง 60 = D
+  ต่ำกว่า 50 = F
+=== ref
+#include <stdio.h>
+int main(void){ double s; scanf("%lf",&s); puts(s>=80?"A":s>=70?"B":s>=60?"C":s>=50?"D":"F"); return 0; }
+=== sample
+49.5
+---
+F
+=== test
+100
+=== test
+80
+=== test
+79.5
+=== test
+70
+=== test
+65
+=== test
+59.9
+=== test
+50
+=== test
+0
+
+##### 9
+=== title
+ฝาก / ถอน / แสดงเงิน
+=== statement
+รับจำนวนเต็ม (เมนู) แล้วรับตัวเลขทศนิยม (จำนวนเงิน) เงินในบัญชีเดิม 5000.50 บาท
+  เมนู 1 = ฝาก   : นำจำนวนเงินมาบวกเข้าบัญชี แล้วแสดงเงินในบัญชี
+  เมนู 2 = ถอน   : นำจำนวนเงินมาลบออกจากบัญชี แล้วแสดงเงินในบัญชี
+  เมนู 3 หรืออื่น ๆ : แสดงเงินในบัญชีเฉย ๆ
+แสดงเงินในบัญชีทศนิยม 1 ตำแหน่ง
+=== ref
+#include <stdio.h>
+int main(void){ int m; double a, b=5000.50; scanf("%d %lf",&m,&a);
+ if(m==1) b+=a; else if(m==2) b-=a; printf("%.1f\n",b); return 0; }
+=== sample
+1
+255.50
+---
+5256.0
+=== test
+2
+1000
+=== test
+3
+0
+=== test
+9
+12
+=== test
+2
+200.5
+=== test
+1
+0.5
+
+##### 10
+=== title
+ค่ากลาง (median) ของจำนวนเต็ม 3 ตัว
+=== statement
+รับจำนวนเต็ม 3 ตัว แสดงค่ากลาง (ค่าที่อยู่ตรงกลางเมื่อเรียงลำดับ) เช่น 35 69 12 ตอบ 35
+=== ref
+#include <stdio.h>
+int main(void){ int a,b,c,m; scanf("%d %d %d",&a,&b,&c);
+ if((a>=b&&a<=c)||(a<=b&&a>=c)) m=a; else if((b>=a&&b<=c)||(b<=a&&b>=c)) m=b; else m=c;
+ printf("%d\n",m); return 0; }
+=== sample
+35
+69
+12
+---
+35
+=== test
+1 2 3
+=== test
+9 9 1
+=== test
+-5 -1 -3
+=== test
+8 8 8
+
+##### 11
+=== title
+คะแนนสอบ 3 คน
+=== statement
+นางสาวเชอปราง สอบได้คะแนนตาม input (จำนวนเต็ม) นางสาวมิวสิค สอบได้น้อยกว่าเชอปราง 20% ส่วนนายเจมส์จิ สอบได้เป็นค่ากึ่งกลางของคนทั้งสอง
+แสดงผลในรูปแบบ (ทศนิยม 2 ตำแหน่ง)
+
+Cherprang=70.00, music=56.00, jameji=63.00
+=== ref
+#include <stdio.h>
+int main(void){ int c; scanf("%d",&c); double m=c*0.8, j=(c+m)/2;
+ printf("Cherprang=%.2f, music=%.2f, jameji=%.2f\n",(double)c,m,j); return 0; }
+=== sample
+70
+---
+Cherprang=70.00, music=56.00, jameji=63.00
+=== test
+100
+=== test
+85
+=== test
+0
+=== test
+10
+=== test
+60
+=== test
+90
+=== test
+1
+
+##### 12
+=== title
+พื้นที่สามเหลี่ยม
+=== statement
+รับความยาวฐาน (base) และความสูง (height) ของสามเหลี่ยม (จำนวนจริง) คำนวณพื้นที่ แสดงผลในรูปแบบ  Area=185.00  (ทศนิยม 2 ตำแหน่ง)
+=== ref
+#include <stdio.h>
+int main(void){ double b,h; scanf("%lf %lf",&b,&h); printf("Area=%.2f\n",0.5*b*h); return 0; }
+=== sample
+37
+10
+---
+Area=185.00
+=== test
+3.5 4
+=== test
+10 10
+=== test
+0.5 0.5
+=== test
+4 5
+=== test
+100 0.1
+=== test
+7 7
+
+##### 13
+=== title
+ใครสูงกว่า
+=== statement
+รับชื่อ (ไม่มีช่องว่าง) และส่วนสูง (จำนวนจริง) ของนักเรียน 2 คน (ชื่อ ส่วนสูง ชื่อ ส่วนสูง) นักเรียนคนแรกสูงกว่าคนที่สอง แสดงผลว่าสูงกว่าเท่าไร ตามรูปแบบ
+
+kak is taller than IherePin = 50.00
+=== ref
+#include <stdio.h>
+int main(void){ char a[64],b[64]; double x,y; scanf("%63s %lf %63s %lf",a,&x,b,&y);
+ printf("%s is taller than %s = %.2f\n",a,b,x-y); return 0; }
+=== sample
+kak
+100
+IherePin
+50
+---
+kak is taller than IherePin = 50.00
+=== test
+Mild 175.5 Nan 160
+=== test
+A 2 B 1
+=== test
+Z 300 Y 299.5
+=== test
+Bob 180 Tom 170.25
+=== test
+a 1000 b 1
+
+##### 14
+=== title
+พื้นที่วงกลม small / large
+=== statement
+รับรัศมี r คำนวณพื้นที่วงกลม (PI = 3.14159)
+ถ้าพื้นที่อยู่ระหว่าง 0 ถึง 300 ตารางหน่วย ให้พิมพ์ค่าพื้นที่ (%f) ตามด้วย small
+ถ้าพื้นที่มากกว่า 300 ให้พิมพ์ค่าพื้นที่ ตามด้วย large
+
+หมายเหตุ: ตัวอย่างใน PDF แสดง 21.870001 small สำหรับ r=2.7 ซึ่งไม่ตรงกับสูตร PI*r*r (ได้ 22.902251) ระบบนี้ตรวจตามสูตรที่ถูกต้อง
+=== options
+compare=float
+=== ref
+#include <stdio.h>
+int main(void){ double r; scanf("%lf",&r); double a=3.14159*r*r;
+ printf("%f %s\n",a,a<=300?"small":"large"); return 0; }
+=== sample
+2.7
+=== test
+10
+=== test
+9.77
+=== test
+9.78
+=== test
+0.5
+=== test
+25
+
+##### 15
+=== title
+ราคาสินค้า + ภาษี 7% จ่ายคนละครึ่ง
+=== statement
+รับราคาต่อหน่วย และจำนวนหน่วยที่ซื้อ คำนวณราคารวม + ภาษี 7% แล้วลูกค้าจ่ายครึ่งหนึ่ง (คนละครึ่ง) แสดงจำนวนเงินที่ลูกค้าต้องจ่าย ทศนิยม 2 ตำแหน่ง
+=== ref
+#include <stdio.h>
+int main(void){ double p; int n; scanf("%lf %d",&p,&n); printf("%.2f\n",p*n*1.07/2); return 0; }
+=== sample
+90
+3
+---
+144.45
+=== test
+100 1
+=== test
+12.5 8
+=== test
+33 7
+=== test
+50 2
+=== test
+1 100
+=== test
+7.5 4
+
+##### 16
+=== title
+sin(x) และ cos(x) จากองศา
+=== statement
+รับมุมเป็นองศา (x) แสดงค่า sin(x) และ cos(x) คนละบรรทัด ทศนิยม 4 ตำแหน่ง
+(แปลงองศาเป็นเรเดียนโดยใช้ π = 3.14 ตามตัวอย่าง) ใช้ฟังก์ชัน sin(), cos() ใน math.h
+=== ref
+#include <stdio.h>
+#include <math.h>
+int main(void){ double x; scanf("%lf",&x); double r=x*3.14/180; printf("%.4f\n%.4f\n",sin(r),cos(r)); return 0; }
+=== sample
+90
+---
+1.0000
+0.0008
+=== test
+0
+=== test
+30
+=== test
+45
+=== test
+180
+
+##### 17
+=== title
+แยกธนบัตร/เหรียญ
+=== statement
+รับจำนวนเงิน a (0 <= a <= 1000000) แสดงจำนวนใบ/เหรียญของแต่ละชนิดราคา 1000, 500, 100, 50, 20, 10 และ 1 บาท ตามลำดับ (บรรทัดเดียว คั่นด้วยช่องว่าง)
+=== ref
+#include <stdio.h>
+int main(void){ long a; scanf("%ld",&a); int d[7]={1000,500,100,50,20,10,1};
+ for(int i=0;i<7;i++){ printf(i?" %ld":"%ld",a/d[i]); a%=d[i]; } printf("\n"); return 0; }
+=== sample
+1751
+---
+1 1 2 1 0 0 1
+=== test
+0
+=== test
+1000000
+=== test
+999
+=== test
+89
+
+##### 18
+=== title
+ทฤษฎีบทพีทาโกรัส
+=== statement
+รับความยาวด้านประกอบมุมฉาก 2 ด้าน (จำนวนจริงบวก) คำนวณความยาวด้านตรงข้ามมุมฉาก ตอบเป็นทศนิยม 6 ตำแหน่ง
+=== ref
+#include <stdio.h>
+#include <math.h>
+int main(void){ double a,b; scanf("%lf %lf",&a,&b); printf("%.6f\n",sqrt(a*a+b*b)); return 0; }
+=== sample
+3.000000 4.00000
+---
+5.000000
+=== test
+1 1
+=== test
+5 12
+=== test
+0.5 2.25
+=== test
+8 15
+=== test
+0.3 0.4
+=== test
+100 100
+
+##### 19
+=== title
+เจ้ากบน้อย
+=== statement
+เจ้ากบน้อยกระโดดได้ทุกทิศทางบนระนาบ ครั้งละ X หน่วยพอดี ต้องการกระโดดจากจุด A ไปจุด B ที่อยู่ห่างกัน Y หน่วย ต้องกระโดดอย่างน้อยกี่ครั้งจึงหยุดที่จุด B พอดี
+input: จำนวนเต็ม X และ Y (1 <= X,Y <= 1,000)   output: จำนวนครั้งที่น้อยที่สุด
+=== ref
+#include <stdio.h>
+int main(void){ int x,y; scanf("%d %d",&x,&y); int r;
+ if(y==x) r=1; else if(y<x) r=2; else r=(y+x-1)/x; printf("%d\n",r); return 0; }
+=== sample
+3 12
+---
+4
+=== sample
+5 23
+---
+5
+=== test
+10 3
+=== test
+7 7
+=== test
+1 1000
+=== test
+1000 1
+=== test
+4 9
+
+##### 20
+=== title
+เรียงตัวเลข A < B < C ตามลำดับที่กำหนด
+=== statement
+บรรทัดแรก: เลขจำนวนเต็มบวก 3 ตัว (ไม่เกิน 100) ซึ่งไม่ได้เรียงลำดับ แต่ทราบว่า A < B < C
+บรรทัดที่สอง: ตัวอักษร 3 ตัว (A B C เขียนติดกัน) แสดงลำดับที่ต้องการ
+output: แสดงตัวเลขทั้งหมดตามลำดับที่โจทย์ต้องการ คั่นด้วยช่องว่าง 1 ช่อง
+=== ref
+#include <stdio.h>
+int main(void){ int n[3],t; char o[8]; scanf("%d %d %d %7s",&n[0],&n[1],&n[2],o);
+ for(int i=0;i<3;i++) for(int j=0;j<2-i;j++) if(n[j]>n[j+1]){t=n[j];n[j]=n[j+1];n[j+1]=t;}
+ for(int i=0;i<3;i++){ printf(i?" %d":"%d", n[o[i]-'A']); } printf("\n"); return 0; }
+=== sample
+1 5 3
+ABC
+---
+1 3 5
+=== sample
+6 4 2
+CAB
+---
+6 2 4
+=== test
+10 20 30
+CBA
+=== test
+99 1 50
+BAC
+=== test
+7 3 5
+ACB
+
+##### 21
+=== title
+โรงงานโต๊ะ
+=== statement
+คนงานคนหนึ่งผลิตโต๊ะใหญ่ได้ 6 ตัวต่อวัน และโต๊ะเล็กได้ 10 ตัวต่อวัน แผนกโต๊ะใหญ่มีคนงาน A คน แผนกโต๊ะเล็กมี B คน ลูกค้าสั่งโต๊ะใหญ่ M ตัว และโต๊ะเล็ก N ตัว
+(ไม่ย้ายแผนก ทั้งสองแผนกผลิตพร้อมกันได้) คำนวณจำนวนวันที่ใช้ผลิตจนเสร็จ
+input บรรทัดที่ 1: A B   บรรทัดที่ 2: M N
+output: จำนวนวัน (จำนวนเต็มบวก)  ถ้าไม่มีคนงานผลิตโต๊ะที่ลูกค้าสั่งเลย ให้แสดง Unable to finish order
+=== ref
+#include <stdio.h>
+int main(void){ int A,B,M,N; scanf("%d %d %d %d",&A,&B,&M,&N);
+ if((M>0&&A==0)||(N>0&&B==0)){ printf("Unable to finish order\n"); return 0; }
+ int d1=M>0?(M+6*A-1)/(6*A):0, d2=N>0?(N+10*B-1)/(10*B):0; printf("%d\n",d1>d2?d1:d2); return 0; }
+=== sample
+1 0
+17 0
+---
+3
+=== sample
+2 2
+34 34
+---
+3
+=== test
+0 10
+5 100
+=== test
+5 5
+30 50
+=== test
+3 1
+7 11
+=== test
+1 1
+6 10
+

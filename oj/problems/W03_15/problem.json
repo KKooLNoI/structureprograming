@@ -1,0 +1,31 @@
+{
+ "title": "ราคาสินค้า + ภาษี 7% จ่ายคนละครึ่ง",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับราคาต่อหน่วย และจำนวนหน่วยที่ซื้อ คำนวณราคารวม + ภาษี 7% แล้วลูกค้าจ่ายครึ่งหนึ่ง (คนละครึ่ง) แสดงจำนวนเงินที่ลูกค้าต้องจ่าย ทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n90\n3\noutput:\n144.45",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

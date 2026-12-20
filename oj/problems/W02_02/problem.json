@@ -1,0 +1,31 @@
+{
+ "title": "หารเลข 2 ค่า (ผลหาร และเศษ)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม 2 ค่า (ตัวตั้ง ตัวหาร) ใช้ตัวแปร int เท่านั้น แสดงผลหารในบรรทัดแรก และแสดงเศษในบรรทัดที่สอง\n\nตัวอย่างที่ 1\ninput:\n3\n4\noutput:\n0\n3\n\nตัวอย่างที่ 2\ninput:\n4\n3\noutput:\n1\n1",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,4 @@
+45 ohm
+36 man
+20 ISadPin
+12 IhereMimi

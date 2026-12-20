@@ -1,0 +1,28 @@
+{
+ "title": "Recurrence ak = k^2 a(k-1) - a(k-2) + 3^k",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n, a0 และ a1 แสดงค่า a0, a1, ..., an ที่สัมพันธ์กับสมการ ak = k²·a(k-1) − a(k-2) + 3^k เมื่อ k = 2, 3, 4, ... (คั่นด้วยช่องว่าง บรรทัดเดียว)\n\nตัวอย่างที่ 1\ninput:\n3 3 7\noutput:\n3 7 34 326",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

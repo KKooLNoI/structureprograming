@@ -1,0 +1,16 @@
+{
+ "title": "แสดงข้อความ I love KMUTNB",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "เขียนโปรแกรมแสดงข้อความต่อไปนี้ (รวมเครื่องหมาย \" ด้วย)\n\n\"I love KMUTNB\"",
+ "cases": {
+  "1": {
+   "hidden": true
+  }
+ }
+}

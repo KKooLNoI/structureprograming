@@ -1,0 +1,28 @@
+{
+ "title": "ส่วนเบี่ยงเบนมาตรฐานส่วนสูง",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนคน n แล้วรับส่วนสูง n ค่า คำนวณส่วนเบี่ยงเบนมาตรฐานของตัวอย่าง (sample SD) = sqrt( sum((xi - mean)^2) / (n-1) ) แสดงทศนิยม 2 ตำแหน่ง (n >= 2)\n\nตัวอย่างที่ 1\ninput:\n5\n160 178 169 177 168\noutput:\n7.37\n\nตัวอย่างที่ 2\ninput:\n5\n185 166 172 167 177\noutput:\n7.83",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

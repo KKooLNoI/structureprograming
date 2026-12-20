@@ -1,0 +1,28 @@
+{
+ "title": "มากสุด/น้อยสุด จาก 10 ค่า",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลข 10 ค่า หาค่ามากที่สุดและน้อยที่สุด\n  บรรทัด 1: \"<max> is the greatest\"\n  บรรทัด 2: \"<min> is the lowest\"\nถ้าค่าเท่ากันทุกค่า ให้แสดง Equal\n\nตัวอย่างที่ 1\ninput:\n10 9 8 7 6 5 4 3 2 1\noutput:\n10 is the greatest\n1 is the lowest\n\nตัวอย่างที่ 2\ninput:\n5 5 5 5 5 5 5 5 5 5\noutput:\nEqual\n\nตัวอย่างที่ 3\ninput:\n3 4 2 1 0 10 20 30 100 -5\noutput:\n100 is the greatest\n-5 is the lowest",
+ "cases": {
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}
