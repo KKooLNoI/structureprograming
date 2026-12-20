@@ -81,6 +81,25 @@ docker compose down                                    # หยุด (ข้อ
 หมายเหตุ: ถ้าเคยสั่ง `docker compose down` หรือกด Stop เอง container จะไม่ขึ้นเองจนกว่าจะสั่ง `docker compose up -d` อีกครั้ง
 (ใช้ `docker compose restart` หรือรีบูตเครื่องได้ตามปกติ) ตรวจสถานะด้วย `docker compose ps`
 
+## ใช้งานจากนอกบ้านแบบไม่เสียเงิน
+ระบบรันบนเครื่องคุณ (ฟรี) แล้วเลือกวิธีเข้าถึงจากมือถือ:
+
+**A. Tailscale (แนะนำ — ฟรี, ลิงก์คงที่, ไม่เปิดสู่อินเทอร์เน็ต)**
+1. สมัคร tailscale.com (ฟรีสำหรับใช้ส่วนตัว) ติดตั้งแอปบน Mac และมือถือ แล้ว login บัญชีเดียวกัน
+2. เปิดจากมือถือที่ `http://<ชื่อเครื่อง Mac>:<WEB_PORT>` (ดูชื่อเครื่องในแอป Tailscale) — ทราฟฟิกเข้ารหัสด้วย WireGuard จึงไม่ต้อง HTTPS
+3. ถ้าอยากให้คนอื่นที่ไม่มี Tailscale เปิดได้ ใช้ `tailscale funnel <WEB_PORT>` จะได้ลิงก์ `https://<เครื่อง>.<tailnet>.ts.net` คงที่ (ฟรีเช่นกัน; ตั้ง `COOKIE_SECURE=true` `TRUST_PROXY=true`)
+
+**B. Cloudflare Quick Tunnel (ฟรี ไม่ต้องสมัคร แต่ลิงก์เปลี่ยนทุกครั้งที่เริ่มใหม่)**
+```bash
+# ใน .env: COOKIE_SECURE=true และ TRUST_PROXY=true
+docker compose --profile tunnel up -d
+docker compose logs tunnel | grep -o 'https://[a-z0-9-]*.trycloudflare.com'
+```
+ลิงก์สาธารณะ ใครรู้ก็เปิดหน้า login ได้ — แนะนำ `ALLOW_SIGNUP=false` หลังสมัครบัญชีของคุณแล้ว (Cloudflare ระบุว่า Quick Tunnel ไม่รับประกันความพร้อมใช้งาน เหมาะกับใช้ส่วนตัว)
+
+**C. เซิร์ฟเวอร์บนคลาวด์ฟรีจริง:** Oracle Cloud *Always Free* (VM ARM ฟรีถาวร) ติดตั้ง Docker แล้วทำตามขั้นตอนเดียวกับด้านบนได้เลย
+แต่ต้องใส่บัตรยืนยันตัวตนตอนสมัคร (ไม่ตัดเงินถ้าอยู่ในโควตาฟรี) และบางภูมิภาคจองเครื่องฟรีไม่ได้ ส่วน Render/Railway/Vercel รัน worker ไม่ได้เพราะไม่มี Docker daemon
+
 ## ภาษาและโจทย์
 - `language` = `C` | `Python` | `SQL` (ส่ง `.c` / `.py` / `.sql` ตรวจนามสกุลตามภาษาของโจทย์ฝั่งเซิร์ฟเวอร์)
   - Python: ตรวจ syntax ก่อน (พังเป็น Compile Error) แล้วรันใน sandbox
