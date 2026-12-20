@@ -7,7 +7,7 @@ export function proxy(request: NextRequest) {
   if (!has && pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "ยังไม่ได้เข้าสู่ระบบ" }, { status: 401 });
   }
-  if (!has && !pathname.startsWith("/login")) {
+  if (!has && !pathname.startsWith("/login") && !pathname.startsWith("/signup")) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   return NextResponse.next();

@@ -119,3 +119,8 @@ docker compose logs tunnel | grep -o 'https://[a-z0-9-]*.trycloudflare.com'
   โค้ดผู้ใช้ไม่เคยรันใน worker เอง (รันใน sandbox ที่จำกัดสิทธิ์) แต่ก็ไม่ควรเปิดระบบนี้ให้คนที่ไม่ไว้ใจใช้งานผ่านอินเทอร์เน็ต
   หากต้องการแยก ให้รัน worker บนเครื่องโดยตรง (`pip install -r requirements.txt && DATABASE_URL=... python worker.py`) แล้วเอา service `worker` ออกจาก compose
 - เปิดจากมือถือนอกบ้าน: ใช้ tunnel (เช่น Cloudflare Tunnel/Tailscale) ไม่ต้องเปิดพอร์ตตรง ๆ และตั้ง `COOKIE_SECURE=true` เมื่อเข้าผ่าน HTTPS
+
+## รันบน Supabase + Vercel
+- ฐานข้อมูล: สคีมา `oj` ใน Supabase (role `oj_app`) · เว็บ: Vercel (root `oj/web`)
+- env ที่ Vercel: `DATABASE_URL` (Transaction pooler, พอร์ต 6543), `PGSSL=no-verify`, `PG_POOL_MAX=2`, `COOKIE_SECURE=true`, `TRUST_PROXY=true`, `ADMIN_EMAIL` (username แอดมินคนแรก)
+- worker ยังต้องรันบนเครื่องที่มี Docker โดยตั้ง `DATABASE_URL` ให้ชี้ Supabase

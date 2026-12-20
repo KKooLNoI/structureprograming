@@ -2,7 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { LANGS, requireAdmin } from "@/lib/admin";
-import { one, query } from "@/lib/db";
+import { one, pool, query } from "@/lib/db";
+import SEED_SQL from "@/lib/seed-sql";
 
 function problemFields(form: FormData) {
   const language = String(form.get("language"));
@@ -83,4 +84,17 @@ export async function rejudge(args: { problem?: number; submission?: number }) {
     [args.submission ?? null, args.problem ?? null]);
   revalidatePath("/submissions");
   if (args.submission) revalidatePath(`/submissions/${args.submission}`);
+}
+
+// แอดมินกดครั้งเดียวเพื่อโหลดโจทย์ตั้งต้น (upsert ตาม code ปลอดภัยถ้ากดซ้ำ)
+export async function loadStarterProblems() {
+  await requireAdmin();
+  try {
+    await pool.query(SEED_SQL);
+  } catch (e) {
+    console.error("loadStarterProblems failed", e);
+    redirect(`/admin/problems?error=${encodeURIComponent(String((e as Error).message).slice(0, 200))}`);
+  }
+  revalidatePath("/", "layout");
+  redirect("/admin/problems?loaded=1");
 }

@@ -1,15 +1,16 @@
 'use strict';
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-let problems = [], current = null, judgeOn = false, progress = store.get('progress', {});
-const closedWeeks = new Set(store.get('closed', []));
-
+let problems = [], algo = { modules: [], tracks: [], bridges: [] }, current = null, judgeOn = false;
+let progress = store.get('progress', {});
+let course = store.get('course', 'c');
+const closed = new Set(store.get('closed2', []));
 const TEMPLATE = '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
-
 const API = (window.API_BASE || '').replace(/\/$/, '');
 async function api(path, opt) {
   const r = await fetch(API + path, opt);
@@ -17,60 +18,180 @@ async function api(path, opt) {
   if (!r.ok) throw new Error(j.error || r.statusText);
   return j;
 }
+const isC = p => (p.course || 'c') === 'c';
+const done = p => progress[p.id] && progress[p.id].passed === progress[p.id].total;
+const state = p => { const pr = progress[p.id]; return pr ? (pr.passed === pr.total ? 'ac' : 'part') : ''; };
+const modOf = id => algo.modules.find(m => m.id === id);
+const modProblems = m => problems.filter(p => !isC(p) && p.id.startsWith(m.id + '-'));
+const pct = list => list.length ? Math.round(100 * list.filter(done).length / list.length) : 0;
 
-function renderList() {
-  const q = $('#q').value.trim().toLowerCase();
+// ---------------------------------------------------------------- แถบด้านข้าง
+const mobile = () => matchMedia('(max-width:860px)').matches;
+function setSide(open) { document.body.classList.toggle('side-closed', !open); store.set('sideOpen', open); }
+$('#burger').addEventListener('click', () => setSide(document.body.classList.contains('side-closed')));
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); $('#burger').click(); } });
+setSide(mobile() ? false : store.get('sideOpen', true));
+
+$$('.seg button').forEach(b => b.addEventListener('click', () => { course = b.dataset.course; store.set('course', course); renderList(); }));
+$('#q').addEventListener('input', renderList);
+
+function weekGroups(q) {
   const weeks = {};
-  for (const p of problems) {
+  for (const p of problems.filter(isC)) {
     const text = `week ${p.week} w${p.week} ${p.no} ${p.title}`.toLowerCase();
     if (q && !text.includes(q)) continue;
     (weeks[p.week] = weeks[p.week] || []).push(p);
   }
-  $('#list').innerHTML = Object.keys(weeks).map(Number).sort((a, b) => a - b).map(w => {
-    const items = weeks[w];
-    const done = items.filter(p => progress[p.id] && progress[p.id].passed === progress[p.id].total).length;
-    const closed = !q && closedWeeks.has(w);
-    return `<div class="wk ${closed ? 'closed' : ''}" data-w="${w}"><button>Week ${w}<span class="n">${done}/${items.length}</span></button><div class="items">` +
-      items.map(p => {
-        const pr = progress[p.id];
-        const st = pr ? (pr.passed === pr.total ? 'ac' : 'part') : '';
-        return `<div class="item ${current && current.id === p.id ? 'sel' : ''}" data-id="${p.id}"><span class="dot ${st}"></span><span class="no">${esc(p.no)}</span><span class="t">${esc(p.title)}</span></div>`;
-      }).join('') + '</div></div>';
-  }).join('') || '<div class="empty">ไม่พบโจทย์</div>';
-  const total = problems.length, ac = problems.filter(p => progress[p.id] && progress[p.id].passed === progress[p.id].total).length;
-  $('#stat').textContent = `ผ่านแล้ว ${ac} / ${total} ข้อ`;
+  return Object.keys(weeks).map(Number).sort((a, b) => a - b).map(w => ({
+    key: 'w' + w, title: `Week ${w}`, icon: '', color: null, items: weeks[w], lesson: null }));
 }
-
+function algoGroups(q) {
+  return algo.modules.map(m => {
+    const items = modProblems(m).filter(p => !q || `${m.title} ${p.title} ${p.no} ${p.id}`.toLowerCase().includes(q));
+    return { key: m.id, title: m.title, icon: m.icon, color: m.color, items, lesson: m.id };
+  }).filter(g => g.items.length || !q);
+}
+function renderList() {
+  $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.course === course));
+  const q = $('#q').value.trim().toLowerCase();
+  const groups = course === 'c' ? weekGroups(q) : algoGroups(q);
+  $('#list').innerHTML = groups.map(g => {
+    const n = g.items.filter(done).length, isClosed = !q && closed.has(g.key);
+    const ic = g.icon ? `<span class="ic" style="background:color-mix(in srgb,${g.color} 16%,transparent)">${g.icon}</span>` : '';
+    return `<div class="grp ${isClosed ? 'closed' : ''}" data-k="${g.key}"><button class="gh">${ic}<span>${esc(g.title)}</span><span class="n">${n}/${g.items.length}</span><span class="car">▼</span></button><div class="items">` +
+      (g.lesson ? `<div class="item lesson ${location.hash.startsWith('#lesson/' + g.lesson) ? 'sel' : ''}" data-lesson="${g.lesson}"><span>📖</span><span class="t">บทเรียน</span></div>` : '') +
+      g.items.map(p => `<div class="item ${current && current.id === p.id ? 'sel' : ''}" data-id="${p.id}"><span class="dot ${state(p)}"></span><span class="no">${esc(p.no)}</span><span class="t">${esc(p.title)}</span></div>`).join('') +
+      '</div></div>';
+  }).join('') || '<div class="empty">ไม่พบโจทย์</div>';
+  const mine = problems.filter(p => course === 'c' ? isC(p) : !isC(p));
+  $('#stat').textContent = `${course === 'c' ? 'C Lab' : 'Algorithm'}: ผ่านแล้ว ${mine.filter(done).length} / ${mine.length} ข้อ`;
+  $$('.nav button').forEach(b => b.classList.toggle('on', (b.dataset.nav === 'map' && location.hash === '#map') || (b.dataset.nav === 'home' && (!location.hash || location.hash === '#'))));
+}
 $('#list').addEventListener('click', e => {
+  const l = e.target.closest('.item.lesson');
+  if (l) { go('lesson/' + l.dataset.lesson); if (mobile()) setSide(false); return; }
   const it = e.target.closest('.item');
-  if (it) return openProblem(it.dataset.id);
-  const b = e.target.closest('.wk > button');
+  if (it) { go(it.dataset.id); if (mobile()) setSide(false); return; }
+  const b = e.target.closest('.gh');
   if (b) {
-    const w = Number(b.parentElement.dataset.w);
-    closedWeeks.has(w) ? closedWeeks.delete(w) : closedWeeks.add(w);
-    store.set('closed', [...closedWeeks]);
-    renderList();
+    const k = b.parentElement.dataset.k;
+    closed.has(k) ? closed.delete(k) : closed.add(k);
+    store.set('closed2', [...closed]); renderList();
   }
 });
-$('#q').addEventListener('input', renderList);
+$$('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.nav === 'map' ? 'map' : '')));
+$('#brand').addEventListener('click', () => go(''));
 
+// ---------------------------------------------------------------- เราเตอร์ (hash)
+function go(h) { if (('#' + h) === location.hash || (!h && !location.hash)) route(); else location.hash = h; }
+window.addEventListener('hashchange', route);
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  current = null;
+  $('#main').scrollTop = 0;
+  if (!h) { renderList(); return renderHome(); }
+  if (h === 'map') { renderList(); return renderMap(); }
+  let m;
+  if ((m = /^lesson\/(\w+)(?:\/(\d+))?$/.exec(h))) {
+    const mod = modOf(m[1]);
+    if (mod) { course = 'algo'; store.set('course', course); renderList(); return renderLesson(mod, m[2] != null ? Number(m[2]) : null); }
+  }
+  const p = problems.find(x => x.id === h);
+  if (p) { course = isC(p) ? 'c' : 'algo'; store.set('course', course); return openProblem(p.id); }
+  renderList(); renderHome();
+}
+
+// ---------------------------------------------------------------- หน้าแรก / แผนที่การเรียน
+function nextTodo() {
+  return problems.filter(p => !isC(p)).find(p => !done(p)) || null;
+}
+function mcard(m) {
+  const ps = modProblems(m), c = pct(ps), ls = store.get('lesson:' + m.id, -1) + 1;
+  return `<div class="mcard" style="--c:${m.color}" data-lesson="${m.id}"><div class="h"><span>${m.icon}</span><span>${esc(m.title)}</span></div>
+    <div class="s">${esc(m.summary)}</div><div class="bar"><i style="width:${c}%"></i></div>
+    <div class="pc"><span>บทเรียน ${ls}/${m.steps.length} ขั้น</span><span>โจทย์ ${ps.filter(done).length}/${ps.length}</span></div></div>`;
+}
+function renderHome() {
+  const nt = nextTodo(), cDone = problems.filter(p => isC(p) && done(p)).length, cAll = problems.filter(isC).length;
+  const aDone = problems.filter(p => !isC(p) && done(p)).length, aAll = problems.filter(p => !isC(p)).length;
+  $('#main').innerHTML = `<div class="page">
+    <div class="hero"><h1>Grader — C Lab & Algorithm</h1>
+      <p>ส่งโค้ดภาษา C ให้ระบบตรวจกับ test case ทันที · เรียนต่อยอดจากพื้นฐาน C ไปสู่ Algorithm ทีละขั้น</p>
+      <div class="cta"><button data-go="map">🗺️ ดูแผนที่การเรียน</button>${nt ? `<button class="alt" data-go="${nt.id}">▶ ทำข้อถัดไป: ${esc(nt.title)}</button>` : ''}
+      <button class="alt" data-go="lesson/a01">📖 เริ่มบทเรียน Algorithm</button></div></div>
+    <div class="track"><h4>ความคืบหน้า</h4><div class="d">เก็บในเบราว์เซอร์นี้</div>
+      <div class="flow"><div class="mcard" style="--c:var(--brand)" data-course="c"><div class="h">💻 C Lab</div><div class="s">โจทย์ Structured Programming Week 1–14</div><div class="bar"><i style="width:${cAll ? Math.round(100 * cDone / cAll) : 0}%"></i></div><div class="pc"><span></span><span>${cDone}/${cAll} ข้อ</span></div></div>
+      <div class="mcard" style="--c:var(--brand2)" data-course="algo"><div class="h">🧠 Algorithm</div><div class="s">โจทย์ประยุกต์ ${algo.modules.length} โมดูล · ${algo.tracks.length} สายการเรียน</div><div class="bar"><i style="width:${aAll ? Math.round(100 * aDone / aAll) : 0}%"></i></div><div class="pc"><span></span><span>${aDone}/${aAll} ข้อ</span></div></div></div></div>
+    <div class="sec">โมดูล Algorithm ทั้งหมด</div><div class="flow">${algo.modules.map(mcard).join('')}</div></div>`;
+  bindMain();
+}
+function renderMap() {
+  const cw = ws => { const ps = problems.filter(p => isC(p) && ws.includes(p.week)); return { done: ps.filter(done).length, all: ps.length }; };
+  $('#main').innerHTML = `<div class="page">
+    <div class="hero"><h1>🗺️ แผนที่การเรียน</h1><p>เรียนเรื่องไหนใน C แล้ว ต่อยอดไป Algorithm ไหนได้ — เลือกสายที่ตรงกับเรื่องที่เพิ่งเรียน</p></div>
+    <div class="sec">สายการเรียนแนะนำ<small>เรียนจากซ้ายไปขวา</small></div>
+    ${algo.tracks.map(t => `<div class="track"><h4 style="color:${t.color}">${esc(t.title)}</h4><div class="d">${esc(t.desc)}</div>
+      <div class="flow">${t.modules.map((id, i) => (i ? '<span class="arrow">➜</span>' : '') + mcard(modOf(id))).join('')}</div></div>`).join('')}
+    <div class="sec">เรียนใน C แล้ว ต่อยอดอะไรได้<small>เนื้อหา C ที่เรียนมา → Algorithm ที่ใช้ความรู้นั้น</small></div>
+    ${algo.bridges.map(b => { const w = cw(b.weeks); return `<div class="bridge"><div class="ctopic"><b>💻 ${esc(b.topic)}</b><small>Week ${b.weeks.join(', ')} · ทำแล้ว ${w.done}/${w.all} ข้อ</small></div><span class="arrow" style="align-self:center">➜</span>
+      <div class="balgos">${b.algos.map(a => { const m = modOf(a.module); return `<div class="balgo" style="--c:${m.color}" data-lesson="${m.id}"><span class="ic" style="background:color-mix(in srgb,${m.color} 16%,transparent)">${m.icon}</span><div><b>${esc(m.title)}</b><div class="why">${esc(a.why)}</div></div></div>`; }).join('')}</div></div>`; }).join('')}</div>`;
+  bindMain();
+}
+function bindMain() {
+  $$('#main [data-lesson]').forEach(el => el.addEventListener('click', () => go('lesson/' + el.dataset.lesson)));
+  $$('#main [data-go]').forEach(el => el.addEventListener('click', () => go(el.dataset.go)));
+  $$('#main [data-course]').forEach(el => el.addEventListener('click', () => { course = el.dataset.course; store.set('course', course); setSide(true); renderList(); }));
+}
+
+// ---------------------------------------------------------------- บทเรียน
+function renderLesson(m, step) {
+  const seen = store.get('lesson:' + m.id, -1);
+  if (step == null) step = Math.min(seen + 1, m.steps.length - 1);
+  step = Math.max(0, Math.min(step, m.steps.length - 1));
+  store.set('lesson:' + m.id, Math.max(seen, step));
+  const s = m.steps[step], ps = modProblems(m), last = step === m.steps.length - 1;
+  const next = algo.modules[algo.modules.findIndex(x => x.id === m.id) + 1];
+  $('#main').innerHTML = `<div class="page" style="--c:${m.color}">
+    <div class="crumb"><a data-go="map">แผนที่การเรียน</a> › ${esc(m.title)}</div>
+    <div class="lhead"><span class="ic" style="background:color-mix(in srgb,${m.color} 16%,transparent)">${m.icon}</span><div><h2>${esc(m.title)}</h2>
+      <div class="meta"><span class="pill">ต้องรู้ก่อน: ${esc(m.needs)}</span><span class="pill">ความเร็วที่ได้: ${esc(m.big)}</span></div></div></div>
+    <div class="steps">${m.steps.map((x, i) => `<button class="${i === step ? 'on' : i <= seen ? 'done' : ''}" data-step="${i}">${i + 1}. ${esc(x.title)}</button>`).join('')}</div>
+    <div class="card"><h3>${step + 1}. ${esc(s.title)}</h3><div class="lbody">${esc(s.body)}</div>
+      ${s.code ? `<div class="lcode"><button>คัดลอก</button><pre>${esc(s.code)}</pre></div>` : ''}
+      <div class="row"><button class="ghost" id="prev" ${step ? '' : 'disabled'}>← ก่อนหน้า</button>
+        ${last ? '' : '<button class="go" id="nxt">ถัดไป →</button>'}<span class="fname">ขั้น ${step + 1} / ${m.steps.length}</span></div></div>
+    ${last ? `<div class="card"><h3>🎯 ลองทำโจทย์ (${ps.filter(done).length}/${ps.length} ข้อ)</h3><div class="tbl">${ps.map(p => `<div class="prow" data-go="${p.id}"><span class="dot ${state(p)}"></span><span class="no">${esc(p.no)}</span><span class="t">${esc(p.title)}</span><span class="fname">${(p.tests || []).length} test</span></div>`).join('')}</div>
+      ${next ? `<div class="row"><button class="ghost" data-lesson="${next.id}">บทต่อไป: ${next.icon} ${esc(next.title)} →</button></div>` : ''}</div>` : ''}</div>`;
+  $$('.steps button').forEach(b => b.addEventListener('click', () => go(`lesson/${m.id}/${b.dataset.step}`)));
+  const p = $('#prev'); if (p) p.addEventListener('click', () => go(`lesson/${m.id}/${step - 1}`));
+  const n = $('#nxt'); if (n) n.addEventListener('click', () => go(`lesson/${m.id}/${step + 1}`));
+  const cp = $('.lcode button'); if (cp) cp.addEventListener('click', e => { navigator.clipboard && navigator.clipboard.writeText(s.code); e.target.textContent = 'คัดลอกแล้ว'; setTimeout(() => { e.target.textContent = 'คัดลอก'; }, 1200); });
+  $$('#main [data-go]').forEach(el => el.addEventListener('click', () => go(el.dataset.go)));
+  $$('#main [data-lesson]').forEach(el => el.addEventListener('click', () => go('lesson/' + el.dataset.lesson)));
+}
+
+// ---------------------------------------------------------------- หน้าโจทย์
 async function openProblem(id) {
   const full = problems.find(x => x.id === id);
   if (!full) return;
   const p = Object.assign({}, full, { require: full.require || [], forbid: full.forbid || [], timeout: full.timeout || 2,
     samples: full.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output })), tests: full.tests.length });
   current = p; current.all = full.tests;
-  location.hash = id;
   renderList();
+  const m = isC(p) ? null : modOf(p.id.split('-')[0]);
+  const siblings = m ? modProblems(m) : problems.filter(x => isC(x) && x.week === p.week);
+  const nx = siblings[siblings.findIndex(x => x.id === id) + 1];
   const saved = localStorage.getItem('code:' + id);
-  $('#main').innerHTML = `
+  $('#main').innerHTML = `<div class="page">
     <div class="card">
       <h2>${esc(p.title)}</h2>
-      <div class="meta">Week ${p.week} · ข้อ ${esc(p.no)} · ${p.tests} test case · time limit ${p.timeout}s
+      <div class="meta">${m ? `<span class="pill mod" data-lesson="${m.id}">${m.icon} ${esc(m.title)} · อ่านบทเรียน</span>` : `<span class="pill">Week ${p.week}</span>`}
+        <span class="pill">ข้อ ${esc(p.no)}</span><span class="pill">${p.tests} test case</span><span class="pill">time limit ${p.timeout}s</span>
         ${p.require.map(f => `<span class="pill rule">ต้องมีฟังก์ชัน ${esc(f)}()</span>`).join('')}
         ${p.forbid.map(f => `<span class="pill rule">ห้ามใช้ ${esc(f)}</span>`).join('')}</div>
       <div class="stmt">${esc(p.statement)}</div>
       ${p.samples.map((s, i) => `<div class="samples"><div><b>ตัวอย่าง Input ${i + 1}</b><pre>${esc(s.input)}</pre></div><div><b>Output</b><pre>${esc(s.output)}</pre></div></div>`).join('')}
+      ${p.hint ? `<details class="tip"><summary>💡 ขอคำใบ้</summary><div>${esc(p.hint)}</div></details>` : ''}
     </div>
     <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}">วาง output เทียบ</button></div>
     <div class="card" id="paneOut" ${judgeOn ? 'hidden' : ''}>${pasteHtml(current)}</div>
@@ -80,20 +201,21 @@ async function openProblem(id) {
       <div class="editor"><pre class="gutter" id="gutter">1</pre><textarea id="code" spellcheck="false" wrap="off" placeholder="เขียนหรือวางโค้ด C ที่นี่ แล้วกด ส่งตรวจ (Ctrl+Enter)"></textarea></div>
       <div class="row"><button class="go" id="submit">ส่งตรวจ</button><button class="ghost" id="reset">ล้างโค้ด</button><span class="fname" id="fname"></span></div>
     </div>
-    <div id="result"></div>`;
+    <div id="result"></div>
+    ${nx ? `<div class="row"><button class="ghost" data-go="${nx.id}">ข้อถัดไป: ${esc(nx.title)} →</button></div>` : ''}</div>`;
+  bindMain();
   const code = $('#code');
   const setTab = out => { $('#paneOut').hidden = !out; $('#paneCode').hidden = out; $('#result').innerHTML = ''; $('#tabOut').classList.toggle('on', out); if ($('#tabCode')) $('#tabCode').classList.toggle('on', !out); };
   $('#tabOut').addEventListener('click', () => setTab(true));
   if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
   bindPaste(current);
   code.value = saved != null ? saved : TEMPLATE;
-  code.addEventListener('input', () => localStorage.setItem('code:' + id, code.value));
   const gutter = $('#gutter');
   const lines = () => { const n = code.value.split('\n').length; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); };
   const changed = () => { localStorage.setItem('code:' + id, code.value); lines(); };
   code.addEventListener('input', changed);
   code.addEventListener('scroll', () => { gutter.scrollTop = code.scrollTop; });
-  const PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
+  const PAIRS = { '(': ')', '[': ']', '{': '}' };
   code.addEventListener('keydown', e => {
     const a = code.selectionStart, b = code.selectionEnd, v = code.value;
     if (e.key === 'Tab') { e.preventDefault(); code.setRangeText('    ', a, b, 'end'); changed(); }
@@ -103,11 +225,11 @@ async function openProblem(id) {
       const ls = v.lastIndexOf('\n', a - 1) + 1;
       const indent = /^[ \t]*/.exec(v.slice(ls, a))[0];
       const open = v[a - 1] === '{', close = v[b] === '}';
-      let ins = '\n' + indent + (open ? '    ' : '');
+      const ins = '\n' + indent + (open ? '    ' : '');
       if (open && close) { const pos = a + ins.length; code.setRangeText(ins + '\n' + indent, a, b, 'end'); code.setSelectionRange(pos, pos); }
       else code.setRangeText(ins, a, b, 'end');
       changed();
-    } else if (PAIRS[e.key] && a === b && !(e.key === '"' || e.key === "'") ) {
+    } else if (PAIRS[e.key] && a === b) {
       e.preventDefault(); code.setRangeText(e.key + PAIRS[e.key], a, b, 'end'); code.setSelectionRange(a + 1, a + 1); changed();
     } else if ((e.key === ')' || e.key === ']' || e.key === '}') && a === b && v[a] === e.key) {
       e.preventDefault(); code.setSelectionRange(a + 1, a + 1);
@@ -180,10 +302,12 @@ function same(exp, act, mode) {
 }
 
 (async () => {
-  problems = await (await fetch('problems-static.json')).json();
+  try {
+    const [pj, aj] = await Promise.all([fetch('problems-static.json').then(r => r.json()), fetch('algo.json').then(r => r.json()).catch(() => null)]);
+    problems = pj; if (aj) algo = aj;
+  } catch (e) { $('#main').innerHTML = '<div class="empty">โหลดโจทย์ไม่สำเร็จ</div>'; return; }
   try { const h = await fetch(API + '/healthz', { cache: 'no-store' }); judgeOn = h.ok && (await h.json()).ok === true; } catch (e) { judgeOn = false; }
-  renderList();
-  if (location.hash.length > 1) openProblem(location.hash.slice(1)).catch(() => {});
+  route();
 })();
 
 function pasteHtml(p) {
@@ -191,18 +315,18 @@ function pasteHtml(p) {
     ${p.require.length || p.forbid.length ? '<br><b>หมายเหตุ:</b> โหมดนี้ไม่ได้ตรวจชื่อฟังก์ชัน/ข้อห้ามใช้คำสั่ง (ต้องตรวจเองหรือใช้โหมดส่งโค้ด)' : ''}</div>
     <div class="cases">${p.all.map((t, i) => `<div class="pcase" data-i="${i}">
       <div class="phead"><span class="tag">Test ${i + 1}${t.sample ? ' (ตัวอย่าง)' : ''}</span><span class="pres"></span><button class="ghost cp" type="button">คัดลอก input</button></div>
-      <div class="pgrid"><div><b>Input</b><pre>${esc(t.input)}</pre></div><div><b>output ของคุณ</b><textarea class="pout" spellcheck="false" placeholder="วาง output ที่นี่"></textarea></div></div>
-      <div class="pexp" hidden><b>Expected</b><pre>${esc(t.output)}</pre></div></div>`).join('')}</div>
+      <div class="pgrid"><div><b>Input</b><pre>${esc(t.input.length > 4000 ? t.input.slice(0, 4000) + '\n… (ตัดแสดง — กดคัดลอกเพื่อได้ครบ)' : t.input)}</pre></div><div><b>output ของคุณ</b><textarea class="pout" spellcheck="false" placeholder="วาง output ที่นี่"></textarea></div></div>
+      <div class="pexp" hidden><b>Expected</b><pre>${esc(t.output.length > 4000 ? t.output.slice(0, 4000) + '\n…' : t.output)}</pre></div></div>`).join('')}</div>
     <div class="row"><button class="go" id="checkOut">ตรวจ output</button><span class="fname" id="outSum"></span></div>`;
 }
 
 function bindPaste(p) {
   const saveKey = 'out:' + p.id;
   const saved = store.get(saveKey, []);
-  document.querySelectorAll('.pcase').forEach(el => {
+  $$('.pcase').forEach(el => {
     const i = Number(el.dataset.i), ta = el.querySelector('.pout');
     ta.value = saved[i] || '';
-    ta.addEventListener('input', () => { const a = [...document.querySelectorAll('.pout')].map(x => x.value); store.set(saveKey, a); });
+    ta.addEventListener('input', () => { const a = $$('.pout').map(x => x.value); store.set(saveKey, a); });
     el.querySelector('.cp').addEventListener('click', e => {
       navigator.clipboard && navigator.clipboard.writeText(p.all[i].input);
       e.target.textContent = 'คัดลอกแล้ว'; setTimeout(() => { e.target.textContent = 'คัดลอก input'; }, 1200);
@@ -210,7 +334,7 @@ function bindPaste(p) {
   });
   $('#checkOut').addEventListener('click', () => {
     let ok = 0;
-    document.querySelectorAll('.pcase').forEach(el => {
+    $$('.pcase').forEach(el => {
       const i = Number(el.dataset.i), t = p.all[i], v = el.querySelector('.pout').value;
       const pass = v.trim() !== '' && same(t.output, v, p.compare);
       if (pass) ok++;

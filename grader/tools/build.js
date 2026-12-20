@@ -28,7 +28,7 @@ async function main() {
   // ไฟล์ละ 1 week: problems/src/w04.txt แบ่งข้อด้วยบรรทัด "##### <เลขข้อ>"
   const files = [];
   for (const f of fs.readdirSync(SRC).sort()) {
-    if (!/^w\d+\.txt$/.test(f)) continue;
+    if (!/^[wa]\d+\.txt$/.test(f)) continue;
     const wd = f.slice(0, -4);
     let cur = null;
     for (const line of fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\r\n/g, '\n').split('\n')) {
@@ -41,11 +41,13 @@ async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-'));
   for (const { wd, no, lines } of files) {
     const week = parseInt(wd.slice(1), 10);
+    const course = wd[0] === 'a' ? 'algo' : 'c'; // aNN = โมดูลวิชา Algorithm, wNN = week ของวิชา C
     const id = `${wd}-${no}`;
     const secs = parse(lines);
     const get = n => (secs.find(s => s.name === n) || {}).text;
     const all = n => secs.filter(s => s.name === n).map(s => s.text);
-    const p = { id, week, no, title: get('title') || id, statement: get('statement') || '', tests: [] };
+    const p = { id, course, week, no, title: get('title') || id, statement: get('statement') || '', tests: [] };
+    if (get('hint')) p.hint = get('hint');
     for (const line of (get('options') || '').split('\n')) {
       const m = /^(\w+)\s*=\s*(.*)$/.exec(line.trim());
       if (!m) continue;
@@ -78,13 +80,19 @@ async function main() {
     problems.push(p);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
-  problems.sort((a, b) => a.week - b.week || String(a.no).localeCompare(String(b.no), undefined, { numeric: true }));
+  problems.sort((a, b) => (a.course === 'algo') - (b.course === 'algo') || a.week - b.week || String(a.no).localeCompare(String(b.no), undefined, { numeric: true }));
   fs.writeFileSync(OUT, JSON.stringify(problems));
   // ไฟล์สำหรับหน้าเว็บ (โหมดวาง output ตรวจในเบราว์เซอร์ ไม่ต้องมีเซิร์ฟเวอร์) — มีเฉลย output ของทุก test case
   fs.writeFileSync(path.join(__dirname, '..', 'public', 'problems-static.json'), JSON.stringify(problems));
+  // เนื้อหาบทเรียน/แผนที่การเรียน Algorithm -> public/algo.json (แนบจำนวนโจทย์ของแต่ละโมดูล)
+  try {
+    const course = JSON.parse(fs.readFileSync(path.join(SRC, 'algo-course.json'), 'utf8'));
+    course.modules.forEach(m => { m.problems = problems.filter(p => p.course === 'algo' && p.id.startsWith(m.id + '-')).map(p => p.id); });
+    fs.writeFileSync(path.join(__dirname, '..', 'public', 'algo.json'), JSON.stringify(course));
+  } catch (e) { console.error('algo-course.json:', e.message); }
   const weeks = {};
-  problems.forEach(p => { weeks[p.week] = (weeks[p.week] || 0) + 1; });
-  console.log(`built ${problems.length} problems:`, Object.entries(weeks).map(([w, n]) => `W${w}=${n}`).join(' '));
+  problems.forEach(p => { const k = (p.course === 'algo' ? 'A' : 'W') + p.week; weeks[k] = (weeks[k] || 0) + 1; });
+  console.log(`built ${problems.length} problems:`, Object.entries(weeks).map(([w, n]) => `${w}=${n}`).join(' '));
   if (errors.length) {
     console.error(`\n${errors.length} ปัญหา:\n` + errors.join('\n\n'));
     if (strict) process.exit(1);
