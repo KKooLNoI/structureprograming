@@ -1,0 +1,28 @@
+{
+ "title": "นักเรียน: คะแนนมากสุด น้อยสุด และค่าเฉลี่ย",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "บรรทัด 1: จำนวนนักเรียน n  จากนั้นรับ ชื่อ (ไม่เกิน 20 ตัวอักษร ไม่มีช่องว่าง) และ คะแนน (จำนวนเต็ม) n คน\noutput: บรรทัด 1 ชื่อคนที่ได้คะแนนมากที่สุด, บรรทัด 2 ชื่อคนที่ได้น้อยที่สุด, บรรทัด 3 คะแนนเฉลี่ย (ทศนิยม 4 ตำแหน่ง)  (ไม่มีคะแนนที่เท่ากัน)\n\nตัวอย่างที่ 1\ninput:\n4\nApichit\n16\nParadee\n25\nManasawee\n18\nChanida\n50\noutput:\nChanida\nApichit\n27.2500",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

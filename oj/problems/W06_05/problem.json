@@ -1,0 +1,28 @@
+{
+ "title": "แสดงข้อมูลที่ตำแหน่งที่ระบุ",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n แล้วรับตัวเลข n ตัวเก็บใน list จากนั้นรับตัวเลขอีก 1 ตัวเป็นตำแหน่ง (index เริ่มจาก 0) แสดงข้อมูลที่ตำแหน่งนั้น\n\nตัวอย่างที่ 1\ninput:\n5\n1 2 3 4 5\n3\noutput:\n4",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

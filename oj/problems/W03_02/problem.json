@@ -1,0 +1,25 @@
+{
+ "title": "เลขคู่ / เลขคี่",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม x ที่ 0 < x < INT_MAX\n  ถ้า x เป็นเลขคู่ แสดง  \"x is even\"\n  ถ้า x เป็นเลขคี่ แสดง  \"x is odd\"\n  ถ้า x ไม่อยู่ในช่วงดังกล่าว แสดง  \"0 < x < INT_MAX\"  (โดย x คือค่าที่รับเข้ามา)\n\nเช่น input -1 จะแสดง  0 < -1 < INT_MAX\n\nตัวอย่างที่ 1\ninput:\n3\noutput:\n3 is odd\n\nตัวอย่างที่ 2\ninput:\n5\noutput:\n5 is odd\n\nตัวอย่างที่ 3\ninput:\n2\noutput:\n2 is even\n\nตัวอย่างที่ 4\ninput:\n-1\noutput:\n0 < -1 < INT_MAX",
+ "cases": {
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

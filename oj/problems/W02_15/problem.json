@@ -1,0 +1,28 @@
+{
+ "title": "แปลง Fahrenheit 3 ค่าเป็น Celsius",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับอุณหภูมิ Fahrenheit 3 ค่า แปลงเป็น Celsius ตามสูตร C = 5*(F-32)/9 แสดงผลทศนิยม 2 ตำแหน่ง บรรทัดละค่า\n\nตัวอย่างที่ 1\ninput:\n15\n32\n0\noutput:\n-9.44\n0.00\n-17.78",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

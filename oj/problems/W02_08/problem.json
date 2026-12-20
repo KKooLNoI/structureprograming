@@ -1,0 +1,34 @@
+{
+ "title": "หารทศนิยม",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนทศนิยม 2 ตัว นำตัวแรกเป็นตัวตั้งหารด้วยตัวที่สอง แสดงผลทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n7 2\noutput:\n3.50",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

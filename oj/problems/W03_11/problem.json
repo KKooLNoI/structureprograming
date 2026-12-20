@@ -1,0 +1,34 @@
+{
+ "title": "คะแนนสอบ 3 คน",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "นางสาวเชอปราง สอบได้คะแนนตาม input (จำนวนเต็ม) นางสาวมิวสิค สอบได้น้อยกว่าเชอปราง 20% ส่วนนายเจมส์จิ สอบได้เป็นค่ากึ่งกลางของคนทั้งสอง\nแสดงผลในรูปแบบ (ทศนิยม 2 ตำแหน่ง)\n\nCherprang=70.00, music=56.00, jameji=63.00\n\nตัวอย่างที่ 1\ninput:\n70\noutput:\nCherprang=70.00, music=56.00, jameji=63.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "title": "เรียงลำดับน้อยไปมาก และมากไปน้อย",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n แล้วรับตัวเลข n ตัว แสดงข้อมูลเรียงจากน้อยไปมาก 1 บรรทัด และมากไปน้อยอีก 1 บรรทัด คั่นแต่ละตัวด้วย \", \" (คอมมา+ช่องว่าง)\n\nตัวอย่างที่ 1\ninput:\n5\n13 5 100 9 45\noutput:\n5, 9, 13, 45, 100\n100, 45, 13, 9, 5",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

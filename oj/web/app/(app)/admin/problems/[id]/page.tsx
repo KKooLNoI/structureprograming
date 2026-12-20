@@ -5,7 +5,8 @@ import ProblemForm from "@/components/ProblemForm";
 import { addTestCase, removeTestCase, rejudge, updateProblem } from "../../actions";
 
 type Problem = { id: number; code: string; title: string; language: string; compare_mode: string;
-  time_limit_ms: number; memory_limit_mb: number; max_score: number; statement: string };
+  time_limit_ms: number; memory_limit_mb: number; max_score: number; statement: string;
+  require_fns: string[]; forbid_kw: string[] };
 type Case = { id: number; n: number; input: string; expected_output: string; weight: number; is_hidden: boolean };
 
 export default async function AdminProblem({ params }: PageProps<"/admin/problems/[id]">) {
@@ -13,7 +14,7 @@ export default async function AdminProblem({ params }: PageProps<"/admin/problem
   const { id: raw } = await params;
   if (!/^\d+$/.test(raw)) notFound();
   const id = Number(raw);
-  const p = await one<Problem>("select id, code, title, language, compare_mode, time_limit_ms, memory_limit_mb, max_score::float8 as max_score, statement from problems where id = $1", [id]);
+  const p = await one<Problem>("select id, code, title, language, compare_mode, time_limit_ms, memory_limit_mb, max_score::float8 as max_score, statement, require_fns, forbid_kw from problems where id = $1", [id]);
   if (!p) notFound();
   const cases = await query<Case>("select * from test_cases where problem_id = $1 order by n", [id]);
   const isSql = p.language === "SQL";

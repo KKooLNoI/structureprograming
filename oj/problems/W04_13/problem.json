@@ -1,0 +1,28 @@
+{
+ "title": "น้ำหนักมาตรฐาน",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ ชื่อ, เพศ (M/F), ส่วนสูง, น้ำหนัก (ทีละบรรทัด) น้ำหนักมาตรฐานชาย = สูง-105, หญิง = สูง-110\nแสดงผลตามรูปแบบ (ชื่อ, your ideal weight is X kg, you are Y kg underweight./overweight.)\n\nYaya, your ideal weight is 60 kg, you are 5 kg underweight.\n\nถ้าน้ำหนักเท่ากับมาตรฐานให้แสดง: <ชื่อ>, your ideal weight is X kg, you are normal weight.\n(ตัวเลขเป็นจำนวนเต็ม)\n\nตัวอย่างที่ 1\ninput:\nYaya\nF\n170\n55\noutput:\nYaya, your ideal weight is 60 kg, you are 5 kg underweight.",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

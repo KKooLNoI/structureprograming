@@ -1,0 +1,35 @@
+{
+ "title": "Factorial แบบ recursion (ห้ามใช้ loop)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [
+  "for",
+  "while",
+  "do"
+ ],
+ "statement": "รับค่า 1 ค่า แสดง factorial ในรูปแบบ  n! = ผลลัพธ์  เช่น  3! = 6  ห้ามใช้คำสั่งวนซ้ำ (for, while, do-while) ให้ใช้ recursion\n\nตัวอย่างที่ 1\ninput:\n3\noutput:\n3! = 6\n\nตัวอย่างที่ 2\ninput:\n5\noutput:\n5! = 120",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

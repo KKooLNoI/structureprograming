@@ -1,0 +1,31 @@
+{
+ "title": "ผลรวมจากเลขแรกถึงเลขที่สอง",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลข 2 ตัว (ตัวแรกน้อยกว่าหรือเท่ากับตัวที่สอง) หาผลรวมตั้งแต่ตัวแรกถึงตัวที่สอง เช่น 2 กับ 9 คือ 2+3+...+9 = 44\n\nตัวอย่างที่ 1\ninput:\n2\n9\noutput:\n44",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

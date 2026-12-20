@@ -1,0 +1,28 @@
+{
+ "title": "มากสุด น้อยสุด และผลรวมใน list",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n แล้วรับตัวเลข n ตัวเก็บใน list แสดง ค่ามากที่สุด, ค่าน้อยที่สุด, ผลรวม (บรรทัดละค่า ตามลำดับ)\n\nตัวอย่างที่ 1\ninput:\n3\n12 13 100\noutput:\n100\n12\n125",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

@@ -7,7 +7,13 @@ import { one, query } from "@/lib/db";
 function problemFields(form: FormData) {
   const language = String(form.get("language"));
   if (!(LANGS as readonly string[]).includes(language)) throw new Error("ภาษาไม่ถูกต้อง");
-  const compare = String(form.get("compare_mode")) === "unordered" ? "unordered" : "exact";
+  const compare = String(form.get("compare_mode"));
+  if (!["exact", "unordered", "tokens", "float"].includes(compare)) throw new Error("โหมดเทียบ output ไม่ถูกต้อง");
+  const idents = (k: string) => {
+    const list = String(form.get(k) ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (list.some((x) => !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(x))) throw new Error(`${k}: ใช้ได้เฉพาะชื่อตัวแปร/ฟังก์ชันภาษา C`);
+    return list;
+  };
   const int = (k: string, min: number, max: number) => {
     const v = Number(form.get(k));
     if (!Number.isFinite(v) || v < min || v > max) throw new Error(`${k} ไม่ถูกต้อง`);
@@ -21,6 +27,8 @@ function problemFields(form: FormData) {
     memory_limit_mb: int("memory_limit_mb", 16, 512),
     max_score: int("max_score", 1, 10000),
     statement: String(form.get("statement") ?? ""),
+    require_fns: idents("require"),
+    forbid_kw: idents("forbid"),
   };
 }
 
@@ -30,9 +38,10 @@ export async function createProblem(form: FormData) {
   if (!/^[A-Za-z0-9_]{1,32}$/.test(code)) throw new Error("รหัสโจทย์ใช้ได้เฉพาะ A-Z a-z 0-9 _");
   const f = problemFields(form);
   const row = await one<{ id: number }>(
-    `insert into problems (code,title,language,compare_mode,time_limit_ms,memory_limit_mb,max_score,statement)
-     values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-    [code, f.title, f.language, f.compare_mode, f.time_limit_ms, f.memory_limit_mb, f.max_score, f.statement]);
+    `insert into problems (code,title,language,compare_mode,time_limit_ms,memory_limit_mb,max_score,statement,require_fns,forbid_kw)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
+    [code, f.title, f.language, f.compare_mode, f.time_limit_ms, f.memory_limit_mb, f.max_score, f.statement,
+     f.require_fns, f.forbid_kw]);
   redirect(`/admin/problems/${row!.id}`);
 }
 
@@ -41,8 +50,9 @@ export async function updateProblem(id: number, form: FormData) {
   const f = problemFields(form);
   await query(
     `update problems set title=$2, language=$3, compare_mode=$4, time_limit_ms=$5, memory_limit_mb=$6,
-            max_score=$7, statement=$8 where id=$1`,
-    [id, f.title, f.language, f.compare_mode, f.time_limit_ms, f.memory_limit_mb, f.max_score, f.statement]);
+            max_score=$7, statement=$8, require_fns=$9, forbid_kw=$10 where id=$1`,
+    [id, f.title, f.language, f.compare_mode, f.time_limit_ms, f.memory_limit_mb, f.max_score, f.statement,
+     f.require_fns, f.forbid_kw]);
   revalidatePath(`/admin/problems/${id}`);
 }
 

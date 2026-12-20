@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -38,16 +39,41 @@ def load_problem(code: str, root: str = PROBLEMS_DIR) -> dict:
             "memory_limit_mb": meta.get("memory_limit_mb", 64),
             "max_score": meta.get("max_score", 100),
             "compare_mode": meta.get("compare_mode", "exact"),
+            "require": meta.get("require", []), "forbid": meta.get("forbid", []),
             "statement": meta.get("statement", ""), "cases": cases}
 
 
 EXT = {"C": ".c", "Python": ".py", "SQL": ".sql"}
 
+# ตัดคอมเมนต์และ string/char literal ในรอบเดียว (กัน // ใน string ถูกมองเป็นคอมเมนต์)
+_CODE_TOKEN = re.compile(r"""//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'""")
+
+
+def strip_code(src: str) -> str:
+    def repl(m):
+        t = m.group(0)
+        return '""' if t[0] == '"' else "''" if t[0] == "'" else " "
+    return _CODE_TOKEN.sub(repl, src)
+
+
+def static_checks(code: str, problem: dict) -> list[str]:
+    """กฎโครงสร้างโค้ด (เฉพาะ C): ต้องมีฟังก์ชันที่กำหนด / ห้ามใช้คำที่กำหนด"""
+    if problem.get("language", "C") != "C":
+        return []
+    src, issues = strip_code(code), []
+    for fn in problem.get("require") or []:
+        if not re.search(r"\b" + re.escape(fn) + r"\s*\([^;{}]*\)\s*\{", src):
+            issues.append(f"ต้องมีฟังก์ชันชื่อ {fn}()")
+    for kw in problem.get("forbid") or []:
+        if re.search(r"\b" + re.escape(kw) + r"\b", src):
+            issues.append(f"ห้ามใช้ {kw} ในข้อนี้")
+    return issues
+
 
 def judge(source: bytes, problem: dict) -> dict:
     """คืน dict (ใช้เป็น detail_json ได้) — hidden test ไม่ส่ง expected/input กลับ"""
     lang = problem.get("language", "C")
-    unordered = problem.get("compare_mode") == "unordered"
+    mode = problem.get("compare_mode", "exact")
     wd = sandbox.new_workdir()
     try:
         ok, log = sandbox.prepare(wd, lang, source)
@@ -59,7 +85,7 @@ def judge(source: bytes, problem: dict) -> dict:
         for c in problem["cases"]:
             r = sandbox.run_binary(wd, c["input"], problem["time_limit_ms"], problem["memory_limit_mb"], lang)
             if r.status == "ok":
-                verdict = "pass" if outputs_match(r.stdout, c["expected"], unordered) else "fail"
+                verdict = "pass" if outputs_match(r.stdout, c["expected"], mode) else "fail"
             else:
                 verdict = r.status
             if verdict == "pass":
@@ -70,7 +96,10 @@ def judge(source: bytes, problem: dict) -> dict:
                             stderr=r.stderr[:500])
             results.append(item)
         score = round(got_w / total_w * problem["max_score"], 2)
-        return {"status": "done", "score": score, "max_score": problem["max_score"],
+        issues = static_checks(source.decode("utf-8", "replace"), problem)
+        if issues:      # ผ่าน test แต่ผิดกฎโครงสร้างโค้ด -> ไม่ได้คะแนน (เหมือนสถานะ RULE ของระบบเก่า)
+            score = 0
+        return {"status": "done", "score": score, "max_score": problem["max_score"], "static": issues,
                 "passed": sum(1 for x in results if x["verdict"] == "pass"),
                 "total": len(results), "cases": results}
     finally:
@@ -88,6 +117,8 @@ def print_report(problem: dict, res: dict) -> None:
             if c["verdict"] == "fail" and not c["hidden"]:
                 print(f"    expected: {c['expected']!r}\n    actual:   {c['actual']!r}")
         print(f"ผ่าน {res['passed']}/{res['total']} test case")
+        for msg in res.get("static", []):
+            print(f"  ผิดกฎ: {msg}")
     print(f"คะแนน: {res['score']}/{res['max_score']}")
 
 

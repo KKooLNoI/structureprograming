@@ -1,0 +1,16 @@
+{
+ "title": "เครื่องหมายคำพูดและ backslash",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "เขียนโปรแกรมแสดงข้อความดังนี้ (ระวังเครื่องหมาย ' \" และ \\)\n\n'10 / 2 = 5'\n\"21 - 20 = 1\"\n\\Who \\are \\YoU.",
+ "cases": {
+  "1": {
+   "hidden": true
+  }
+ }
+}

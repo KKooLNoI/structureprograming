@@ -1,0 +1,28 @@
+{
+ "title": "เรียงเลขและข้อความ (มากไปน้อย จนเจอ 0)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ \"ตัวเลข ข้อความ\" ไปเรื่อย ๆ จนกว่าจะเจอตัวเลข 0 (ไม่นับ 0) เรียงตามตัวเลขจากมากไปน้อย แสดงบรรทัดละคู่\n\nตัวอย่างที่ 1\ninput:\n36 man\n45 ohm\n12 IhereMimi\n20 ISadPin\n0\noutput:\n45 ohm\n36 man\n20 ISadPin\n12 IhereMimi",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

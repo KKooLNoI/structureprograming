@@ -1,0 +1,28 @@
+{
+ "title": "ห.ร.ม. ของจำนวนเต็ม 4 ค่า",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็มบวก 4 ค่า แสดงค่า ห.ร.ม. (GCD)\n\nตัวอย่างที่ 1\ninput:\n12 18 24 30\noutput:\n6",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

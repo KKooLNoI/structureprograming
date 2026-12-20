@@ -1,1 +1,28 @@
-{"title": "บวกเลขสองจำนวน", "language": "C", "time_limit_ms": 1000, "memory_limit_mb": 64, "max_score": 100, "cases": {"4": {"hidden": true}, "5": {"hidden": true}}, "statement": "รับจำนวนเต็ม 2 ค่า (คั่นด้วยช่องว่าง) แล้วแสดงผลบวก\n\nตัวอย่าง\n  input:  1 2\n  output: 3"}
+{
+ "title": "สามเหลี่ยม 1| 1|2| ... (ส่ง grader)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลข n แล้วสร้างสามเหลี่ยม ตัวอย่าง n=4\n\n1|\n1|2|\n1|2|3|\n1|2|3|4|\n\nตัวอย่างที่ 1\ninput:\n4\noutput:\n1|\n1|2|\n1|2|3|\n1|2|3|4|",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

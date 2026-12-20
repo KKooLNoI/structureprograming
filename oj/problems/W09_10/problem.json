@@ -1,0 +1,32 @@
+{
+ "title": "min / max / sum ของ Array (ฟังก์ชัน)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [
+  "minArray",
+  "maxArray",
+  "sumArray"
+ ],
+ "forbid": [],
+ "statement": "รับจำนวนเลข n แล้วรับค่าเก็บใน Array เขียนฟังก์ชัน minArray, maxArray, sumArray เพื่อหาค่าต่ำสุด ค่าสูงสุด และผลรวม แสดงผลบรรทัดละค่า (ต่ำสุด, สูงสุด, ผลรวม)\n\nตัวอย่างที่ 1\ninput:\n5\n3 21 14 8 10\noutput:\n3\n21\n56",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "title": "เครื่องคิดเลข",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับข้อมูล 3 ตัว: ตัวเลขตัวที่ 1, ตัวเลขตัวที่ 2, เครื่องหมาย (+ - * / %) แล้วแสดงผลลัพธ์ทศนิยม 2 ตำแหน่ง\nถ้า operator เป็น / หรือ % และตัวหารเป็น 0 ให้แสดง cannot divide by zero\n(ตัวเลขเป็นจำนวนเต็ม; % คือหารเอาเศษ)\n\nตัวอย่างที่ 1\ninput:\n1\n2\n+\noutput:\n3.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

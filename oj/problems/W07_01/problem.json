@@ -1,0 +1,28 @@
+{
+ "title": "เฉลี่ยคะแนนจนเจอ -1 -1",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "วนรับ ชื่อ (ไม่มีช่องว่าง) และ คะแนน จนกว่าจะเจอ  -1 -1  แล้วหาค่าเฉลี่ยของคะแนน (ไม่นับบรรทัด -1 -1) แสดงทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\nApichit 11\nman 9\nparadee 14\n-1 -1\noutput:\n11.33",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

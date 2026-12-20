@@ -1,0 +1,28 @@
+{
+ "title": "บวกเลข 3 ค่า",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "เขียนโปรแกรมบวกเลข 3 ค่า โดยใช้ตัวแปร int เท่านั้น รับ input 3 ค่าทาง Console (บรรทัดละค่า) แล้วแสดงผลรวม\n\nตัวอย่างที่ 1\ninput:\n3\n4\n5\noutput:\n12\n\nตัวอย่างที่ 2\ninput:\n1\n2\n3\noutput:\n6",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

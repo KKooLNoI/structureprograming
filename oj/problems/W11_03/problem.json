@@ -1,0 +1,28 @@
+{
+ "title": "ช่องเก็บเงิน (struct)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเงิน a (0 <= a <= 1000000) ส่งไปยังฟังก์ชันที่คืนค่า struct ซึ่งเก็บจำนวนแต่ละชนิดราคา 1000, 500, 100, 50, 20, 10, 1 บาท ตามลำดับ แสดงผลบรรทัดเดียวคั่นด้วยช่องว่าง\n\nตัวอย่างที่ 1\ninput:\n1751\noutput:\n1 1 2 1 0 0 1",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

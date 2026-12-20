@@ -1,0 +1,25 @@
+{
+ "title": "ยกกำลัง 2 หรือคูณ 3",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม ถ้ามีค่ามากกว่าหรือเท่ากับ 50 ให้ยกกำลัง 2 แล้วแสดง\nแต่ถ้ามีค่าน้อยกว่า 50 ให้คูณ 3 แล้วแสดง\n\nตัวอย่างที่ 1\ninput:\n55\noutput:\n3025",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  }
+ }
+}

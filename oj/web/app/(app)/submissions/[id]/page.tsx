@@ -6,7 +6,7 @@ import { rejudge } from "../../admin/actions";
 import { STATUS_LABEL, VERDICT_LABEL } from "@/lib/status";
 
 type Case = { n: number; verdict: string; ms: number; hidden: boolean; input?: string; expected?: string; actual?: string; stderr?: string };
-type Detail = { cases?: Case[]; compile_log?: string; passed?: number; total?: number };
+type Detail = { cases?: Case[]; compile_log?: string; passed?: number; total?: number; static?: string[] };
 
 export default async function SubmissionDetail({ params }: PageProps<"/submissions/[id]">) {
   const { id } = await params;
@@ -31,6 +31,12 @@ export default async function SubmissionDetail({ params }: PageProps<"/submissio
         <form action={rejudge.bind(null, { submission: s.id })}>
           <button className="border rounded px-3 py-1 text-sm">Rejudge</button>
         </form>
+      )}
+      {(d.static?.length ?? 0) > 0 && (
+        <div className="border border-amber-500 rounded p-3 my-2 text-sm" role="alert">
+          <b>ผ่านทุก test แต่ผิดกฎของข้อนี้ จึงไม่ได้คะแนน</b>
+          <ul className="list-disc ml-5">{d.static!.map((m) => <li key={m}>{m}</li>)}</ul>
+        </div>
       )}
       {s.status === "compile_error" && (
         <pre className="bg-red-50 dark:bg-red-950 p-3 rounded text-sm overflow-x-auto whitespace-pre-wrap">{d.compile_log}</pre>

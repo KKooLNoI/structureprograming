@@ -1,0 +1,22 @@
+{
+ "title": "เปรียบเทียบเลข 3 ค่า (มากสุด/น้อยสุด/เท่ากัน)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลข 3 ค่า (บรรทัดละค่า) เปรียบเทียบว่าตัวใดมากที่สุด น้อยที่สุด หรือเท่ากันหมด\n\nกรณีตัวเลขไม่เท่ากัน\n  บรรทัดที่ 1: ตัวเลขที่น้อยที่สุด ตามด้วย \" is the lowest\"\n  บรรทัดที่ 2: ตัวเลขที่มากที่สุด ตามด้วย \" is the greatest\"\nกรณีตัวเลขเท่ากันหมด\n  บรรทัดที่ 1: Equal\n\nตัวอย่างที่ 1\ninput:\n3\n3\n3\noutput:\nEqual\n\nตัวอย่างที่ 2\ninput:\n3\n4\n5\noutput:\n3 is the lowest\n5 is the greatest\n\nตัวอย่างที่ 3\ninput:\n5\n5\n3\noutput:\n3 is the lowest\n5 is the greatest",
+ "cases": {
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "title": "Matrix P = A x B (สมาชิก Pij = ai * bj)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "บรรทัดแรก: N (1 <= N <= 10)  บรรทัดที่สอง: อาร์เรย์ A ขนาด N  บรรทัดที่สาม: อาร์เรย์ B ขนาด N  สร้าง Matrix P ขนาด NxN ที่ Pij = ai * bj แสดงแต่ละแถวคั่นด้วยช่องว่าง\n\nตัวอย่างที่ 1\ninput:\n2\n2 7\n9 5\noutput:\n18 10\n63 35\n\nตัวอย่างที่ 2\ninput:\n4\n1 2 3 4\n5 6 7 8\noutput:\n5 6 7 8\n10 12 14 16\n15 18 21 24\n20 24 28 32",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

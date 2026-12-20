@@ -1,0 +1,3 @@
+{"title": "แฟกทอเรียล (Python)", "language": "Python", "time_limit_ms": 1000, "memory_limit_mb": 64, "max_score": 100,
+ "statement": "รับจำนวนเต็ม n (0 <= n <= 20) แล้วแสดง n!\n\nตัวอย่าง\n  input:  5\n  output: 120",
+ "cases": {"4": {"hidden": true}, "5": {"hidden": true}}}

@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import judge, worker
 
 FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+DEMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo_problems")
 
 
 class FakeDb:
@@ -14,7 +15,7 @@ class FakeDb:
         return self.queue.pop(0) if self.queue else None
 
     def problem(self, pid):
-        return judge.load_problem("W04_05")
+        return judge.load_problem("W04_05", DEMO)
 
     def finish(self, sid, status, score, detail):
         self.results[sid] = (status, score, detail)

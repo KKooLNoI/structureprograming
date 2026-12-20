@@ -1,0 +1,31 @@
+{
+ "title": "Fibonacci ใน list",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "เก็บลำดับ Fibonacci ใน list: index 0 = 0, index 1 = 1, index ถัดไป = ผลรวมของ 2 ตำแหน่งก่อนหน้า รับตำแหน่ง k แสดงค่าที่ตำแหน่งนั้น (k <= 90)\n\nตัวอย่างที่ 1\ninput:\n6\noutput:\n8",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

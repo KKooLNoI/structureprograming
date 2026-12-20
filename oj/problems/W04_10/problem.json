@@ -1,0 +1,16 @@
+{
+ "title": "เลขคู่ 200 ถึง 448",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "tokens",
+ "require": [],
+ "forbid": [],
+ "statement": "แสดงเลขคู่ตั้งแต่ 200 ถึง 448 (คั่นด้วยช่องว่างหรือขึ้นบรรทัดใหม่ก็ได้) ไม่มี input",
+ "cases": {
+  "1": {
+   "hidden": true
+  }
+ }
+}

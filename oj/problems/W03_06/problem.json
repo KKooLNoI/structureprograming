@@ -1,0 +1,31 @@
+{
+ "title": "ตัวเลขที่มากกว่า",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลขจำนวนเต็ม 2 ตัว แสดงค่าที่มากกว่า (ถ้าเท่ากันแสดงค่านั้น)\n\nตัวอย่างที่ 1\ninput:\n20\n30\noutput:\n30",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "title": "ค้นหาใน list (MEET / MISS)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับ n แล้วรับตัวเลข n ตัวเก็บใน list จากนั้นรับตัวเลขที่ต้องการค้นหา ถ้าพบแสดง \"MEET\" ถ้าไม่พบแสดง \"MISS\"\n\nตัวอย่างที่ 1\ninput:\n3\n1 2 3\n2\noutput:\nMEET\n\nตัวอย่างที่ 2\ninput:\n3\n1 2 3\n5\noutput:\nMISS",
+ "cases": {
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

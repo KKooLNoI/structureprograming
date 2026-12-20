@@ -19,12 +19,24 @@ create table sessions (
 );
 create index on sessions (expires_at);
 
+create table login_failures (               -- rate limit ตอน login/สมัคร (นับเฉพาะครั้งที่ล้มเหลว)
+  id bigint generated always as identity primary key,
+  kind text not null,                        -- 'login' | 'signup'
+  email text,
+  ip text,
+  at timestamptz not null default now()
+);
+create index on login_failures (kind, email, at);
+create index on login_failures (kind, ip, at);
+
 create table problems (
   id bigint generated always as identity primary key,
   code text not null unique,                 -- เช่น W04_05
   title text not null,
   language text not null default 'C' check (language in ('C','Python','SQL')),
-  compare_mode text not null default 'exact' check (compare_mode in ('exact','unordered')),
+  compare_mode text not null default 'exact' check (compare_mode in ('exact','unordered','tokens','float')),
+  require_fns text[] not null default '{}',   -- C: ต้องมีฟังก์ชันชื่อเหล่านี้
+  forbid_kw text[] not null default '{}',     -- C: ห้ามใช้คำเหล่านี้ (เช่น for,while)
   time_limit_ms int not null default 1000,
   memory_limit_mb int not null default 64,
   max_score numeric not null default 100,

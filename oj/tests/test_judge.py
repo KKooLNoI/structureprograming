@@ -5,10 +5,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import judge
 
 FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+DEMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo_problems")
 
 
 def run(fixture, code="W04_05", **override):
-    p = judge.load_problem(code)
+    p = judge.load_problem(code, DEMO)
     p.update(override)
     with open(os.path.join(FX, fixture), "rb") as f:
         return judge.judge(f.read(), p)
@@ -49,7 +50,7 @@ def test_output_flood_limited():
 
 def test_network_blocked():
     # ต้องไม่มีทางเชื่อมต่อออกได้ -> โปรแกรมพิมพ์ BLOCKED
-    p = judge.load_problem("W04_05")
+    p = judge.load_problem("W04_05", DEMO)
     import sandbox
     wd = sandbox.new_workdir()
     try:

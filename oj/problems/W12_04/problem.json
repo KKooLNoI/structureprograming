@@ -1,0 +1,28 @@
+{
+ "title": "สลับตัวอักษรของ argument",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "บรรทัดแรก: จำนวน argument n  อีก n บรรทัด: argument (ความยาวเท่ากัน)  นำตัวอักษรลำดับที่ 1 ของทุก argument มาต่อกัน แล้วลำดับที่ 2 ... เช่น 123 abc xyz ได้ 1ax2by3cz  ใช้ pointer\n\nตัวอย่างที่ 1\ninput:\n3\n123\nabc\nxyz\noutput:\n1ax2by3cz",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

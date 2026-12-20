@@ -38,6 +38,7 @@ class Db:
         return {"code": p["code"], "title": p["title"], "language": p["language"],
                 "time_limit_ms": p["time_limit_ms"], "memory_limit_mb": p["memory_limit_mb"],
                 "max_score": float(p["max_score"]), "compare_mode": p["compare_mode"],
+                "require": list(p["require_fns"]), "forbid": list(p["forbid_kw"]),
                 "statement": p["statement"],
                 "cases": [{"n": x["n"], "input": x["input"], "expected": x["expected_output"],
                            "weight": x["weight"], "hidden": x["is_hidden"]} for x in cases]}

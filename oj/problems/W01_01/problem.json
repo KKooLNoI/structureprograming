@@ -1,0 +1,16 @@
+{
+ "title": "แสดงชื่อภาควิชา",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "เขียนโปรแกรมแสดงผลดังนี้ (ไม่มี input)\n\nDepartment of Computer Science and Information Sciences",
+ "cases": {
+  "1": {
+   "hidden": true
+  }
+ }
+}

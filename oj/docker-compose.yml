@@ -28,6 +28,7 @@ services:
     environment:
       DATABASE_URL: postgres://oj:${POSTGRES_PASSWORD}@db:5432/oj
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
       - "${WEB_PORT:-3000}:3000"

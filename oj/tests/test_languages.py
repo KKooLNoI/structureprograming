@@ -4,10 +4,11 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import judge
 
 FX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+DEMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo_problems")
 
 
 def run(fixture, code, **override):
-    p = judge.load_problem(code)
+    p = judge.load_problem(code, DEMO)
     p.update(override)
     return judge.judge(open(os.path.join(FX, fixture), "rb").read(), p)
 

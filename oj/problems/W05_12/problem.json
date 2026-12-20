@@ -1,0 +1,31 @@
+{
+ "title": "ผลรวมจนเจอ 0 แล้วคูณตามช่วง",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "float",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลขไปเรื่อย ๆ จนกว่าจะเจอ 0 หาผลรวม\n  ถ้าผลรวม <= 100       ให้คูณ 0.255 แล้วแสดง\n  ถ้าผลรวม > 100 ถึง 500 ให้คูณ 0.754 แล้วแสดง\n  ถ้าผลรวม > 500        ให้คูณ 1.532 แล้วแสดง\nแสดงผลทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n50 50 0\noutput:\n25.50",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  }
+ }
+}

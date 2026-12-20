@@ -1,0 +1,2 @@
+1 is the greatest
+0 is the lowest

@@ -1,0 +1,30 @@
+{
+ "title": "vector3D: FindLength",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [
+  "FindLength"
+ ],
+ "forbid": [],
+ "statement": "struct vector3D มี X, Y, Z (ทศนิยม) รับ n (ข้อมูลทดสอบใช้ n = 1) แล้วรับ X Y Z คำนวณความยาว l = sqrt(X²+Y²+Z²) ด้วยฟังก์ชัน FindLength แสดงทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n1\n0.5 1.2 2.0\noutput:\n2.39",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "title": "น้ำมันที่เหลือ (ลดลง 10% ต่อปี)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "ในปี 2564 ประเทศไทยมีน้ำมัน X ล้านบาร์เรล ทุกปีใช้ไป 10% รับ X และ Y (ปี) แสดงน้ำมันที่เหลือเมื่อถึงปี Y ทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n100000\n2569\noutput:\n59049.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

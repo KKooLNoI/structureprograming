@@ -1,0 +1,28 @@
+{
+ "title": "เฉลี่ยคะแนน (ชื่อ วิชา คะแนน)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับจำนวนข้อมูล n แล้ววนรับ ชื่อ วิชา คะแนน (ไม่มีช่องว่างในแต่ละคำ) n รายการ แสดงค่าเฉลี่ยของคะแนน ทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n3\nApichit computer 11\nman thai 9\nparadee computer 14\noutput:\n11.33",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

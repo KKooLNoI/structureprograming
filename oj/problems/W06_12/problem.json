@@ -1,0 +1,28 @@
+{
+ "title": "ตรวจเลขบัตรประชาชน",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับเลขบัตรประชาชน 13 หลัก ตรวจ Check Digit: นำ 12 หลักแรกคูณเลขประจำตำแหน่ง (13,12,...,2) รวมกัน หารเอาเศษด้วย 11 แล้วนำ 11 ลบเศษ นำหลักหน่วยของผลลัพธ์เป็น Check Digit เทียบกับหลักที่ 13\nถูกต้องแสดง Valid ไม่ถูกต้องแสดง Invalid\n\nตัวอย่างที่ 1\ninput:\n3340100019856\noutput:\nValid",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

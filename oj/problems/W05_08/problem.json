@@ -1,0 +1,28 @@
+{
+ "title": "ค่าเฉลี่ยจนกว่าจะเจอ 0",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "รับตัวเลขทศนิยมไปเรื่อย ๆ จนกว่าจะเจอ 0 (ไม่นับ 0) แสดงค่าเฉลี่ยของตัวเลขที่รับ ทศนิยม 2 ตำแหน่ง (รับประกันว่ามีอย่างน้อย 1 ตัวก่อน 0)\n\nตัวอย่างที่ 1\ninput:\n1 2 3 0\noutput:\n2.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}

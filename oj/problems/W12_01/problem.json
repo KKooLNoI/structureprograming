@@ -1,0 +1,28 @@
+{
+ "title": "เมนู sort / max / min (function pointer)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [],
+ "forbid": [],
+ "statement": "บรรทัด 1: จำนวนตัวเลข n (ไม่เกิน 100)  บรรทัด 2: ตัวเลข n ตัว (0 ถึง 10000)  บรรทัด 3: เมนู 1 = sort (น้อยไปมาก บรรทัดละค่า), 2 = max, 3 = min\nให้ใช้ pointer to function ในการเลือกฟังก์ชันตามเมนู\n\nตัวอย่างที่ 1\ninput:\n5\n11 65 30 7 8\n1\noutput:\n7\n8\n11\n30\n65\n\nตัวอย่างที่ 2\ninput:\n3\n55 6 150\n2\noutput:\n150\n\nตัวอย่างที่ 3\ninput:\n3\n55 6 150\n3\noutput:\n6",
+ "cases": {
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  },
+  "7": {
+   "hidden": true
+  },
+  "8": {
+   "hidden": true
+  }
+ }
+}

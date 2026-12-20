@@ -48,6 +48,24 @@ docker compose exec db pg_dump -U oj oj > backup.sql    # สำรองข้�
 docker compose down                                    # หยุด (ข้อมูลอยู่ใน volume pgdata)
 ```
 
+## โจทย์เดิมจากระบบเก่า (119 ข้อ) และกฎโครงสร้างโค้ด
+- `python import_legacy.py` แปลง `grader/problems/data.json` เป็นโฟลเดอร์ `problems/Wสัปดาห์_ข้อ/` (เช่น `w04-5` → `W04_05`)
+  แล้ว `python seed_problems.py > db/seed.sql` เพื่อโหลดเข้าฐานข้อมูล (test ที่ไม่ใช่ตัวอย่างถูกตั้งเป็น hidden, ตัวอย่างต่อท้ายคำอธิบายโจทย์)
+- `python verify_refs.py` รันโค้ดเฉลยของระบบเก่าผ่านตัวตัดสินใหม่ — ครบ 119/119 ข้อได้เต็ม
+- โหมดเทียบ output: `exact` · `tokens` (ทีละคำ) · `float` (คลาดเคลื่อน 1e-5) · `unordered` (ไม่สนลำดับบรรทัด)
+- กฎโครงสร้างโค้ด (C): `require` ต้องมีฟังก์ชันชื่อที่กำหนด, `forbid` ห้ามใช้คำที่กำหนด (ตัดคอมเมนต์/string ก่อนตรวจ)
+  **ผ่านทุก test แต่ผิดกฎ = 0 คะแนน** (ระบบเก่าแสดงเป็นสถานะ RULE ไม่มีคะแนน) หน้าผลลัพธ์แสดงข้อความกฎที่ผิด
+  ตั้งค่าได้ในหน้าแอดมินของแต่ละโจทย์
+- ฐานข้อมูลที่สร้างไว้ก่อนหน้านี้ ให้รัน `docker compose exec -T db psql -U oj oj < db/migrations/003_rules_ratelimit.sql`
+  แล้วรัน `db/seed.sql` อีกครั้ง
+
+## Rate limit
+- login: ผิดครบ 5 ครั้งใน 15 นาที (ต่ออีเมล) → ถูกบล็อกจนครบ 15 นาทีนับจากครั้งแรก แม้ใส่รหัสถูก; ล็อกอินสำเร็จจะล้างตัวนับ
+  และถ้ารู้ IP จะจำกัด 30 ครั้ง/15 นาทีต่อ IP ด้วย · สมัครสมาชิก: 10 ครั้ง/ชั่วโมงต่อ IP
+- เก็บใน PostgreSQL (ตาราง `login_failures`) จึงไม่หายเมื่อรีสตาร์ท
+- IP อ่านจาก `X-Forwarded-For` เฉพาะเมื่อตั้ง `TRUST_PROXY=true` (อยู่หลัง tunnel/reverse proxy ของเราเอง) — ถ้าไม่ตั้ง จะจำกัดเฉพาะต่ออีเมล
+  (ข้อแลกเปลี่ยน: คนอื่นพิมพ์รหัสผิดใส่อีเมลของคุณ 5 ครั้งก็ล็อกคุณได้ 15 นาที)
+
 ## ภาษาและโจทย์
 - `language` = `C` | `Python` | `SQL` (ส่ง `.c` / `.py` / `.sql` ตรวจนามสกุลตามภาษาของโจทย์ฝั่งเซิร์ฟเวอร์)
   - Python: ตรวจ syntax ก่อน (พังเป็น Compile Error) แล้วรันใน sandbox
@@ -66,5 +84,4 @@ docker compose down                                    # หยุด (ข้อ
 - **worker เมานต์ `/var/run/docker.sock`** เพื่อสร้าง sandbox ซึ่งเท่ากับมีสิทธิ์ควบคุม Docker บนเครื่อง
   โค้ดผู้ใช้ไม่เคยรันใน worker เอง (รันใน sandbox ที่จำกัดสิทธิ์) แต่ก็ไม่ควรเปิดระบบนี้ให้คนที่ไม่ไว้ใจใช้งานผ่านอินเทอร์เน็ต
   หากต้องการแยก ให้รัน worker บนเครื่องโดยตรง (`pip install -r requirements.txt && DATABASE_URL=... python worker.py`) แล้วเอา service `worker` ออกจาก compose
-- ไม่มี rate limit ตอน login — ใช้ในเครื่อง/วงปิดเท่านั้น หรือวางหลัง reverse proxy ที่มี rate limit
 - เปิดจากมือถือนอกบ้าน: ใช้ tunnel (เช่น Cloudflare Tunnel/Tailscale) ไม่ต้องเปิดพอร์ตตรง ๆ และตั้ง `COOKIE_SECURE=true` เมื่อเข้าผ่าน HTTPS

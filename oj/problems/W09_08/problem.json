@@ -1,0 +1,30 @@
+{
+ "title": "ระยะห่างสองจุด 3 มิติ (Distance)",
+ "language": "C",
+ "time_limit_ms": 2000,
+ "memory_limit_mb": 256,
+ "max_score": 100,
+ "compare_mode": "exact",
+ "require": [
+  "Distance"
+ ],
+ "forbid": [],
+ "statement": "รับจำนวนเต็ม 6 ตัว x1 y1 z1 x2 y2 z2 คำนวณระยะห่างด้วยฟังก์ชัน Distance แสดงทศนิยม 2 ตำแหน่ง\n\nตัวอย่างที่ 1\ninput:\n0 0 0 1 2 2\noutput:\n3.00",
+ "cases": {
+  "2": {
+   "hidden": true
+  },
+  "3": {
+   "hidden": true
+  },
+  "4": {
+   "hidden": true
+  },
+  "5": {
+   "hidden": true
+  },
+  "6": {
+   "hidden": true
+  }
+ }
+}
