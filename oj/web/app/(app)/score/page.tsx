@@ -1,9 +1,9 @@
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth";
+import { myScores } from "@/lib/queries";
 
 export default async function ScorePage() {
-  const supabase = await createClient();
-  const { data } = await supabase.from("my_scores").select("*").order("code");
-  const rows = data ?? [];
+  const user = await requireUser();
+  const rows = await myScores(user.id);
   const total = rows.reduce((a, r) => a + Number(r.best_score ?? 0), 0);
   const max = rows.reduce((a, r) => a + Number(r.max_score), 0);
   return (

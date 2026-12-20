@@ -1,6 +1,8 @@
 import Nav from "@/components/Nav";
+import { requireUser } from "@/lib/auth";
 
-export default function AppLayout({ children }: LayoutProps<"/">) {
+export default async function AppLayout({ children }: LayoutProps<"/">) {
+  await requireUser(); // cookie หมดอายุ/ไม่ถูกต้อง -> กลับไปหน้า login
   return (
     <>
       <Nav />

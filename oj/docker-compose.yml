@@ -1,0 +1,55 @@
+# ทั้งระบบในเครื่องเดียว:  cp .env.example .env  แล้ว  docker compose up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: oj
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ตั้ง POSTGRES_PASSWORD ในไฟล์ .env}
+      POSTGRES_DB: oj
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # รันครั้งแรกตอนสร้าง volume เท่านั้น
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oj -d oj"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped        # ไม่เปิดพอร์ตออกเครื่อง: เข้าถึงได้เฉพาะ web/worker
+
+  sandbox-image:                   # สร้าง image oj-sandbox (คอมไพเลอร์ + user ไม่ใช่ root) ให้ docker daemon
+    build: .
+    image: oj-sandbox
+    command: ["true"]
+    restart: "no"
+
+  web:
+    build: ./web
+    environment:
+      DATABASE_URL: postgres://oj:${POSTGRES_PASSWORD}@db:5432/oj
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., dockerfile: Dockerfile.worker }
+    environment:
+      DATABASE_URL: postgres://oj:${POSTGRES_PASSWORD}@db:5432/oj
+      OJ_WORK_ROOT: /work-root
+      OJ_WORK_VOLUME: oj-work
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # worker สั่งสร้าง sandbox container (ดู README ข้อควรระวัง)
+      - oj-work:/work-root
+    depends_on:
+      db: { condition: service_healthy }
+      sandbox-image: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  oj-work:
+    name: oj-work                  # ชื่อคงที่ เพราะ sandbox container อ้างถึงด้วยชื่อนี้

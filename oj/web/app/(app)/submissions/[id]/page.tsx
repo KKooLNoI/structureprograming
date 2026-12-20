@@ -1,32 +1,33 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth";
+import { one } from "@/lib/db";
 import AutoRefresh from "@/components/AutoRefresh";
-import { isAdmin } from "@/lib/admin";
 import { rejudge } from "../../admin/actions";
 import { STATUS_LABEL, VERDICT_LABEL } from "@/lib/status";
 
-type Case = { n: number; verdict: string; ms: number; hidden: boolean; input?: string; expected?: string; actual?: string };
+type Case = { n: number; verdict: string; ms: number; hidden: boolean; input?: string; expected?: string; actual?: string; stderr?: string };
+type Detail = { cases?: Case[]; compile_log?: string; passed?: number; total?: number };
 
 export default async function SubmissionDetail({ params }: PageProps<"/submissions/[id]">) {
   const { id } = await params;
-  const supabase = await createClient();
-  const { data: s } = await supabase
-    .from("submissions")
-    .select("id,status,score,detail_json,problems(code,title,max_score)")
-    .eq("id", id)
-    .maybeSingle(); // RLS: ของคนอื่นจะไม่ถูกคืนมา
+  const user = await requireUser();
+  if (!/^\d+$/.test(id)) notFound();
+  // เจ้าของเท่านั้น (แอดมินดูได้ทุกคน)
+  const s = await one<{ id: number; status: string; score: number; detail_json: Detail | null;
+    code: string; title: string; max_score: number }>(
+    `select s.id, s.status, s.score::float8 as score, s.detail_json, p.code, p.title, p.max_score::float8 as max_score
+     from submissions s join problems p on p.id = s.problem_id
+     where s.id = $1 and ($2 or s.user_id = $3)`, [id, user.is_admin, user.id]);
   if (!s) notFound();
-  const p = s.problems as unknown as { code: string; title: string; max_score: number };
-  const d = (s.detail_json ?? {}) as { cases?: Case[]; compile_log?: string; passed?: number; total?: number };
-  const admin = await isAdmin();
+  const d = s.detail_json ?? {};
   const waiting = s.status === "pending" || s.status === "running";
   return (
     <>
-      <h1 className="text-xl font-bold">#{s.id} · {p.code} {p.title}</h1>
-      <p className="my-2">สถานะ: <b>{STATUS_LABEL[s.status]}</b> · คะแนน {s.score}/{p.max_score}
+      <h1 className="text-xl font-bold">#{s.id} · {s.code} {s.title}</h1>
+      <p className="my-2">สถานะ: <b>{STATUS_LABEL[s.status]}</b> · คะแนน {s.score}/{s.max_score}
         {d.total ? ` · ผ่าน ${d.passed}/${d.total} test case` : ""}</p>
       {waiting && <AutoRefresh />}
-      {admin && !waiting && (
+      {user.is_admin && !waiting && (
         <form action={rejudge.bind(null, { submission: s.id })}>
           <button className="border rounded px-3 py-1 text-sm">Rejudge</button>
         </form>
@@ -43,9 +44,9 @@ export default async function SubmissionDetail({ params }: PageProps<"/submissio
               <b className={c.verdict === "pass" ? "text-green-600" : "text-red-600"}>{VERDICT_LABEL[c.verdict] ?? c.verdict}</b>
               <span className="ml-auto opacity-60">{c.ms} ms</span>
             </div>
-            {!c.hidden && c.verdict === "fail" && (
+            {!c.hidden && c.verdict !== "pass" && (
               <pre className="mt-2 whitespace-pre-wrap font-mono text-xs">
-{`input:    ${JSON.stringify(c.input)}\nexpected: ${JSON.stringify(c.expected)}\nactual:   ${JSON.stringify(c.actual)}`}
+{`input:    ${JSON.stringify(c.input)}\nexpected: ${JSON.stringify(c.expected)}\nactual:   ${JSON.stringify(c.actual)}${c.stderr ? `\nstderr:   ${JSON.stringify(c.stderr)}` : ""}`}
               </pre>
             )}
           </li>

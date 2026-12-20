@@ -1,14 +1,21 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
+import { one, query } from "@/lib/db";
 import ProblemForm from "@/components/ProblemForm";
-import { addTestCase, deleteTestCase, rejudge, updateProblem } from "../../actions";
+import { addTestCase, removeTestCase, rejudge, updateProblem } from "../../actions";
+
+type Problem = { id: number; code: string; title: string; language: string; compare_mode: string;
+  time_limit_ms: number; memory_limit_mb: number; max_score: number; statement: string };
+type Case = { id: number; n: number; input: string; expected_output: string; weight: number; is_hidden: boolean };
 
 export default async function AdminProblem({ params }: PageProps<"/admin/problems/[id]">) {
-  const id = Number((await params).id);
-  const supabase = await requireAdmin();
-  const { data: p } = await supabase.from("problems").select("*").eq("id", id).maybeSingle();
+  await requireAdmin();
+  const { id: raw } = await params;
+  if (!/^\d+$/.test(raw)) notFound();
+  const id = Number(raw);
+  const p = await one<Problem>("select id, code, title, language, compare_mode, time_limit_ms, memory_limit_mb, max_score::float8 as max_score, statement from problems where id = $1", [id]);
   if (!p) notFound();
-  const { data: cases } = await supabase.from("test_cases").select("*").eq("problem_id", id).order("n");
+  const cases = await query<Case>("select * from test_cases where problem_id = $1 order by n", [id]);
   const isSql = p.language === "SQL";
   const ta = "border rounded px-2 py-1 bg-transparent w-full font-mono text-xs";
   return (
@@ -20,13 +27,13 @@ export default async function AdminProblem({ params }: PageProps<"/admin/problem
         <button className="border rounded px-3 py-1 text-sm">Rejudge ทุก submission ของโจทย์นี้</button>
       </form>
 
-      <h2 className="font-bold mt-6 mb-2">Test cases ({cases?.length ?? 0})</h2>
+      <h2 className="font-bold mt-6 mb-2">Test cases ({cases.length})</h2>
       <ul className="flex flex-col gap-2 mb-6">
-        {(cases ?? []).map((c) => (
+        {cases.map((c) => (
           <li key={c.id} className="border rounded p-2 text-xs">
             <div className="flex gap-3 mb-1">
               <b>#{c.n}</b><span>weight {c.weight}</span>{c.is_hidden && <span>(ซ่อน)</span>}
-              <form action={deleteTestCase.bind(null, id, c.id)} className="ml-auto">
+              <form action={removeTestCase.bind(null, id, c.id)} className="ml-auto">
                 <button className="text-red-600 underline">ลบ</button>
               </form>
             </div>

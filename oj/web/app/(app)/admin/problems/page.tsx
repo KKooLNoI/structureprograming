@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
+import { query } from "@/lib/db";
 import ProblemForm from "@/components/ProblemForm";
 import { createProblem } from "../actions";
 
 export default async function AdminProblems() {
-  const supabase = await requireAdmin();
-  const { data } = await supabase.from("problems").select("id,code,title,language,max_score").order("code");
+  await requireAdmin();
+  const data = await query<{ id: number; code: string; title: string; language: string }>(
+    "select id, code, title, language from problems order by code");
   return (
     <>
       <h1 className="text-xl font-bold mb-3">จัดการโจทย์</h1>
       <ul className="mb-8 flex flex-col gap-1">
-        {(data ?? []).map((p) => (
+        {data.map((p) => (
           <li key={p.id}>
             <Link className="underline font-mono" href={`/admin/problems/${p.id}`}>{p.code}</Link> {p.title}
             <span className="text-xs border rounded px-1 ml-2">{p.language}</span>

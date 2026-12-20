@@ -1,5 +1,6 @@
 """รันโค้ดผู้ใช้ใน Docker เท่านั้น (ไม่มีเครือข่าย, read-only, ไม่ใช่ root, drop caps)"""
 import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -37,8 +38,23 @@ def _docker_base(name: str, mem_mb: int) -> list[str]:
             "--memory-swap", f"{mem_mb}m", *SECURITY]
 
 
+# โหมด compose: worker อยู่ใน container เอง จึงแชร์โฟลเดอร์งานกับ sandbox ผ่าน named volume
+#   OJ_WORK_ROOT   = path ที่ volume ถูก mount ใน worker  OJ_WORK_VOLUME = ชื่อ volume
+# โหมดรันบนเครื่องตรง ๆ (ไม่ตั้งสอง env) ใช้ bind mount จาก temp dir
+WORK_ROOT = os.environ.get("OJ_WORK_ROOT")
+WORK_VOLUME = os.environ.get("OJ_WORK_VOLUME")
+
+
+def _mount(workdir: str, mode: str) -> list[str]:
+    if WORK_VOLUME:
+        sub = os.path.basename(workdir)
+        ro = ",readonly" if mode == "ro" else ""
+        return ["--mount", f"type=volume,src={WORK_VOLUME},dst=/work,volume-subpath={sub}{ro}"]
+    return ["-v", f"{workdir}:/work:{mode}"]
+
+
 def new_workdir() -> str:
-    d = tempfile.mkdtemp(prefix="oj_")
+    d = tempfile.mkdtemp(prefix="oj_", dir=WORK_ROOT)
     os.chmod(d, 0o777)  # ให้ user 10001 ใน container เขียนได้ตอนคอมไพล์
     return d
 
@@ -57,6 +73,7 @@ def prepare(workdir: str, language: str, source_bytes: bytes, timeout_s: int = 2
     with open(os.path.join(workdir, SRC_NAME[language]), "wb") as f:
         f.write(source_bytes)
     if language == "SQL":
+        shutil.copyfile(os.path.join(RUNNER_DIR, "sql_runner.py"), os.path.join(workdir, "sql_runner.py"))
         return True, ""
     name = f"oj-cc-{uuid.uuid4().hex[:12]}"
     if language == "C":
@@ -65,7 +82,7 @@ def prepare(workdir: str, language: str, source_bytes: bytes, timeout_s: int = 2
         tool = ["python3", "-B", "-c",
                 "import ast,sys; ast.parse(open('/work/main.py',encoding='utf-8').read(), 'main.py')"]
     cmd = _docker_base(name, 512) + [
-        "--tmpfs", "/tmp:rw,size=32m", "-v", f"{workdir}:/work:rw", IMAGE] + tool
+        "--tmpfs", "/tmp:rw,size=32m", *_mount(workdir, "rw"), IMAGE] + tool
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=timeout_s)
     except subprocess.TimeoutExpired:
@@ -84,10 +101,8 @@ def run_binary(workdir: str, stdin_text: str, time_limit_ms: int, mem_mb: int,
     name = f"oj-run-{uuid.uuid4().hex[:12]}"
     prog = {"C": ["/work/main"],
             "Python": ["python3", "-B", "/work/main.py"],
-            "SQL": ["python3", "-B", "/opt/oj/sql_runner.py", "/work/main.sql"]}[language]
-    mounts = ["-v", f"{workdir}:/work:ro"]
-    if language == "SQL":
-        mounts += ["-v", f"{RUNNER_DIR}/sql_runner.py:/opt/oj/sql_runner.py:ro"]
+            "SQL": ["python3", "-B", "/work/sql_runner.py", "/work/main.sql"]}[language]
+    mounts = _mount(workdir, "ro")
     cmd = _docker_base(name, mem_mb) + [
         "-i", "--tmpfs", "/tmp:rw,size=16m", *mounts, "-e", "PYTHONDONTWRITEBYTECODE=1", IMAGE,
         "timeout", "-k", "1", f"{time_limit_ms / 1000:.3f}", *prog]

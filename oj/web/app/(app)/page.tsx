@@ -1,15 +1,18 @@
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth";
+import { query } from "@/lib/db";
+import { myScores } from "@/lib/queries";
 import { EXT } from "@/lib/admin";
 import SubmitForm from "@/components/SubmitForm";
 
 export default async function Home() {
-  const supabase = await createClient();
-  const { data: scores } = await supabase.from("my_scores").select("*").order("code");
-  const { data: problems } = await supabase.from("problems").select("id,code,title,language,statement").order("code");
-  const byId = new Map((scores ?? []).map((s) => [s.problem_id, s]));
+  const user = await requireUser();
+  const scores = await myScores(user.id);
+  const problems = await query<{ id: number; code: string; title: string; language: string; statement: string }>(
+    "select id, code, title, language, statement from problems order by code");
+  const byId = new Map(scores.map((s) => [s.problem_id, s]));
   return (
     <ul className="flex flex-col gap-3">
-      {(problems ?? []).map((p) => {
+      {problems.map((p) => {
         const s = byId.get(p.id);
         return (
           <li key={p.id} className="border rounded p-4">
@@ -26,7 +29,7 @@ export default async function Home() {
           </li>
         );
       })}
-      {problems?.length === 0 && <p>ยังไม่มีโจทย์ (รัน supabase/seed.sql)</p>}
+      {problems.length === 0 && <p>ยังไม่มีโจทย์</p>}
     </ul>
   );
 }
