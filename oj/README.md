@@ -66,6 +66,21 @@ docker compose down                                    # หยุด (ข้อ
 - IP อ่านจาก `X-Forwarded-For` เฉพาะเมื่อตั้ง `TRUST_PROXY=true` (อยู่หลัง tunnel/reverse proxy ของเราเอง) — ถ้าไม่ตั้ง จะจำกัดเฉพาะต่ออีเมล
   (ข้อแลกเปลี่ยน: คนอื่นพิมพ์รหัสผิดใส่อีเมลของคุณ 5 ครั้งก็ล็อกคุณได้ 15 นาที)
 
+## เปิดเครื่องแล้วรันเอง (auto-start)
+ทุก service ตั้ง `restart: unless-stopped` ไว้แล้ว — เมื่อ Docker เริ่มทำงาน db/web/worker จะขึ้นเองโดยไม่ต้องสั่งอะไร
+(ทดสอบแล้ว: หยุด Docker daemon แล้วเปิดใหม่ ทั้งสามตัวกลับมาเอง ข้อมูลและประวัติการส่งยังอยู่ และ worker ลองเชื่อมฐานข้อมูลซ้ำจนติดเอง)
+สิ่งที่ต้องตั้งคือให้ **Docker เองเปิดอัตโนมัติ**:
+
+- **macOS (Docker Desktop):** Settings → General → ติ๊ก *Start Docker Desktop when you sign in to your computer*
+  - Docker Desktop เริ่มตอน **login** ไม่ใช่ตอนบูต ถ้าเครื่องต้องรันโดยไม่มีคนนั่งหน้าจอ ให้เปิด Automatic login (System Settings → Users & Groups)
+  - เครื่องต้องไม่หลับ: System Settings → Battery/Energy → ตั้งไม่ให้หลับเมื่อเสียบสายไฟ (หรือรัน `caffeinate -s` ค้างไว้) และอย่าปิดฝาเครื่อง
+- **Windows (Docker Desktop):** ติ๊กตัวเลือกเดียวกันใน Settings → General
+- **Linux/VPS:** `sudo systemctl enable --now docker` (Ubuntu ที่ติดตั้ง Docker Engine จะเปิดไว้ให้อยู่แล้ว)
+- ถ้าใช้ Cloudflare Tunnel เข้าจากนอกบ้าน ให้ติดตั้งเป็นบริการด้วย (`sudo cloudflared service install <token>` บน Linux, `brew services start cloudflared` บน macOS) ไม่งั้นต้องรันเองทุกครั้ง
+
+หมายเหตุ: ถ้าเคยสั่ง `docker compose down` หรือกด Stop เอง container จะไม่ขึ้นเองจนกว่าจะสั่ง `docker compose up -d` อีกครั้ง
+(ใช้ `docker compose restart` หรือรีบูตเครื่องได้ตามปกติ) ตรวจสถานะด้วย `docker compose ps`
+
 ## ภาษาและโจทย์
 - `language` = `C` | `Python` | `SQL` (ส่ง `.c` / `.py` / `.sql` ตรวจนามสกุลตามภาษาของโจทย์ฝั่งเซิร์ฟเวอร์)
   - Python: ตรวจ syntax ก่อน (พังเป็น Compile Error) แล้วรันใน sandbox
