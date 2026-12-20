@@ -10,7 +10,8 @@ export default function LoginPage() {
     <main className="mx-auto w-full max-w-sm p-6 mt-16">
       <h1 className="text-2xl font-bold mb-6">OJ Grader</h1>
       <form className="flex flex-col gap-3">
-        <input name="email" type="email" required placeholder="อีเมล" autoComplete="email"
+        <input name="email" type="text" required minLength={3} maxLength={64} placeholder="username" autoComplete="username"
+          autoCapitalize="none" spellCheck={false}
           className="border rounded px-3 py-2 bg-transparent" />
         <input name="password" type="password" required minLength={6} placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)"
           autoComplete="current-password" className="border rounded px-3 py-2 bg-transparent" />
