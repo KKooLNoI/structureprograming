@@ -35,3 +35,8 @@ AC (ผ่าน) · WA (ผลไม่ตรง) · RE (โปรแกรม�
 ```
 
 รัน `npm run check` เพื่อ build ใหม่ และตรวจว่าเฉลยตรงกับตัวอย่างใน PDF ทุกข้อ
+
+## วิชา Algorithm (โจทย์ประยุกต์ + บทเรียน + แผนที่การเรียน)
+- โจทย์: `problems/src/aNN.txt` (a01 ค้นหา/เรียง, a02 เรียกซ้ำ/Backtracking, a03 Greedy, a04 DP, a05 กราฟ, a06 โครงสร้างข้อมูล) — สร้างจาก `python3 tools/algo_src.py` (มีเฉลย C + oracle ภาษา Python สำหรับตรวจ) แล้ว `npm run check`; ตรวจกับ oracle: `python3 tools/algo_src.py --verify`
+- บทเรียนและสายการเรียน: แก้ที่ `tools/algo_course.py` -> `problems/src/algo-course.json` -> build เป็น `public/algo.json`
+- หน้าเว็บ: แถบซ้ายสลับ C Lab / Algorithm, ปุ่ม ☰ (หรือ Ctrl+B) ซ่อน/แสดงแถบ, หน้า "แผนที่การเรียน" แสดงว่าเรียนเรื่องไหนใน C แล้วต่อยอด Algorithm ไหนได้
