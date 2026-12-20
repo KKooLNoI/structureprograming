@@ -36,7 +36,8 @@ def load_problem(code: str, root: str = PROBLEMS_DIR) -> dict:
     return {"code": code, "title": meta.get("title", code), "language": meta.get("language", "C"),
             "time_limit_ms": meta.get("time_limit_ms", 1000),
             "memory_limit_mb": meta.get("memory_limit_mb", 64),
-            "max_score": meta.get("max_score", 100), "cases": cases}
+            "max_score": meta.get("max_score", 100),
+            "statement": meta.get("statement", ""), "cases": cases}
 
 
 def judge(source: bytes, problem: dict) -> dict:
