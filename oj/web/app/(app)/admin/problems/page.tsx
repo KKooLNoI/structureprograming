@@ -2,15 +2,21 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { query } from "@/lib/db";
 import ProblemForm from "@/components/ProblemForm";
-import { createProblem } from "../actions";
+import { createProblem, loadStarterProblems } from "../actions";
 
-export default async function AdminProblems() {
+export default async function AdminProblems({ searchParams }: PageProps<"/admin/problems">) {
+  const sp = await searchParams;
   await requireAdmin();
   const data = await query<{ id: number; code: string; title: string; language: string }>(
     "select id, code, title, language from problems order by code");
   return (
     <>
-      <h1 className="text-xl font-bold mb-3">จัดการโจทย์</h1>
+      <h1 className="text-xl font-bold mb-3">จัดการโจทย์ ({data.length})</h1>
+      {sp.loaded && <p className="mb-3" style={{ color: "var(--ok)" }}>โหลดโจทย์ตั้งต้นแล้ว</p>}
+      <form action={loadStarterProblems} className="mb-6">
+        <button className="go">โหลดโจทย์ตั้งต้น 119 ข้อ</button>
+        <span className="meta ml-3">กดซ้ำได้ (อัปเดตตามรหัสโจทย์ ไม่สร้างซ้ำ)</span>
+      </form>
       <ul className="mb-8 flex flex-col gap-1">
         {data.map((p) => (
           <li key={p.id}>
