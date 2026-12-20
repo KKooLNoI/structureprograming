@@ -89,7 +89,12 @@ export async function rejudge(args: { problem?: number; submission?: number }) {
 // แอดมินกดครั้งเดียวเพื่อโหลดโจทย์ตั้งต้น (upsert ตาม code ปลอดภัยถ้ากดซ้ำ)
 export async function loadStarterProblems() {
   await requireAdmin();
-  await pool.query(SEED_SQL);
+  try {
+    await pool.query(SEED_SQL);
+  } catch (e) {
+    console.error("loadStarterProblems failed", e);
+    redirect(`/admin/problems?error=${encodeURIComponent(String((e as Error).message).slice(0, 200))}`);
+  }
   revalidatePath("/", "layout");
   redirect("/admin/problems?loaded=1");
 }
