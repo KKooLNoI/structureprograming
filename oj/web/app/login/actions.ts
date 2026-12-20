@@ -41,12 +41,12 @@ export async function signup(_: string | null, form: FormData): Promise<string |
     return "ระบบยังไม่เปิดรับสมัคร (รอแอดมินสมัครก่อน)";
   }
   // ผู้ใช้คนแรกของระบบเป็นแอดมินอัตโนมัติ
-  const u = await one<{ id: string }>(
+  await one(
     `insert into users (email, password_hash, display_name, is_admin)
      values ($1, $2, $3, not exists (select 1 from users)) returning id`,
     [email, await hashPassword(password), email.split("@")[0]]);
-  await createSession(u!.id);
-  redirect("/");
+  // สมัครเสร็จแล้วให้ไปล็อกอินเอง (ไม่ล็อกอินให้อัตโนมัติ)
+  redirect("/login?registered=1");
 }
 
 export async function logout() {
