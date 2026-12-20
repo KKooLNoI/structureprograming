@@ -34,6 +34,11 @@ export async function signup(_: string | null, form: FormData): Promise<string |
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "อีเมลไม่ถูกต้อง";
   if (password.length < 6) return "รหัสผ่านต้องยาวอย่างน้อย 6 ตัว";
   if (await one("select 1 from users where email = $1", [email])) return "อีเมลนี้ถูกใช้แล้ว";
+  // ถ้าตั้ง ADMIN_EMAIL: ตอนยังไม่มีผู้ใช้เลย เฉพาะอีเมลนี้เท่านั้นที่สมัครได้ (กันคนอื่นชิงเป็นแอดมินบน URL สาธารณะ)
+  const adminEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+  if (adminEmail && email !== adminEmail && !(await one("select 1 from users limit 1"))) {
+    return "ระบบยังไม่เปิดรับสมัคร (รอแอดมินสมัครก่อน)";
+  }
   // ผู้ใช้คนแรกของระบบเป็นแอดมินอัตโนมัติ
   const u = await one<{ id: string }>(
     `insert into users (email, password_hash, display_name, is_admin)
