@@ -495,7 +495,7 @@ int main(void){ long a; scanf("%ld",&a); int d[7]={1000,500,100,50,20,10,1};
 #include <math.h>
 int main(void){ double a,b; scanf("%lf %lf",&a,&b); printf("%.6f\n",sqrt(a*a+b*b)); return 0; }
 === sample
-3.000000 4.00000
+3.000000 4.000000
 ---
 5.000000
 === test
@@ -595,6 +595,11 @@ int main(void){ int A,B,M,N; scanf("%d %d %d %d",&A,&B,&M,&N);
 34 34
 ---
 3
+=== sample
+0 1000
+1 0
+---
+Unable to finish order
 === test
 0 10
 5 100
