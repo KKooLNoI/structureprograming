@@ -1,0 +1,260 @@
+##### 1
+=== title
+นับสระและพยัญชนะ
+=== statement
+รับประโยคภาษาอังกฤษ 1 บรรทัด (มีช่องว่างและเครื่องหมายได้ ยาวไม่เกิน 200 ตัวอักษร) นับ "จำนวนสระ (a e i o u ไม่สนตัวพิมพ์)" และ "จำนวนพยัญชนะ"
+นับเฉพาะตัวอักษร A-Z a-z เท่านั้น แสดงสองค่านี้คั่นด้วยช่องว่าง
+=== options
+level=easy
+=== ref
+#include <stdio.h>
+#include <ctype.h>
+int main(void){char s[300];fgets(s,sizeof s,stdin);int v=0,c=0;
+ for(int i=0;s[i];i++){if(!isalpha((unsigned char)s[i]))continue;char l=tolower(s[i]);if(l=='a'||l=='e'||l=='i'||l=='o'||l=='u')v++;else c++;}
+ printf("%d %d\n",v,c);return 0;}
+=== sample
+Hello World
+---
+3 7
+=== test
+A
+=== test
+rhythm
+=== test
+Programming in C is FUN!!! 123
+=== test
+AEIOU aeiou xyz
+=== test
+12345 ... ???
+
+##### 2
+=== title
+ตรวจคำพาลินโดรม
+=== statement
+รับคำ 1 คำ (ตัวอักษรอังกฤษ ไม่มีช่องว่าง) ตรวจว่าอ่านจากหน้าไปหลังและหลังไปหน้าได้เหมือนกันหรือไม่ โดยไม่สนตัวพิมพ์เล็กใหญ่ ตอบ YES หรือ NO
+=== options
+level=easy
+=== ref
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+int main(void){char s[300];scanf("%299s",s);int n=strlen(s),ok=1;for(int i=0;i<n/2;i++)if(tolower(s[i])!=tolower(s[n-1-i]))ok=0;puts(ok?"YES":"NO");return 0;}
+=== sample
+Level
+---
+YES
+=== sample
+Hello
+---
+NO
+=== test
+a
+=== test
+ab
+=== test
+Racecar
+=== test
+abcdeedcba
+=== test
+abcdefedcba
+=== test
+AbBa
+
+##### 3
+=== title
+นับจำนวนคำในประโยค
+=== statement
+รับประโยค 1 บรรทัด (ยาวไม่เกิน 300 ตัวอักษร) นับจำนวนคำ โดย "คำ" คือกลุ่มตัวอักษรที่ไม่ใช่ช่องว่างติดกัน (อาจมีช่องว่างซ้ำหลายตัว หรือขึ้นต้น/ลงท้ายด้วยช่องว่าง)
+=== options
+level=easy
+=== hint
+ใช้ตัวแปร in = กำลังอยู่ในคำหรือไม่ เจอตัวอักษรที่ไม่ใช่ช่องว่างขณะ in==0 คือเริ่มคำใหม่
+=== ref
+#include <stdio.h>
+int main(void){char s[400];fgets(s,sizeof s,stdin);int w=0,in=0;for(int i=0;s[i];i++){int sp=s[i]==' '||s[i]=='\n'||s[i]=='\t'||s[i]=='\r';if(!sp&&!in)w++;in=!sp;}printf("%d\n",w);return 0;}
+=== sample
+I love C programming
+---
+4
+=== test
+hello
+=== test
+   many    spaces   here
+=== test
+a b c d e f g h i j
+=== test
+
+=== test
+one,two three.
+
+##### 4
+=== title
+เข้ารหัสซีซาร์
+=== statement
+เข้ารหัสข้อความโดยเลื่อนตัวอักษรไปข้างหน้า k ตำแหน่ง (วนจาก z กลับ a) คงตัวพิมพ์เล็ก/ใหญ่เดิม ส่วนอักขระอื่น (ช่องว่าง ตัวเลข เครื่องหมาย) ไม่เปลี่ยน
+Input: บรรทัดแรก k (0 <= k <= 1000)  /  บรรทัดที่สอง ข้อความ (ยาวไม่เกิน 200 ตัวอักษร)
+=== options
+level=medium
+=== hint
+ลบ 'a' หรือ 'A' ได้ตำแหน่ง 0-25 บวก k แล้ว mod 26 บวกกลับ; อย่าลืม k%=26
+=== ref
+#include <stdio.h>
+int main(void){int k;char s[300];scanf("%d ",&k);fgets(s,sizeof s,stdin);k%=26;
+ for(int i=0;s[i]&&s[i]!='\n';i++){char c=s[i];if(c>='A'&&c<='Z')c='A'+(c-'A'+k)%26;else if(c>='a'&&c<='z')c='a'+(c-'a'+k)%26;putchar(c);}putchar('\n');return 0;}
+=== sample
+3
+Hello, World!
+---
+Khoor, Zruog!
+=== test
+0
+abc XYZ
+=== test
+26
+Same text 123
+=== test
+13
+The Quick Brown Fox
+=== test
+1000
+Zebra zone!
+=== test
+25
+abcxyz
+
+##### 5
+=== title
+ความถี่ของตัวอักษร
+=== statement
+รับประโยค 1 บรรทัด นับจำนวนครั้งของตัวอักษร a-z แต่ละตัว (ไม่สนตัวพิมพ์เล็กใหญ่) แสดงเฉพาะตัวที่ปรากฏอย่างน้อย 1 ครั้ง
+เรียงตามตัวอักษร a ถึง z บรรทัดละ "ตัวอักษร จำนวน"
+=== options
+level=medium
+=== hint
+ใช้อาร์เรย์นับ 26 ช่อง index = ตัวพิมพ์เล็ก - 'a'
+=== ref
+#include <stdio.h>
+#include <ctype.h>
+int main(void){char s[400];fgets(s,sizeof s,stdin);int c[26]={0};for(int i=0;s[i];i++)if(isalpha((unsigned char)s[i]))c[tolower(s[i])-'a']++;
+ for(int i=0;i<26;i++)if(c[i])printf("%c %d\n",'a'+i,c[i]);return 0;}
+=== sample
+Banana
+---
+a 3
+b 1
+n 2
+=== test
+a
+=== test
+Hello World
+=== test
+zzzZZZ aaa
+=== test
+The quick brown fox jumps over the lazy dog
+=== test
+AaBbCc 123
+
+##### 6
+=== title
+บีบอัดข้อความแบบ Run-Length
+=== statement
+บีบอัดสตริงโดยแทนตัวอักษรที่ซ้ำติดกันด้วย "ตัวอักษร ตามด้วยจำนวนครั้ง" เช่น aaabccdddd -> a3b1c2d4 (ตัวที่ไม่ซ้ำก็ต้องมี 1 กำกับ)
+Input: สตริงไม่มีช่องว่างยาวไม่เกิน 1000 ตัว  Output: สตริงที่บีบอัดแล้ว (จำนวนครั้งอาจมากกว่า 9 ได้)
+=== options
+level=hard
+=== hint
+นับความยาวของกลุ่มตัวอักษรเดียวกันที่ติดกัน พิมพ์ตัวอักษรตามด้วยจำนวน แล้วข้ามไปกลุ่มถัดไป
+=== ref
+#include <stdio.h>
+#include <string.h>
+int main(void){char s[1100];scanf("%1099s",s);int n=strlen(s);for(int i=0;i<n;){int j=i;while(j<n&&s[j]==s[i])j++;printf("%c%d",s[i],j-i);i=j;}putchar('\n');return 0;}
+=== sample
+aaabccdddd
+---
+a3b1c2d4
+=== test
+a
+=== test
+aaaaaaaaaaaa
+=== test
+abcabc
+=== test
+aaaaaaabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaa
+=== test
+aaaaaaaaaaaaaaaaabbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaabbbbbbbbbaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbaaaaaaaaaaaaaaaaabaaaaaaaaaabbbbbbbbbbbbbbbbbbaaaaaaaaaaaaabbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbaaaaaaaaabbbbaaaaaaaaaaaaaaaaaaaaaaa
+=== test
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+
+##### 7
+=== title
+กลับลำดับคำและจัดตัวพิมพ์
+=== statement
+รับประโยค 1 บรรทัด (ยาวไม่เกิน 300 ตัวอักษร) แสดง "คำทั้งหมดในลำดับกลับ" คั่นด้วยช่องว่างเดียว และปรับแต่ละคำให้ตัวแรกเป็นตัวพิมพ์ใหญ่ ตัวที่เหลือเป็นตัวพิมพ์เล็ก
+(ในอินพุตอาจมีช่องว่างซ้ำหรือช่องว่างหน้า/หลังประโยค)
+=== options
+level=hard
+=== hint
+ตัดคำด้วย strtok เก็บตัวชี้ไว้ในอาร์เรย์ แล้ววนพิมพ์จากท้ายมาหน้า พิมพ์ตัวแรกด้วย toupper ที่เหลือ tolower
+=== ref
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+int main(void){char s[400];fgets(s,sizeof s,stdin);char *w[200];int n=0;
+ for(char *p=strtok(s," \t\r\n");p;p=strtok(NULL," \t\r\n"))w[n++]=p;
+ for(int i=n-1;i>=0;i--){for(int j=0;w[i][j];j++)putchar(j?tolower((unsigned char)w[i][j]):toupper((unsigned char)w[i][j]));putchar(i?' ':'\n');}
+ if(n==0)putchar('\n');return 0;}
+=== sample
+hello BIG world
+---
+World Big Hello
+=== test
+one
+=== test
+  many   spaces   here
+=== test
+a b c
+=== test
+PYTHON is not C
+=== test
+The Quick Brown Fox Jumps
+
+##### 8
+=== title
+ตรวจความแข็งแรงของรหัสผ่าน
+=== statement
+รหัสผ่านที่ดีต้องผ่านกฎ 6 ข้อ: (1) ยาวอย่างน้อย 8 ตัว (2) มีตัวพิมพ์ใหญ่ (3) มีตัวพิมพ์เล็ก (4) มีตัวเลข (5) มีสัญลักษณ์อย่างน้อยหนึ่งตัวจาก ! @ # $ % (6) ไม่มีช่องว่าง
+รับรหัสผ่าน 1 บรรทัด (อาจมีช่องว่าง ยาวไม่เกิน 100) ถ้าผ่านทุกข้อแสดง OK ไม่เช่นนั้นแสดงหมายเลขข้อที่ "ไม่ผ่าน" เรียงจากน้อยไปมาก คั่นด้วยช่องว่าง
+=== options
+level=hard
+=== hint
+ใช้ธงจริง/เท็จ 5 ตัว วนผ่านสตริงครั้งเดียว ใช้ strchr("!@#$%", c) ตรวจสัญลักษณ์ (ระวัง strchr คืนค่าจริงเมื่อ c เป็น '\0')
+=== ref
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+int main(void){char s[200];fgets(s,sizeof s,stdin);s[strcspn(s,"\n")]=0;int n=strlen(s),up=0,lo=0,di=0,sy=0,sp=0;
+ for(int i=0;i<n;i++){unsigned char c=s[i];if(isupper(c))up=1;if(islower(c))lo=1;if(isdigit(c))di=1;if(strchr("!@#$%",c))sy=1;if(c==' ')sp=1;}
+ int bad[6]={n<8,!up,!lo,!di,!sy,sp},any=0;for(int i=0;i<6;i++)if(bad[i]){printf(any?" %d":"%d",i+1);any=1;}
+ puts(any?"":"OK");return 0;}
+=== sample
+Passw0rd!
+---
+OK
+=== sample
+abc
+---
+1 2 4 5
+=== test
+Abcdef1!
+=== test
+abcdefgh
+=== test
+ABCDEFGH1
+=== test
+Ab1! x
+=== test
+Strong#Pass99
+=== test
+My Pass 1!
+=== test
+short

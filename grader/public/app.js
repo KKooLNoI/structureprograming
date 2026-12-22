@@ -6,7 +6,7 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-let problems = [], algo = { modules: [], tracks: [], bridges: [] }, current = null, judgeOn = false;
+let problems = [], applied = [], algo = { modules: [], tracks: [], bridges: [] }, current = null, judgeOn = false;
 let progress = store.get('progress', {});
 let course = store.get('course', 'c');
 const closed = new Set(store.get('closed2', []));
@@ -19,10 +19,18 @@ async function api(path, opt) {
   return j;
 }
 const isC = p => (p.course || 'c') === 'c';
+const isP = p => p.course === 'applied';
+const isA = p => p.course === 'algo';
+const courseOf = p => isP(p) ? 'applied' : isA(p) ? 'algo' : 'c';
+const COURSES = { c: 'C Lab', applied: 'ประยุกต์ C', algo: 'Algorithm' };
+const LV = { easy: 'ง่าย', medium: 'กลาง', hard: 'ยาก' };
+const lvBadge = p => p.level ? `<span class="lv ${p.level}">${LV[p.level] || p.level}</span>` : '';
+let level = store.get('level', 'all');
+const topicOf = id => applied.find(t => t.id === id);
 const done = p => progress[p.id] && progress[p.id].passed === progress[p.id].total;
 const state = p => { const pr = progress[p.id]; return pr ? (pr.passed === pr.total ? 'ac' : 'part') : ''; };
 const modOf = id => algo.modules.find(m => m.id === id);
-const modProblems = m => problems.filter(p => !isC(p) && p.id.startsWith(m.id + '-'));
+const modProblems = m => problems.filter(p => isA(p) && p.id.startsWith(m.id + '-'));
 const pct = list => list.length ? Math.round(100 * list.filter(done).length / list.length) : 0;
 
 // ---------------------------------------------------------------- แถบด้านข้าง
@@ -34,6 +42,8 @@ setSide(mobile() ? false : store.get('sideOpen', true));
 
 $$('.seg button').forEach(b => b.addEventListener('click', () => { course = b.dataset.course; store.set('course', course); renderList(); }));
 $('#q').addEventListener('input', renderList);
+$$('.lvf button').forEach(b => b.addEventListener('click', () => { level = b.dataset.lv; store.set('level', level); renderList(); }));
+const lvOK = p => level === 'all' || !p.level || p.level === level;
 
 function weekGroups(q) {
   const weeks = {};
@@ -45,6 +55,12 @@ function weekGroups(q) {
   return Object.keys(weeks).map(Number).sort((a, b) => a - b).map(w => ({
     key: 'w' + w, title: `Week ${w}`, icon: '', color: null, items: weeks[w], lesson: null }));
 }
+function appliedGroups(q) {
+  return applied.map(t => {
+    const items = problems.filter(p => isP(p) && p.id.startsWith(t.id + '-') && lvOK(p) && (!q || `${t.title} ${p.title} ${p.no} ${p.id} ${LV[p.level] || ''}`.toLowerCase().includes(q)));
+    return { key: t.id, title: t.title, icon: t.icon, color: t.color, items, lesson: null };
+  }).filter(g => g.items.length);
+}
 function algoGroups(q) {
   return algo.modules.map(m => {
     const items = modProblems(m).filter(p => !q || `${m.title} ${p.title} ${p.no} ${p.id}`.toLowerCase().includes(q));
@@ -54,17 +70,19 @@ function algoGroups(q) {
 function renderList() {
   $$('.seg button').forEach(b => b.classList.toggle('on', b.dataset.course === course));
   const q = $('#q').value.trim().toLowerCase();
-  const groups = course === 'c' ? weekGroups(q) : algoGroups(q);
+  $('.lvf').hidden = course !== 'applied';
+  $$('.lvf button').forEach(b => b.classList.toggle('on', b.dataset.lv === level));
+  const groups = course === 'c' ? weekGroups(q) : course === 'applied' ? appliedGroups(q) : algoGroups(q);
   $('#list').innerHTML = groups.map(g => {
     const n = g.items.filter(done).length, isClosed = !q && closed.has(g.key);
     const ic = g.icon ? `<span class="ic" style="background:color-mix(in srgb,${g.color} 16%,transparent)">${g.icon}</span>` : '';
     return `<div class="grp ${isClosed ? 'closed' : ''}" data-k="${g.key}"><button class="gh">${ic}<span>${esc(g.title)}</span><span class="n">${n}/${g.items.length}</span><span class="car">▼</span></button><div class="items">` +
       (g.lesson ? `<div class="item lesson ${location.hash.startsWith('#lesson/' + g.lesson) ? 'sel' : ''}" data-lesson="${g.lesson}"><span>📖</span><span class="t">บทเรียน</span></div>` : '') +
-      g.items.map(p => `<div class="item ${current && current.id === p.id ? 'sel' : ''}" data-id="${p.id}"><span class="dot ${state(p)}"></span><span class="no">${esc(p.no)}</span><span class="t">${esc(p.title)}</span></div>`).join('') +
+      g.items.map(p => `<div class="item ${current && current.id === p.id ? 'sel' : ''}" data-id="${p.id}"><span class="dot ${state(p)}"></span><span class="no">${esc(p.no)}</span><span class="t">${esc(p.title)}</span>${lvBadge(p)}</div>`).join('') +
       '</div></div>';
   }).join('') || '<div class="empty">ไม่พบโจทย์</div>';
-  const mine = problems.filter(p => course === 'c' ? isC(p) : !isC(p));
-  $('#stat').textContent = `${course === 'c' ? 'C Lab' : 'Algorithm'}: ผ่านแล้ว ${mine.filter(done).length} / ${mine.length} ข้อ`;
+  const mine = problems.filter(p => courseOf(p) === course);
+  $('#stat').textContent = `${COURSES[course]}: ผ่านแล้ว ${mine.filter(done).length} / ${mine.length} ข้อ`;
   $$('.nav button').forEach(b => b.classList.toggle('on', (b.dataset.nav === 'map' && location.hash === '#map') || (b.dataset.nav === 'home' && (!location.hash || location.hash === '#'))));
 }
 $('#list').addEventListener('click', e => {
@@ -97,13 +115,13 @@ function route() {
     if (mod) { course = 'algo'; store.set('course', course); renderList(); return renderLesson(mod, m[2] != null ? Number(m[2]) : null); }
   }
   const p = problems.find(x => x.id === h);
-  if (p) { course = isC(p) ? 'c' : 'algo'; store.set('course', course); return openProblem(p.id); }
+  if (p) { course = courseOf(p); store.set('course', course); return openProblem(p.id); }
   renderList(); renderHome();
 }
 
 // ---------------------------------------------------------------- หน้าแรก / แผนที่การเรียน
 function nextTodo() {
-  return problems.filter(p => !isC(p)).find(p => !done(p)) || null;
+  return problems.filter(isA).find(p => !done(p)) || null;
 }
 function mcard(m) {
   const ps = modProblems(m), c = pct(ps), ls = store.get('lesson:' + m.id, -1) + 1;
@@ -113,7 +131,8 @@ function mcard(m) {
 }
 function renderHome() {
   const nt = nextTodo(), cDone = problems.filter(p => isC(p) && done(p)).length, cAll = problems.filter(isC).length;
-  const aDone = problems.filter(p => !isC(p) && done(p)).length, aAll = problems.filter(p => !isC(p)).length;
+  const aDone = problems.filter(p => isA(p) && done(p)).length, aAll = problems.filter(isA).length;
+  const pDone = problems.filter(p => isP(p) && done(p)).length, pAll = problems.filter(isP).length;
   $('#main').innerHTML = `<div class="page">
     <div class="hero"><h1>Grader — C Lab & Algorithm</h1>
       <p>ส่งโค้ดภาษา C ให้ระบบตรวจกับ test case ทันที · เรียนต่อยอดจากพื้นฐาน C ไปสู่ Algorithm ทีละขั้น</p>
@@ -121,6 +140,7 @@ function renderHome() {
       <button class="alt" data-go="lesson/a01">📖 เริ่มบทเรียน Algorithm</button></div></div>
     <div class="track"><h4>ความคืบหน้า</h4><div class="d">เก็บในเบราว์เซอร์นี้</div>
       <div class="flow"><div class="mcard" style="--c:var(--brand)" data-course="c"><div class="h">💻 C Lab</div><div class="s">โจทย์ Structured Programming Week 1–14</div><div class="bar"><i style="width:${cAll ? Math.round(100 * cDone / cAll) : 0}%"></i></div><div class="pc"><span></span><span>${cDone}/${cAll} ข้อ</span></div></div>
+      <div class="mcard" style="--c:#0d9488" data-course="applied"><div class="h">🧩 ประยุกต์ C</div><div class="s">โจทย์ประยุกต์ ${applied.length} หัวข้อ · แบ่งระดับ ง่าย / กลาง / ยาก</div><div class="bar"><i style="width:${pAll ? Math.round(100 * pDone / pAll) : 0}%"></i></div><div class="pc"><span></span><span>${pDone}/${pAll} ข้อ</span></div></div>
       <div class="mcard" style="--c:var(--brand2)" data-course="algo"><div class="h">🧠 Algorithm</div><div class="s">โจทย์ประยุกต์ ${algo.modules.length} โมดูล · ${algo.tracks.length} สายการเรียน</div><div class="bar"><i style="width:${aAll ? Math.round(100 * aDone / aAll) : 0}%"></i></div><div class="pc"><span></span><span>${aDone}/${aAll} ข้อ</span></div></div></div></div>
     <div class="sec">โมดูล Algorithm ทั้งหมด</div><div class="flow">${algo.modules.map(mcard).join('')}</div></div>`;
   bindMain();
@@ -178,14 +198,15 @@ async function openProblem(id) {
     samples: full.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output })), tests: full.tests.length });
   current = p; current.all = full.tests;
   renderList();
-  const m = isC(p) ? null : modOf(p.id.split('-')[0]);
-  const siblings = m ? modProblems(m) : problems.filter(x => isC(x) && x.week === p.week);
+  const m = isA(p) ? modOf(p.id.split('-')[0]) : null, tp = isP(p) ? topicOf(p.id.split('-')[0]) : null;
+  const siblings = m ? modProblems(m) : tp ? problems.filter(x => x.id.startsWith(tp.id + '-') && lvOK(x)) : problems.filter(x => isC(x) && x.week === p.week);
   const nx = siblings[siblings.findIndex(x => x.id === id) + 1];
   const saved = localStorage.getItem('code:' + id);
   $('#main').innerHTML = `<div class="page">
     <div class="card">
       <h2>${esc(p.title)}</h2>
-      <div class="meta">${m ? `<span class="pill mod" data-lesson="${m.id}">${m.icon} ${esc(m.title)} · อ่านบทเรียน</span>` : `<span class="pill">Week ${p.week}</span>`}
+      <div class="meta">${m ? `<span class="pill mod" data-lesson="${m.id}">${m.icon} ${esc(m.title)} · อ่านบทเรียน</span>` : tp ? `<span class="pill">${tp.icon} ${esc(tp.title)}</span>` : `<span class="pill">Week ${p.week}</span>`}
+        ${p.level ? `<span class="pill lvp ${p.level}">ระดับ ${LV[p.level]}</span>` : ''}
         <span class="pill">ข้อ ${esc(p.no)}</span><span class="pill">${p.tests} test case</span><span class="pill">time limit ${p.timeout}s</span>
         ${p.require.map(f => `<span class="pill rule">ต้องมีฟังก์ชัน ${esc(f)}()</span>`).join('')}
         ${p.forbid.map(f => `<span class="pill rule">ห้ามใช้ ${esc(f)}</span>`).join('')}</div>
@@ -303,8 +324,8 @@ function same(exp, act, mode) {
 
 (async () => {
   try {
-    const [pj, aj] = await Promise.all([fetch('problems-static.json').then(r => r.json()), fetch('algo.json').then(r => r.json()).catch(() => null)]);
-    problems = pj; if (aj) algo = aj;
+    const [pj, aj, ap] = await Promise.all([fetch('problems-static.json').then(r => r.json()), fetch('algo.json').then(r => r.json()).catch(() => null), fetch('applied.json').then(r => r.json()).catch(() => [])]);
+    problems = pj; if (aj) algo = aj; applied = ap;
   } catch (e) { $('#main').innerHTML = '<div class="empty">โหลดโจทย์ไม่สำเร็จ</div>'; return; }
   try { const h = await fetch(API + '/healthz', { cache: 'no-store' }); judgeOn = h.ok && (await h.json()).ok === true; } catch (e) { judgeOn = false; }
   route();
