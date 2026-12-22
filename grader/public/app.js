@@ -83,7 +83,7 @@ function renderList() {
   }).join('') || '<div class="empty">ไม่พบโจทย์</div>';
   const mine = problems.filter(p => courseOf(p) === course);
   $('#stat').textContent = `${COURSES[course]}: ผ่านแล้ว ${mine.filter(done).length} / ${mine.length} ข้อ`;
-  $$('.nav button').forEach(b => b.classList.toggle('on', (b.dataset.nav === 'map' && location.hash === '#map') || (b.dataset.nav === 'home' && (!location.hash || location.hash === '#'))));
+  $$('.nav button').forEach(b => b.classList.toggle('on', (b.dataset.nav === 'map' && location.hash === '#map') || (b.dataset.nav === 'viz' && location.hash === '#viz') || (b.dataset.nav === 'home' && (!location.hash || location.hash === '#'))));
 }
 $('#list').addEventListener('click', e => {
   const l = e.target.closest('.item.lesson');
@@ -97,7 +97,7 @@ $('#list').addEventListener('click', e => {
     store.set('closed2', [...closed]); renderList();
   }
 });
-$$('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.nav === 'map' ? 'map' : '')));
+$$('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.nav === 'map' ? 'map' : b.dataset.nav === 'viz' ? 'viz' : '')));
 $('#brand').addEventListener('click', () => go(''));
 
 // ---------------------------------------------------------------- เราเตอร์ (hash)
@@ -109,6 +109,7 @@ function route() {
   $('#main').scrollTop = 0;
   if (!h) { renderList(); return renderHome(); }
   if (h === 'map') { renderList(); return renderMap(); }
+  if (h === 'viz') { renderList(); return renderViz(); }
   let m;
   if ((m = /^lesson\/(\w+)(?:\/(\d+))?$/.exec(h))) {
     const mod = modOf(m[1]);
@@ -163,6 +164,32 @@ function bindMain() {
   $$('#main [data-course]').forEach(el => el.addEventListener('click', () => { course = el.dataset.course; store.set('course', course); setSide(true); renderList(); }));
 }
 
+// ---------------------------------------------------------------- Visualizer (ดูโค้ดทำงานทีละขั้น)
+let vzPage = null;
+function renderViz() {
+  const ex = VIZ.EXAMPLES, sel = store.get('vizEx', 0);
+  $('#main').innerHTML = `<div class="page"><div class="hero vh"><h1>👁 ดูโค้ดทำงานทีละขั้น</h1>
+    <p>เลือกตัวอย่างหรือแก้โค้ดเอง แล้วกด ▶ เล่น — เห็นบรรทัดที่กำลังรัน ตัวแปร อาร์เรย์ call stack และ output เปลี่ยนไปทีละขั้น ย้อนกลับได้</p>
+    <div class="exrow">${ex.map((e, i) => `<button class="exb ${i === sel ? 'on' : ''}" data-i="${i}">${esc(e.t)}</button>`).join('')}</div></div>
+    <div class="card"><div id="vzhost"></div></div></div>`;
+  const host = $('#vzhost');
+  const own = store.get('vizCode', null);
+  const startCode = own && own.ex === sel ? own.code : ex[sel].c;
+  if (vzPage) vzPage.destroy();
+  vzPage = VIZ.mount(host, { code: startCode, input: ex[sel].in, onCode: c => store.set('vizCode', { ex: sel, code: c }) });
+  $$('.exb').forEach(b => b.addEventListener('click', () => { store.set('vizEx', +b.dataset.i); store.set('vizCode', null); renderViz(); }));
+}
+function openVizModal(title, code, input) {
+  const m = document.createElement('div'); m.className = 'vzmodal';
+  m.innerHTML = `<div class="vzbox"><div class="vzh"><b>👁 ดูการทำงานทีละขั้น — ${esc(title)}</b><button class="gx" aria-label="ปิด">✕</button></div><div class="vzin"></div></div>`;
+  document.body.appendChild(m);
+  const inst = VIZ.mount(m.querySelector('.vzin'), { code, input });
+  const close = () => { inst.destroy(); m.remove(); document.removeEventListener('keydown', esc2); };
+  const esc2 = e => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', esc2);
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('.gx')) close(); });
+}
+
 // ---------------------------------------------------------------- บทเรียน
 function renderLesson(m, step) {
   const seen = store.get('lesson:' + m.id, -1);
@@ -214,7 +241,7 @@ async function openProblem(id) {
       ${p.samples.map((s, i) => `<div class="samples"><div><b>ตัวอย่าง Input ${i + 1}</b><pre>${esc(s.input)}</pre></div><div><b>Output</b><pre>${esc(s.output)}</pre></div></div>`).join('')}
       ${p.hint ? `<details class="tip"><summary>💡 ขอคำใบ้</summary><div>${esc(p.hint)}</div></details>` : ''}
     </div>
-    <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}">วาง output เทียบ</button></div>
+    <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}">วาง output เทียบ</button><button id="vizBtn" class="tab vzt" title="จำลองการทำงานของโค้ดในช่องเขียนโค้ด ทีละขั้น">👁 ดูโค้ดทำงานทีละขั้น</button></div>
     <div class="card" id="paneOut" ${judgeOn ? 'hidden' : ''}>${pasteHtml(current)}</div>
     <div class="card" id="paneCode" ${judgeOn ? '' : 'hidden'}>
       <div class="drop" id="drop">ลากไฟล์ <b>.c</b> มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
@@ -228,6 +255,7 @@ async function openProblem(id) {
   const code = $('#code');
   const setTab = out => { $('#paneOut').hidden = !out; $('#paneCode').hidden = out; $('#result').innerHTML = ''; $('#tabOut').classList.toggle('on', out); if ($('#tabCode')) $('#tabCode').classList.toggle('on', !out); };
   $('#tabOut').addEventListener('click', () => setTab(true));
+  $('#vizBtn').addEventListener('click', () => { const c = $('#code').value; openVizModal(p.title, c, (p.samples[0] || { input: '' }).input); });
   if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
   bindPaste(current);
   code.value = saved != null ? saved : TEMPLATE;
@@ -283,6 +311,7 @@ async function submit() {
     const r = await api('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problemId: current.id, code: $('#code').value }) });
     progress[current.id] = { passed: r.passed, total: r.total, verdict: r.verdict };
     store.set('progress', progress);
+    if (window.Game) Game.report(current, r.passed === r.total && r.total > 0);
     renderList();
     $('#result').innerHTML = renderResult(r);
     $('#result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -328,6 +357,7 @@ function same(exp, act, mode) {
     problems = pj; if (aj) algo = aj; applied = ap;
   } catch (e) { $('#main').innerHTML = '<div class="empty">โหลดโจทย์ไม่สำเร็จ</div>'; return; }
   try { const h = await fetch(API + '/healthz', { cache: 'no-store' }); judgeOn = h.ok && (await h.json()).ok === true; } catch (e) { judgeOn = false; }
+  if (window.Game) Game.init(problems, () => progress);
   route();
 })();
 
@@ -365,5 +395,6 @@ function bindPaste(p) {
     $('#outSum').textContent = `ผ่าน ${ok} / ${p.all.length}`;
     progress[p.id] = { passed: ok, total: p.all.length, verdict: ok === p.all.length ? 'AC' : 'WA' };
     store.set('progress', progress); renderList();
+    if (window.Game) Game.report(p, ok === p.all.length && ok > 0);
   });
 }

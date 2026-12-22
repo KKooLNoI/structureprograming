@@ -46,3 +46,12 @@ AC (ผ่าน) · WA (ผลไม่ตรง) · RE (โปรแกรม�
 - ไฟล์ต้นทาง `problems/src/p01.txt … p09.txt` สร้างจาก `tools/applied_src.py` (71 ข้อ 9 หัวข้อ: เงื่อนไข, ลูป/ลวดลาย, อาร์เรย์, สตริง, ฟังก์ชัน, recursion, struct, pointer, อาร์เรย์ 2 มิติ)
 - ระดับกำหนดใน `=== options` ด้วย `level=easy|medium|hard` → หน้าเว็บแสดงป้ายสี + ตัวกรองระดับในแท็บ "ประยุกต์ C"
 - สร้างใหม่/ตรวจ: `python3 tools/applied_src.py && node tools/build.js --strict && python3 tools/applied_src.py --verify` (เทียบ output ของ ref กับ oracle Python ทุก test case)
+
+## ดูโค้ดทำงานทีละขั้น (Visualizer) และระบบเกม
+
+- `public/cvm.js` = ตัวจำลองภาษา C (เซตย่อย: int/char/double, อาร์เรย์ 1–2 มิติ, สตริง, pointer, struct, ฟังก์ชัน/recursion, printf/scanf ฯลฯ) ทำงานในเบราว์เซอร์ ไม่ใช่ตัวตรวจจริง (ตัวตรวจคือ gcc บนเซิร์ฟเวอร์)
+- `public/viz.js` = หน้าจอ: ไฮไลต์บรรทัดที่รัน, ตัวแปร/อาร์เรย์/call stack/output เปลี่ยนไปทีละขั้น, ย้อนกลับ/เล่นอัตโนมัติ/เลื่อนแถบ, แก้โค้ดแล้วรันใหม่
+  - เปิดได้จากเมนู "👁 ดูโค้ดทำงาน" (มีตัวอย่าง 10 แบบ) หรือปุ่ม "ดูโค้ดทำงานทีละขั้น" ในหน้าโจทย์ (ใช้โค้ดในช่องเขียนโค้ด + input ตัวอย่างข้อ 1)
+  - ยังไม่รองรับ: function pointer, malloc/free, enum, macro ที่มีพารามิเตอร์ — จะแจ้งข้อความและยังส่งตรวจกับ gcc ได้ตามปกติ
+  - ทดสอบ: `node tools/cvm_test.js` (โค้ดเฉลยทุกข้อต้องได้ output ตรงกับ data.json; ปัจจุบัน 217/218)
+- `public/game.js` = XP/เลเวล/streak/ภารกิจรายวัน/เหรียญ เก็บใน localStorage ของเบราว์เซอร์ (กดที่แถบ Lv มุมขวาบนเพื่อดู)
