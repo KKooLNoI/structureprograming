@@ -40,3 +40,9 @@ AC (ผ่าน) · WA (ผลไม่ตรง) · RE (โปรแกรม�
 - โจทย์: `problems/src/aNN.txt` (a01 ค้นหา/เรียง, a02 เรียกซ้ำ/Backtracking, a03 Greedy, a04 DP, a05 กราฟ, a06 โครงสร้างข้อมูล) — สร้างจาก `python3 tools/algo_src.py` (มีเฉลย C + oracle ภาษา Python สำหรับตรวจ) แล้ว `npm run check`; ตรวจกับ oracle: `python3 tools/algo_src.py --verify`
 - บทเรียนและสายการเรียน: แก้ที่ `tools/algo_course.py` -> `problems/src/algo-course.json` -> build เป็น `public/algo.json`
 - หน้าเว็บ: แถบซ้ายสลับ C Lab / Algorithm, ปุ่ม ☰ (หรือ Ctrl+B) ซ่อน/แสดงแถบ, หน้า "แผนที่การเรียน" แสดงว่าเรียนเรื่องไหนใน C แล้วต่อยอด Algorithm ไหนได้
+
+## โจทย์ประยุกต์ Structured Programming (ระดับ ง่าย / กลาง / ยาก)
+
+- ไฟล์ต้นทาง `problems/src/p01.txt … p09.txt` สร้างจาก `tools/applied_src.py` (71 ข้อ 9 หัวข้อ: เงื่อนไข, ลูป/ลวดลาย, อาร์เรย์, สตริง, ฟังก์ชัน, recursion, struct, pointer, อาร์เรย์ 2 มิติ)
+- ระดับกำหนดใน `=== options` ด้วย `level=easy|medium|hard` → หน้าเว็บแสดงป้ายสี + ตัวกรองระดับในแท็บ "ประยุกต์ C"
+- สร้างใหม่/ตรวจ: `python3 tools/applied_src.py && node tools/build.js --strict && python3 tools/applied_src.py --verify` (เทียบ output ของ ref กับ oracle Python ทุก test case)

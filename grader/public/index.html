@@ -28,7 +28,7 @@ header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:colo
 .wrap{flex:1;display:flex;min-height:0;position:relative}
 aside{width:310px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transition:margin-left .25s ease,transform .25s ease}
 body.side-closed aside{margin-left:-310px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:12px 12px 4px;padding:4px;background:var(--code);border-radius:11px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 12px 4px;padding:4px;background:var(--code);border-radius:11px}
 .seg button{border:0;background:none;padding:7px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;color:var(--mute)}
 .seg button.on{background:var(--panel);color:var(--brand);box-shadow:var(--shadow)}
 aside .q{margin:8px 12px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
@@ -157,6 +157,16 @@ details.tip div{padding:0 13px 11px;color:var(--ink)}
   .bridge{grid-template-columns:1fr}.bridge .arrow{display:none}
   .nav button span{display:none}
 }
+
+.seg button{padding:7px 2px;font-size:12.5px}
+.lvf{display:flex;gap:5px;margin:6px 12px 2px}.lvf[hidden]{display:none}
+.lvf button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 0;font-size:12px;cursor:pointer;color:var(--mute);font-weight:600}
+.lvf button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lv,.pill.lvp{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;flex:none;margin-left:6px}
+.lv.easy,.pill.lvp.easy{background:var(--okbg);color:var(--ok)}
+.lv.medium,.pill.lvp.medium{background:var(--warnbg);color:var(--warn)}
+.lv.hard,.pill.lvp.hard{background:var(--badbg);color:var(--bad)}
+.item.sel .lv{background:#fff3;color:#fff}
 </style>
 </head>
 <body>
@@ -171,7 +181,8 @@ details.tip div{padding:0 13px 11px;color:var(--ink)}
 </header>
 <div class="wrap">
   <aside id="side">
-    <div class="seg"><button data-course="c">C Lab</button><button data-course="algo">Algorithm</button></div>
+    <div class="seg"><button data-course="c">C Lab</button><button data-course="applied">ประยุกต์ C</button><button data-course="algo">Algorithm</button></div>
+    <div class="lvf" hidden><button data-lv="all">ทั้งหมด</button><button data-lv="easy" class="e">ง่าย</button><button data-lv="medium" class="m">กลาง</button><button data-lv="hard" class="h">ยาก</button></div>
     <input id="q" class="q" placeholder="ค้นหาโจทย์ เช่น week 4, factorial, dijkstra" autocomplete="off">
     <div id="list"></div>
   </aside>

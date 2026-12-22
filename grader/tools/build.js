@@ -28,7 +28,7 @@ async function main() {
   // ไฟล์ละ 1 week: problems/src/w04.txt แบ่งข้อด้วยบรรทัด "##### <เลขข้อ>"
   const files = [];
   for (const f of fs.readdirSync(SRC).sort()) {
-    if (!/^[wa]\d+\.txt$/.test(f)) continue;
+    if (!/^[wap]\d+\.txt$/.test(f)) continue;
     const wd = f.slice(0, -4);
     let cur = null;
     for (const line of fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\r\n/g, '\n').split('\n')) {
@@ -41,7 +41,7 @@ async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-'));
   for (const { wd, no, lines } of files) {
     const week = parseInt(wd.slice(1), 10);
-    const course = wd[0] === 'a' ? 'algo' : 'c'; // aNN = โมดูลวิชา Algorithm, wNN = week ของวิชา C
+    const course = wd[0] === 'a' ? 'algo' : wd[0] === 'p' ? 'applied' : 'c'; // aNN = โมดูลวิชา Algorithm, wNN = week ของวิชา C
     const id = `${wd}-${no}`;
     const secs = parse(lines);
     const get = n => (secs.find(s => s.name === n) || {}).text;
@@ -52,6 +52,7 @@ async function main() {
       const m = /^(\w+)\s*=\s*(.*)$/.exec(line.trim());
       if (!m) continue;
       if (m[1] === 'timeout') p.timeout = Number(m[2]);
+      else if (m[1] === 'level') p.level = m[2].trim();
       else if (m[1] === 'compare') p.compare = m[2];
       else if (m[1] === 'require') p.require = m[2].split(',').map(s => s.trim()).filter(Boolean);
       else if (m[1] === 'forbid') p.forbid = m[2].split(',').map(s => s.trim()).filter(Boolean);
@@ -80,7 +81,8 @@ async function main() {
     problems.push(p);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
-  problems.sort((a, b) => (a.course === 'algo') - (b.course === 'algo') || a.week - b.week || String(a.no).localeCompare(String(b.no), undefined, { numeric: true }));
+  const ORD = { c: 0, applied: 1, algo: 2 };
+  problems.sort((a, b) => ORD[a.course] - ORD[b.course] || a.week - b.week || String(a.no).localeCompare(String(b.no), undefined, { numeric: true }));
   fs.writeFileSync(OUT, JSON.stringify(problems));
   // ไฟล์สำหรับหน้าเว็บ (โหมดวาง output ตรวจในเบราว์เซอร์ ไม่ต้องมีเซิร์ฟเวอร์) — มีเฉลย output ของทุก test case
   fs.writeFileSync(path.join(__dirname, '..', 'public', 'problems-static.json'), JSON.stringify(problems));
@@ -90,8 +92,9 @@ async function main() {
     course.modules.forEach(m => { m.problems = problems.filter(p => p.course === 'algo' && p.id.startsWith(m.id + '-')).map(p => p.id); });
     fs.writeFileSync(path.join(__dirname, '..', 'public', 'algo.json'), JSON.stringify(course));
   } catch (e) { console.error('algo-course.json:', e.message); }
+  try { fs.copyFileSync(path.join(SRC, 'applied-topics.json'), path.join(__dirname, '..', 'public', 'applied.json')); } catch (e) { console.error('applied-topics.json:', e.message); }
   const weeks = {};
-  problems.forEach(p => { const k = (p.course === 'algo' ? 'A' : 'W') + p.week; weeks[k] = (weeks[k] || 0) + 1; });
+  problems.forEach(p => { const k = (p.course === 'algo' ? 'A' : p.course === 'applied' ? 'P' : 'W') + p.week; weeks[k] = (weeks[k] || 0) + 1; });
   console.log(`built ${problems.length} problems:`, Object.entries(weeks).map(([w, n]) => `${w}=${n}`).join(' '));
   if (errors.length) {
     console.error(`\n${errors.length} ปัญหา:\n` + errors.join('\n\n'));

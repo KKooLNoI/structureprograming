@@ -1,0 +1,305 @@
+##### 1
+=== title
+ผลรวมหลักด้วย Recursion
+=== statement
+เขียนฟังก์ชันเรียกซ้ำ digitSum(n) คืนผลรวมของทุกหลักของจำนวนเต็มไม่ติดลบ n (n <= 10^18)  ห้ามใช้ลูปใน digitSum
+เงื่อนไข: ต้องมีฟังก์ชัน digitSum และห้ามใช้ for / while
+=== options
+level=easy
+require=digitSum
+forbid=for,while
+=== hint
+base case: n < 10 คืน n; ไม่เช่นนั้น คืน (n%10) + digitSum(n/10)
+=== ref
+#include <stdio.h>
+int digitSum(long long n){if(n<10)return (int)n;return (int)(n%10)+digitSum(n/10);}
+int main(void){long long n;scanf("%lld",&n);printf("%d\n",digitSum(n));return 0;}
+=== sample
+1234
+---
+10
+=== test
+0
+=== test
+9
+=== test
+10
+=== test
+99999
+=== test
+123456789012345678
+=== test
+1000000000000000000
+
+##### 2
+=== title
+ยกกำลังด้วย Recursion
+=== statement
+เขียนฟังก์ชันเรียกซ้ำ power(x, n) คืนค่า x ยกกำลัง n (n >= 0) โดยนิยาม x^0 = 1 และ x^n = x * x^(n-1)
+รับ x n (1 <= x <= 9, 0 <= n <= 18) แสดงผลลัพธ์ (long long)  เงื่อนไข: ต้องมีฟังก์ชัน power และห้ามใช้ for / while
+=== options
+level=easy
+require=power
+forbid=for,while
+=== ref
+#include <stdio.h>
+long long power(long long x,int n){if(n==0)return 1;return x*power(x,n-1);}
+int main(void){long long x;int n;scanf("%lld %d",&x,&n);printf("%lld\n",power(x,n));return 0;}
+=== sample
+2 10
+---
+1024
+=== test
+1 18
+=== test
+9 0
+=== test
+5 3
+=== test
+9 18
+=== test
+3 7
+=== test
+7 1
+
+##### 3
+=== title
+ผลบวก 1 ถึง n แบบเรียกซ้ำ
+=== statement
+เขียนฟังก์ชันเรียกซ้ำ sumTo(n) = 1 + 2 + ... + n  รับ n (1 <= n <= 1000) แสดงผลบวก  เงื่อนไข: ต้องมีฟังก์ชัน sumTo และห้ามใช้ for / while
+=== options
+level=easy
+require=sumTo
+forbid=for,while
+=== ref
+#include <stdio.h>
+int sumTo(int n){if(n<=0)return 0;return n+sumTo(n-1);}
+int main(void){int n;scanf("%d",&n);printf("%d\n",sumTo(n));return 0;}
+=== sample
+10
+---
+55
+=== test
+1
+=== test
+2
+=== test
+100
+=== test
+999
+=== test
+1000
+
+##### 4
+=== title
+ลำดับฟีโบนัชชีแบบเรียกซ้ำ
+=== statement
+ลำดับฟีโบนัชชี F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)  เขียนฟังก์ชันเรียกซ้ำ fib(n) รับ n (0 <= n <= 30) แสดง F(n)
+เงื่อนไข: ต้องมีฟังก์ชัน fib และห้ามใช้ for / while
+=== options
+level=medium
+require=fib
+forbid=for,while
+=== hint
+base case สองตัว: n=0 และ n=1 (คืน n)
+=== ref
+#include <stdio.h>
+int fib(int n){if(n<2)return n;return fib(n-1)+fib(n-2);}
+int main(void){int n;scanf("%d",&n);printf("%d\n",fib(n));return 0;}
+=== sample
+10
+---
+55
+=== test
+0
+=== test
+1
+=== test
+2
+=== test
+5
+=== test
+20
+=== test
+27
+=== test
+30
+
+##### 5
+=== title
+พาลินโดรมแบบเรียกซ้ำ
+=== statement
+เขียนฟังก์ชันเรียกซ้ำ isPal(s, i, j) ตรวจว่าสตริง s ช่วงตำแหน่ง i ถึง j เป็นพาลินโดรมหรือไม่ (เทียบตัวหน้าสุดกับตัวท้ายสุดแล้วเรียกซ้ำเข้าด้านใน)
+รับคำ 1 คำ (ตัวพิมพ์เล็ก ไม่มีช่องว่าง ยาวไม่เกิน 1000) ตอบ YES/NO  เงื่อนไข: ต้องมีฟังก์ชัน isPal และห้ามใช้ for / while ใน isPal
+=== options
+level=medium
+require=isPal
+=== ref
+#include <stdio.h>
+#include <string.h>
+int isPal(const char*s,int i,int j){if(i>=j)return 1;if(s[i]!=s[j])return 0;return isPal(s,i+1,j-1);}
+int main(void){char s[1100];scanf("%1099s",s);puts(isPal(s,0,(int)strlen(s)-1)?"YES":"NO");return 0;}
+=== sample
+level
+---
+YES
+=== sample
+hello
+---
+NO
+=== test
+a
+=== test
+ab
+=== test
+abba
+=== test
+abcba
+=== test
+abcda
+=== test
+madamimadam
+
+##### 6
+=== title
+พิมพ์เลขฐานสองด้วย Recursion
+=== statement
+เขียนฟังก์ชันเรียกซ้ำ printBin(n) พิมพ์เลขฐานสองของ n (0 <= n <= 10^9) โดยไม่มี 0 นำหน้า (n=0 พิมพ์ 0)
+ไอเดีย: พิมพ์ของ n/2 ก่อน แล้วค่อยพิมพ์ n%2  เงื่อนไข: ต้องมีฟังก์ชัน printBin และห้ามใช้ for / while
+=== options
+level=medium
+require=printBin
+forbid=for,while
+=== ref
+#include <stdio.h>
+void printBin(long long n){if(n>1)printBin(n/2);putchar('0'+(int)(n%2));}
+int main(void){long long n;scanf("%lld",&n);printBin(n);putchar('\n');return 0;}
+=== sample
+10
+---
+1010
+=== test
+0
+=== test
+1
+=== test
+2
+=== test
+7
+=== test
+8
+=== test
+255
+=== test
+1000000000
+
+##### 7
+=== title
+รหัสไบนารีที่ไม่มี 1 ติดกัน
+=== statement
+สร้างรหัสไบนารียาว n บิต (0/1) ที่ "ไม่มี 1 สองตัวติดกัน" แสดงจำนวนรหัสทั้งหมดในบรรทัดแรก แล้วแสดงทุกรหัสเรียงตามลำดับพจนานุกรม (0 มาก่อน 1) บรรทัดละรหัส
+Input: n (1 <= n <= 10)  แนะนำให้เขียนฟังก์ชันเรียกซ้ำ gen(pos, prev) ที่เติมทีละบิต  เงื่อนไข: ต้องมีฟังก์ชัน gen
+=== options
+level=hard
+require=gen
+=== hint
+gen(pos, prev): ใส่ 0 ได้เสมอ ใส่ 1 ได้เมื่อบิตก่อนหน้าเป็น 0; ครบ n บิตให้พิมพ์ (นับก่อนโดยรันแบบไม่พิมพ์ก็ได้)
+=== ref
+#include <stdio.h>
+int n,cnt;char buf[16];
+void gen(int pos,int prev,int show){if(pos==n){buf[n]=0;if(show)puts(buf);cnt++;return;}
+ buf[pos]='0';gen(pos+1,0,show);if(!prev){buf[pos]='1';gen(pos+1,1,show);}}
+int main(void){scanf("%d",&n);gen(0,0,0);printf("%d\n",cnt);gen(0,0,1);return 0;}
+=== sample
+3
+---
+5
+000
+001
+010
+100
+101
+=== test
+1
+=== test
+2
+=== test
+4
+=== test
+6
+=== test
+8
+=== test
+10
+
+##### 8
+=== title
+จัดเรียงลำดับคิว (Permutation)
+=== statement
+มีคน n คน หมายเลข 1..n ต้องการแสดง "ทุกลำดับการยืนต่อแถว" เรียงตามลำดับพจนานุกรม (ลำดับที่ตัวหน้าสุดน้อยกว่ามาก่อน) บรรทัดละหนึ่งลำดับ คั่นด้วยช่องว่าง
+Input: n (1 <= n <= 6)  เงื่อนไข: ต้องมีฟังก์ชัน permute
+=== options
+level=hard
+require=permute
+=== hint
+วางทีละตำแหน่ง ลองค่า 1..n ที่ยังไม่ถูกใช้ (ใช้อาร์เรย์ used) เรียกตำแหน่งถัดไป แล้วคืนค่า used ก่อนลองค่าต่อไป
+=== ref
+#include <stdio.h>
+int n,a[10],used[10];
+void permute(int pos){if(pos==n){for(int i=0;i<n;i++)printf("%d%c",a[i],i+1<n?' ':'\n');return;}
+ for(int v=1;v<=n;v++)if(!used[v]){used[v]=1;a[pos]=v;permute(pos+1);used[v]=0;}}
+int main(void){scanf("%d",&n);permute(0);return 0;}
+=== sample
+3
+---
+1 2 3
+1 3 2
+2 1 3
+2 3 1
+3 1 2
+3 2 1
+=== test
+1
+=== test
+2
+=== test
+4
+=== test
+5
+=== test
+6
+
+##### 9
+=== title
+นับวิธีทอนเหรียญ
+=== statement
+ตู้ทอนเงินมีเหรียญ 1, 2, 5, 10 บาท (ไม่จำกัดจำนวน) ทอนเงิน X บาทได้กี่วิธี (ไม่สนลำดับ: 1+2 กับ 2+1 นับเป็นวิธีเดียวกัน)
+Input: X (0 <= X <= 40)  ให้เขียนฟังก์ชันเรียกซ้ำ ways(x, k) = จำนวนวิธีทอน x โดยใช้เหรียญชนิดที่ k ลงไป  เงื่อนไข: ต้องมีฟังก์ชัน ways
+=== options
+level=hard
+require=ways
+=== hint
+ways(x,k) = ใช้เหรียญ k อย่างน้อยหนึ่งเหรียญ (ways(x-C[k],k)) + ไม่ใช้เหรียญ k เลย (ways(x,k-1))
+=== ref
+#include <stdio.h>
+int C[]={1,2,5,10};
+long long ways(int x,int k){if(x==0)return 1;if(x<0||k<0)return 0;return ways(x-C[k],k)+ways(x,k-1);}
+int main(void){int x;scanf("%d",&x);printf("%lld\n",ways(x,3));return 0;}
+=== sample
+5
+---
+4
+=== test
+0
+=== test
+1
+=== test
+4
+=== test
+10
+=== test
+17
+=== test
+25
+=== test
+40
