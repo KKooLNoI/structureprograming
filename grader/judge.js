@@ -7,6 +7,18 @@ const path = require('path');
 
 const MAX_OUT = 1 << 20; // 1 MiB
 
+// ถ้าเซิร์ฟเวอร์รันเป็น root (ใน Docker) โค้ดของผู้ส่งจะถูกคอมไพล์และรันด้วย uid ที่ไม่มีสิทธิ์ แยกกันต่อการส่งหนึ่งครั้ง
+// จึงอ่าน env/ข้อมูลผู้ใช้/เฉลยของเซิร์ฟเวอร์ หรือแก้ไฟล์หน้าเว็บไม่ได้
+const SANDBOX = !!process.getuid && process.getuid() === 0;
+const UID_BASE = 20000;
+const busyUids = new Set();
+function takeUid() {
+  let u = UID_BASE;
+  while (busyUids.has(u)) u++;
+  busyUids.add(u);
+  return u;
+}
+
 function normLines(s) {
   return s.replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/[ \t]+$/g, ''))
     .join('\n').replace(/\n+$/g, '');
@@ -52,11 +64,11 @@ function staticChecks(code, problem) {
   return issues;
 }
 
-function exec(cmd, args, { input = '', timeout = 2000, cwd, shell = false } = {}) {
+function exec(cmd, args, { input = '', timeout = 2000, cwd, uid } = {}) {
   return new Promise(resolve => {
     const t0 = Date.now();
     // ไม่ส่ง environment ของเซิร์ฟเวอร์ (เช่น secret) ให้โปรแกรมของผู้ส่ง
-    const child = spawn(cmd, args, { cwd, detached: true, stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: process.env.PATH, LANG: 'C.UTF-8', HOME: cwd || '/tmp' } });
+    const child = spawn(cmd, args, { cwd, uid, gid: uid, detached: true, stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: process.env.PATH, LANG: 'C.UTF-8', HOME: cwd || '/tmp' } });
     let out = '', err = '', killed = null, done = false;
     const kill = why => {
       if (killed) return;
@@ -75,20 +87,22 @@ function exec(cmd, args, { input = '', timeout = 2000, cwd, shell = false } = {}
     };
     child.on('error', e => { err += String(e); finish(-1, null); });
     child.on('close', finish);
+    // ถ้าโปรแกรมแตกโปรเซสลูกที่ยังถือ pipe ไว้ 'close' จะไม่มา จึงตัดหลังโปรเซสหลักจบ
+    child.on('exit', (code, signal) => setTimeout(() => { child.stdout.destroy(); child.stderr.destroy(); finish(code, signal); }, 500).unref());
   });
 }
 
-async function compile(code, dir) {
+async function compile(code, dir, uid) {
   fs.writeFileSync(path.join(dir, 'main.c'), code);
   const r = await exec('gcc', ['-O1', '-std=gnu11', '-Wall', '-Wno-unused-result', '-o', 'main', 'main.c', '-lm'],
-    { cwd: dir, timeout: 20000 });
+    { cwd: dir, timeout: 20000, uid });
   const log = (r.err + r.out).split(dir + '/').join('').slice(0, 6000);
   return { ok: r.code === 0 && !r.killed, log };
 }
 
-async function runCase(dir, tc, timeout) {
+async function runCase(dir, tc, timeout, uid) {
   const sh = 'ulimit -v 524288; ulimit -f 2048; ulimit -u 256; ulimit -c 0; exec ./main';
-  const r = await exec('bash', ['-c', sh], { cwd: dir, input: tc.input, timeout });
+  const r = await exec('bash', ['-c', sh], { cwd: dir, input: tc.input, timeout, uid });
   let verdict = 'AC';
   if (r.killed === 'TLE') verdict = 'TLE';
   else if (r.killed === 'OLE') verdict = 'OLE';
@@ -101,14 +115,16 @@ async function grade(problem, code) {
   if (!code || !code.trim()) { res.verdict = 'CE'; res.compile = { ok: false, log: 'ไม่มีโค้ด' }; return res; }
   if (code.length > 200000) { res.verdict = 'CE'; res.compile = { ok: false, log: 'ไฟล์ใหญ่เกินไป' }; return res; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'grader-'));
+  const uid = SANDBOX ? takeUid() : undefined;
   try {
+    if (uid) fs.chownSync(dir, uid, uid);
     res.static = staticChecks(code, problem);
-    res.compile = await compile(code, dir);
+    res.compile = await compile(code, dir, uid);
     if (!res.compile.ok) { res.verdict = 'CE'; return res; }
     const timeout = (problem.timeout || 2) * 1000;
     for (let i = 0; i < problem.tests.length; i++) {
       const tc = problem.tests[i];
-      const r = await runCase(dir, tc, timeout);
+      const r = await runCase(dir, tc, timeout, uid);
       let verdict = r.verdict;
       if (verdict === 'AC' && !same(tc.output, r.actual, problem.compare)) verdict = 'WA';
       res.tests.push({
@@ -122,6 +138,11 @@ async function grade(problem, code) {
     res.verdict = allAC && res.static.length === 0 ? 'AC' : allAC ? 'RULE' : (res.tests.find(t => t.verdict !== 'AC') || {}).verdict;
     return res;
   } finally {
+    if (uid) {
+      // เก็บกวาดโปรเซสที่โค้ดผู้ส่งแตกทิ้งไว้ (kill -1 ด้วย uid นั้นฆ่าได้เฉพาะของตัวเอง)
+      await exec('/bin/sh', ['-c', 'kill -9 -1'], { uid, cwd: '/' });
+      busyUids.delete(uid);
+    }
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
