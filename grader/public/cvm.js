@@ -108,6 +108,7 @@
         if (this.is('struct') && this.peek(2).v === '{') { this.parseStructDef(); continue; }
         const line = this.cur.line, ty = this.parseType();
         const save = this.i, stars = this.stars(), name = this.cur;
+        if (name.t === 'op' && name.v === '(' && this.peek().v === '*') { this.i = save; decls.push(this.parseDeclRest(ty, line)); this.expect(';'); continue; }
         if (name.t !== 'id') throw new CError('ไวยากรณ์ผิด: คาดว่าจะเจอชื่อ', name.line);
         this.i++;
         if (this.is('(')) {
@@ -129,7 +130,9 @@
         this.parseStructBody(name, false);
         const alias = this.cur.v; this.i++; this.expect(';'); this.alias.set(alias, { b: 'struct', s: name }); return;
       }
-      const ty = this.parseType(), st = this.stars(); const alias = this.cur.v; this.i++; this.expect(';');
+      const ty = this.parseType(), st = this.stars();
+      if (this.is('(') && this.peek().v === '*') { this.i++; this.stars(); const al = this.cur.v; this.i++; this.expect(')'); this.parseParams(); this.expect(';'); this.alias.set(al, { b: 'ptr' }); return; }
+      const alias = this.cur.v; this.i++; this.expect(';');
       if (st) throw unsup('typedef ของพอยน์เตอร์', this.cur.line); this.alias.set(alias, ty);
     }
     parseStructDef() { this.i++; const name = this.cur.v; this.i++; this.parseStructBody(name, true); }
@@ -138,6 +141,9 @@
       while (!this.is('}')) {
         const ty = this.parseType();
         do {
+          if (this.is('(') && this.peek().v === '*') {
+            this.i++; this.stars(); const nm = this.cur.v; this.i++; this.expect(')'); this.parseParams(); fields.push({ n: nm, ty, ptr: 1, dims: [] }); continue;
+          }
           const st = this.stars(), fn = this.cur.v; this.i++; const dims = [];
           while (this.eat('[')) { dims.push(this.parseAssign()); this.expect(']'); }
           fields.push({ n: fn, ty, ptr: st, dims });
@@ -152,6 +158,10 @@
       if (this.is('void') && this.peek().v === ')') { this.i++; }
       while (!this.is(')')) {
         const ty = this.parseType(), st = this.stars(); let name = null;
+        if (this.is('(') && this.peek().v === '*') {
+          this.i++; this.stars(); if (this.cur.t === 'id') { name = this.cur.v; this.i++; } this.expect(')'); this.parseParams();
+          ps.push({ n: name, k: 'ptr', ty, ptr: 1 }); if (!this.eat(',')) break; continue;
+        }
         if (this.cur.t === 'id') { name = this.cur.v; this.i++; }
         let arr = false; while (this.eat('[')) { arr = true; if (!this.is(']')) this.parseAssign(); this.expect(']'); }
         ps.push({ n: name, k: (st || arr) ? 'ptr' : ty.b, ty, ptr: st + (arr ? 1 : 0) });
@@ -162,10 +172,17 @@
     parseDeclRest(ty, line) {
       const items = [];
       do {
-        const ptr = this.stars(), nameTok = this.cur;
-        if (nameTok.t !== 'id') throw new CError('ไวยากรณ์ผิด: คาดว่าจะเจอชื่อตัวแปร', nameTok.line);
-        this.i++; const dims = [];
-        while (this.eat('[')) { dims.push(this.is(']') ? null : this.parseAssign()); this.expect(']'); }
+        let ptr = this.stars(), nameTok, dims = [];
+        if (this.is('(') && this.peek().v === '*') {          // int (*fp)(int, int)  /  int (*ops[3])(int, int)
+          this.i++; this.stars(); nameTok = this.cur; this.i++;
+          while (this.eat('[')) { dims.push(this.is(']') ? null : this.parseAssign()); this.expect(']'); }
+          this.expect(')'); this.parseParams(); ptr = 1;
+        } else {
+          nameTok = this.cur;
+          if (nameTok.t !== 'id') throw new CError('ไวยากรณ์ผิด: คาดว่าจะเจอชื่อตัวแปร', nameTok.line);
+          this.i++;
+          while (this.eat('[')) { dims.push(this.is(']') ? null : this.parseAssign()); this.expect(']'); }
+        }
         let init = null;
         if (this.eat('=')) init = this.is('{') ? this.parseInitList() : this.parseAssign();
         items.push({ n: nameTok.v, ptr, dims, init, line: nameTok.line });
@@ -219,7 +236,7 @@
             this.i++; return { k: 'sw', e, cases, line };
           }
         }
-        if (this.isTypeStart() && !(this.peek().v === '(')) {
+        if (this.isTypeStart() && !(this.peek().v === '(' && this.peek(2).v !== '*')) {
           const ty = this.parseType(); const d = this.parseDeclRest(ty, line); this.expect(';'); return d;
         }
       }
@@ -274,9 +291,8 @@
         if (c.t !== 'op') break;
         if (c.v === '[') { this.i++; const idx = this.parseExpr(); this.expect(']'); e = { k: 'idx', a: e, i: idx, line }; }
         else if (c.v === '(') {
-          if (e.k !== 'id') throw unsup('การเรียกฟังก์ชันผ่านพอยน์เตอร์', line);
           this.i++; const args = []; while (!this.is(')')) { args.push(this.parseAssign()); if (!this.eat(',')) break; } this.expect(')');
-          e = { k: 'call', n: e.n, args, line };
+          e = e.k === 'id' ? { k: 'call', n: e.n, args, line } : { k: 'call', fe: e, args, line };
         } else if (c.v === '++' || c.v === '--') { this.i++; e = { k: 'post', op: c.v, e, line }; }
         else if (c.v === '.' || c.v === '->') { this.i++; const f = this.cur.v; this.i++; e = { k: 'mem', e, f, arrow: c.v === '->', line }; }
         else break;
@@ -391,6 +407,12 @@
       const g = this.globals.get(name); if (g) return g;
       throw new CError(`ไม่พบตัวแปร "${name}" (ยังไม่ได้ประกาศ หรืออยู่นอกขอบเขต)`, line);
     }
+    findOpt(name) {
+      const f = this.frames[this.frames.length - 1];
+      if (f) for (let i = f.scopes.length - 1; i >= 0; i--) { const c = f.scopes[i].get(name); if (c) return c; }
+      return this.globals.get(name) || null;
+    }
+    fnVal(name) { return (this.fns.has(name) || BUILTIN[name]) ? { p: 1, fn: name } : null; }
     declare(name, cell) { (this.frames.length ? this.top() : this.globals).set(name, cell); }
     // ---- memory refs
     rget(R, line) {
@@ -507,7 +529,8 @@
         case 'chr': this.lt = 'int'; return n.v;
         case 'str': this.lt = 'ptr'; return { p: 1, arr: mkStr(n.v), idx: 0, lit: true };
         case 'id': {
-          const c = this.find(n.n, n.line);
+          const c = this.findOpt(n.n) || (this.fnVal(n.n) ? { fnv: this.fnVal(n.n) } : this.find(n.n, n.line));
+          if (c.fnv) { this.lt = 'ptr'; return c.fnv; }
           if (c.isArr) { this.lt = 'ptr'; return { p: 1, arr: c.v, idx: 0 }; }
           this.lt = c.k; return c.v === undefined ? 0 : c.v;
         }
@@ -533,10 +556,15 @@
         }
         case 'un': {
           if (n.op === '&') {
+            if (n.e.k === 'id' && !this.findOpt(n.e.n) && this.fnVal(n.e.n)) { this.lt = 'ptr'; return this.fnVal(n.e.n); }
             if (n.e.k === 'id') { const c = this.find(n.e.n, n.line); this.lt = 'ptr'; return c.isArr ? { p: 1, arr: c.v, idx: 0 } : { p: 1, cell: c }; }
             const R = yield* this.lval(n.e); this.lt = 'ptr'; return R.cell ? { p: 1, cell: R.cell } : { p: 1, arr: R.arr, idx: R.idx };
           }
-          if (n.op === '*') { const R = yield* this.lval(n); return this.rget(R, n.line); }
+          if (n.op === '*') {
+            const p = yield* this.ev(n.e);
+            if (p && typeof p === 'object' && p.fn) { this.lt = 'ptr'; return p; }              // *fp = ตัวฟังก์ชันเอง
+            this.chk(p, n.line); return this.rget(p.cell ? { cell: p.cell } : { arr: p.arr, idx: p.idx }, n.line);
+          }
           const v = yield* this.ev(n.e), t = this.lt;
           if (typeof v === 'object') { if (n.op === '!') { this.lt = 'int'; return 0; } throw new CError('ใช้ตัวดำเนินการนี้กับพอยน์เตอร์ไม่ได้', n.line); }
           if (n.op === '!') { this.lt = 'int'; return v === 0 ? 1 : 0; }
@@ -573,7 +601,7 @@
         if ((op === '+' || op === '-') && pa && !pb) { if (!pa.arr) { if (b === 0) { this.lt = 'ptr'; return a; } throw new CError('คำนวณกับพอยน์เตอร์ของตัวแปรเดี่ยวไม่ได้', line); } this.lt = 'ptr'; return { p: 1, arr: pa.arr, idx: pa.idx + (op === '+' ? b : -b) }; }
         if (op === '+' && pb && !pa) { this.lt = 'ptr'; return { p: 1, arr: pb.arr, idx: pb.idx + a }; }
         if (op === '-' && pa && pb) { this.lt = 'long'; return pa.idx - pb.idx; }
-        if (op === '==' || op === '!=') { this.lt = 'int'; const eq = (pa && pb) ? (pa.arr === pb.arr && pa.idx === pb.idx && pa.cell === pb.cell) : false; return (op === '==') === eq ? 1 : 0; }
+        if (op === '==' || op === '!=') { this.lt = 'int'; const eq = (pa && pb) ? (pa.fn || pb.fn ? pa.fn === pb.fn : pa.arr === pb.arr && pa.idx === pb.idx && pa.cell === pb.cell) : false; return (op === '==') === eq ? 1 : 0; }
         if (['<', '>', '<=', '>='].includes(op) && pa && pb) { this.lt = 'int'; const x = pa.idx, y = pb.idx; return ({ '<': x < y, '>': x > y, '<=': x <= y, '>=': x >= y })[op] ? 1 : 0; }
         throw new CError('ตัวดำเนินการนี้ใช้กับพอยน์เตอร์ไม่ได้', line);
       }
@@ -600,21 +628,25 @@
     // ---- calls
     * call(n) {
       const args = [], ls = [];
-      const user = this.fns.get(n.n);
+      let via = null, user, b;
+      if (n.fe || (n.n && this.findOpt(n.n) && !this.findOpt(n.n).isArr)) {       // เรียกผ่าน function pointer
+        const fv = n.fe ? yield* this.ev(n.fe) : (this.findOpt(n.n).v);
+        if (!fv || typeof fv !== 'object' || !fv.fn) throw new CError(`เรียกฟังก์ชันผ่านพอยน์เตอร์ที่ไม่ได้ชี้ไปที่ฟังก์ชัน (${n.n || 'นิพจน์'} เป็น NULL หรือยังไม่ได้กำหนดค่า) — เกิด Segmentation fault`, n.line);
+        via = n.n || null; user = this.fns.get(fv.fn); b = BUILTIN[fv.fn];
+      } else { user = this.fns.get(n.n); b = BUILTIN[n.n]; }
       for (const a of n.args) { args.push(yield* this.ev(a)); ls.push(this.lt); }
-      if (user) return yield* this.callUser(user, args, ls, n.line);
-      const b = BUILTIN[n.n];
+      if (user) return yield* this.callUser(user, args, ls, n.line, via);
       if (!b) throw new CError(`ไม่พบฟังก์ชัน "${n.n}" (ยังไม่ได้เขียนหรือตัวจำลองไม่รองรับ)`, n.line);
       this.lt = 'int';
       return yield* b.call(this, args, n.line, ls);
     }
-    * callUser(f, args, ls, line) {
+    * callUser(f, args, ls, line, via) {
       if (args.length !== f.params.length) throw new CError(`เรียก ${f.name}() ด้วยอาร์กิวเมนต์ ${args.length} ตัว แต่ฟังก์ชันรับ ${f.params.length} ตัว`, line);
       if (this.frames.length > 400) throw new CError('Stack overflow — เรียกฟังก์ชันซ้อนลึกเกินไป (recursion ไม่มีจุดหยุด?)', line);
       const fr = { fn: f.name, scopes: [new Map()], callLine: line }; this.frames.push(fr);
       f.params.forEach((p, i) => { if (p.n) fr.scopes[0].set(p.n, { v: p.k === 'struct' ? this.cloneStruct(args[i]) : this.assignConv(p.k, args[i], ls[i], line), k: p.k, ty: p.ty.b }); });
-      const shown = args.map(a => typeof a === 'object' && a ? '↗' : this.fmtNum(a)).join(', ');
-      yield { ev: 'call', line: f.line, note: `เรียกฟังก์ชัน ${f.name}(${shown})` };
+      const shown = args.map(a => typeof a === 'object' && a ? (a.fn ? a.fn : '↗') : this.fmtNum(a)).join(', ');
+      yield { ev: 'call', line: f.line, note: `เรียกฟังก์ชัน ${f.name}(${shown})` + (via ? ` — ผ่าน function pointer ${via}` : '') };
       let sig; try { sig = yield* this.exec(f.body); } finally { this.frames.pop(); }
       let rv = 0; this.lt = f.ret === 'void' ? 'int' : f.ret;
       if (sig && sig.t === 'ret' && sig.v !== undefined) { rv = f.ret === 'ptr' || f.ret === 'struct' ? sig.v : coerce(f.ret, sig.v); }
@@ -728,6 +760,7 @@
     }
     showPtr(p, names, cellName) {
       if (!p || typeof p !== 'object') return 'NULL';
+      if (p.fn) return '→ ' + p.fn + '()';
       if (p.cell) return '→ ' + (cellName.get(p.cell) || '?');
       const nm = names.get(p.arr); if (nm) return `→ ${nm}[${p.idx}]`;
       if (p.lit) return '→ "' + cstr(p, 0).slice(0, 20) + '"'; return '→ ?';
@@ -819,6 +852,17 @@
       const start = p.idx; while (p.arr[p.idx] && !isd(p.arr[p.idx])) p.idx++;
       if (p.arr[p.idx]) { p.arr[p.idx] = 0; p.idx++; } else this.tokp = null;
       return { p: 1, arr: p.arr, idx: start };
+    },
+    * qsort(a, line) {
+      const base = a[0], n = a[1], cmp = a[3];
+      if (!cmp || !cmp.fn || !this.fns.has(cmp.fn)) throw new CError('qsort ต้องรับฟังก์ชันเปรียบเทียบเป็นอาร์กิวเมนต์ที่ 4', line);
+      const f = this.fns.get(cmp.fn), at = i => ({ p: 1, arr: base.arr, idx: base.idx + i });
+      for (let i = 1; i < n; i++) for (let j = i; j > 0; j--) {      // insertion sort (เสถียร) เรียก comparator ทีละคู่
+        const r = yield* this.callUser(f, [at(j - 1), at(j)], ['ptr', 'ptr'], line, 'compar');
+        if (!(r > 0)) break;
+        const t = base.arr[base.idx + j - 1]; base.arr[base.idx + j - 1] = base.arr[base.idx + j]; base.arr[base.idx + j] = t;
+      }
+      return 0;
     },
     * strlen(a, line) { this.lt = 'long'; return cstr(a[0], line).length; },
     * strcpy(a, line) { const s = mkStr(cstr(a[1], line)); for (let i = 0; i < s.length; i++) { this.chk({ arr: a[0].arr, idx: a[0].idx + i }, line); a[0].arr[a[0].idx + i] = s[i]; } this.lt = 'ptr'; return a[0]; },

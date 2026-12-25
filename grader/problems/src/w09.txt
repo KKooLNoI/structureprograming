@@ -141,3 +141,97 @@ int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&
 2
 9 -9
 
+
+##### 4
+=== title
+แปลงอุณหภูมิด้วยฟังก์ชัน temperature
+=== statement
+รับเมนู (1-4) แล้วรับอุณหภูมิเป็นจำนวนเต็ม แสดงผลทศนิยม 2 ตำแหน่ง ต้องเขียนฟังก์ชันชื่อ temperature
+เมนู 1 จาก C เป็น F (F = 1.80*C + 32)
+เมนู 2 จาก F เป็น C (C = (F-32)/1.80)
+เมนู 3 จาก K เป็น C (C = K-273)
+เมนู 4 จาก C เป็น K (K = C+273)
+=== options
+compare=float
+=== ref
+#include <stdio.h>
+double temperature(int m,int t){ switch(m){ case 1: return 1.80*t+32; case 2: return (t-32)/1.80; case 3: return t-273; default: return t+273; } }
+int main(void){ int m,t; scanf("%d %d",&m,&t); printf("%.2f\n",temperature(m,t)); return 0; }
+=== sample
+1
+100
+---
+212.00
+=== test
+2
+212
+=== test
+3
+300
+=== test
+4
+25
+=== test
+1
+-40
+=== test
+2
+0
+=== test
+3
+0
+=== test
+4
+-273
+
+##### 6
+=== title
+โปรแกรมธนาคาร (menu ในฟังก์ชัน bank)
+=== statement
+เงินในบัญชีเริ่มต้น 0 บาท (จำนวนเต็ม) รับเมนูซ้ำจนกว่าจะเลือก 4:
+เมนู 1 แสดงยอดเงิน
+เมนู 2 รับจำนวนเงินที่ถอน แล้วแสดงยอดเงินที่เหลือ
+เมนู 3 รับจำนวนเงินที่ฝาก แล้วแสดงยอดเงินที่เหลือ
+เมนู 4 ปิดโปรแกรม
+ทุกเมนูที่แสดงยอดให้พิมพ์ตัวเลขยอดเงินบรรทัดละค่า (ข้อมูลทดสอบไม่มีการถอนเกินยอด)
+=== ref
+#include <stdio.h>
+int bank(int *b,int m){ int x; if(m==1) printf("%d\n",*b); else if(m==2){ scanf("%d",&x); *b-=x; printf("%d\n",*b);} else if(m==3){ scanf("%d",&x); *b+=x; printf("%d\n",*b);} return m; }
+int main(void){ int b=0,m; while(scanf("%d",&m)==1 && m!=4) bank(&b,m); return 0; }
+=== sample
+3
+500
+2
+200
+1
+4
+---
+500
+300
+300
+=== test
+1
+4
+=== test
+3
+100
+3
+250
+2
+50
+1
+4
+=== test
+3
+1000
+2
+1000
+1
+4
+=== test
+3
+10
+1
+1
+1
+4
