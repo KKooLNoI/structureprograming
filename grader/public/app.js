@@ -13,6 +13,7 @@ const closed = new Set(store.get('closed2', []));
 const TEMPLATE = '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
 const API = (window.API_BASE || '').replace(/\/$/, '');
 async function api(path, opt) {
+  opt = Object.assign({}, opt); opt.headers = Object.assign({}, window.Acct ? Acct.headers() : {}, opt.headers);
   const r = await fetch(API + path, opt);
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || r.statusText);
@@ -83,7 +84,7 @@ function renderList() {
   }).join('') || '<div class="empty">ไม่พบโจทย์</div>';
   const mine = problems.filter(p => courseOf(p) === course);
   $('#stat').textContent = `${COURSES[course]}: ผ่านแล้ว ${mine.filter(done).length} / ${mine.length} ข้อ`;
-  $$('.nav button').forEach(b => b.classList.toggle('on', (b.dataset.nav === 'map' && location.hash === '#map') || (b.dataset.nav === 'viz' && location.hash === '#viz') || (b.dataset.nav === 'home' && (!location.hash || location.hash === '#'))));
+  $$('.nav button').forEach(b => b.classList.toggle('on', (b.dataset.nav === 'map' && location.hash === '#map') || (b.dataset.nav === 'viz' && location.hash === '#viz') || (b.dataset.nav === 'board' && location.hash === '#board') || (b.dataset.nav === 'history' && location.hash === '#history') || (b.dataset.nav === 'home' && (!location.hash || location.hash === '#'))));
 }
 $('#list').addEventListener('click', e => {
   const l = e.target.closest('.item.lesson');
@@ -97,7 +98,7 @@ $('#list').addEventListener('click', e => {
     store.set('closed2', [...closed]); renderList();
   }
 });
-$$('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.nav === 'map' ? 'map' : b.dataset.nav === 'viz' ? 'viz' : '')));
+$$('.nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.nav === 'map' ? 'map' : b.dataset.nav === 'viz' ? 'viz' : b.dataset.nav === 'board' ? 'board' : b.dataset.nav === 'history' ? 'history' : '')));
 $('#brand').addEventListener('click', () => go(''));
 
 // ---------------------------------------------------------------- เราเตอร์ (hash)
@@ -110,6 +111,8 @@ function route() {
   if (!h) { renderList(); return renderHome(); }
   if (h === 'map') { renderList(); return renderMap(); }
   if (h === 'viz') { renderList(); return renderViz(); }
+  if (h === 'history') { renderList(); return Acct.renderHistory($('#main')); }
+  if (h === 'board') { renderList(); return Acct.renderBoard($('#main')); }
   let m;
   if ((m = /^lesson\/(\w+)(?:\/(\d+))?$/.exec(h))) {
     const mod = modOf(m[1]);
@@ -250,6 +253,7 @@ async function openProblem(id) {
       <div class="row"><button class="go" id="submit">ส่งตรวจ</button><button class="ghost" id="reset">ล้างโค้ด</button><span class="fname" id="fname"></span></div>
     </div>
     <div id="result"></div>
+    <div id="ppanel"></div>
     ${nx ? `<div class="row"><button class="ghost" data-go="${nx.id}">ข้อถัดไป: ${esc(nx.title)} →</button></div>` : ''}</div>`;
   bindMain();
   const code = $('#code');
@@ -258,6 +262,7 @@ async function openProblem(id) {
   $('#vizBtn').addEventListener('click', () => { const c = $('#code').value; openVizModal(p.title, c, (p.samples[0] || { input: '' }).input); });
   if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
   bindPaste(current);
+  if (window.Acct && judgeOn) Acct.problemPanel($('#ppanel'), p.id);
   code.value = saved != null ? saved : TEMPLATE;
   const gutter = $('#gutter');
   const lines = () => { const n = code.value.split('\n').length; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); };
@@ -310,10 +315,11 @@ async function submit() {
   try {
     const r = await api('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problemId: current.id, code: $('#code').value }) });
     progress[current.id] = { passed: r.passed, total: r.total, verdict: r.verdict };
-    store.set('progress', progress);
+    store.set('progress', progress); if (window.Acct) Acct.push();
     if (window.Game) Game.report(current, r.passed === r.total && r.total > 0);
     renderList();
     $('#result').innerHTML = renderResult(r);
+    if (window.Acct && judgeOn) setTimeout(() => Acct.problemPanel($('#ppanel'), current.id), 600);
     $('#result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (e) {
     $('#result').innerHTML = `<div class="card"><div class="verdict bad">${esc(e.message)}</div></div>`;
@@ -359,6 +365,7 @@ function same(exp, act, mode) {
   try { const h = await fetch(API + '/healthz', { cache: 'no-store' }); judgeOn = h.ok && (await h.json()).ok === true; } catch (e) { judgeOn = false; }
   if (window.Game) Game.init(problems, () => progress);
   route();
+  if (window.Acct) Acct.init({ problems: () => problems, getProgress: () => progress, setProgress: p => { progress = p; store.set('progress', progress); }, refresh: () => { renderList(); route(); }, go });
 })();
 
 function pasteHtml(p) {
@@ -394,7 +401,7 @@ function bindPaste(p) {
     });
     $('#outSum').textContent = `ผ่าน ${ok} / ${p.all.length}`;
     progress[p.id] = { passed: ok, total: p.all.length, verdict: ok === p.all.length ? 'AC' : 'WA' };
-    store.set('progress', progress); renderList();
+    store.set('progress', progress); if (window.Acct) Acct.push(); renderList();
     if (window.Game) Game.report(p, ok === p.all.length && ok > 0);
   });
 }

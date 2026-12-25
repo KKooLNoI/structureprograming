@@ -8,5 +8,10 @@
     "start": "node tools/build.js && node server.js",
     "check": "node tools/build.js --strict"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
 }

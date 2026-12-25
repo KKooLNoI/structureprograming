@@ -44,3 +44,10 @@ Vercel → Add New Project → เลือก repo → Root Directory = `grader
 อยากให้ Vercel มีโหมดส่งโค้ดด้วย: ตั้ง `window.API_BASE` ใน `grader/public/config.js` เป็น URL ของ Render แล้วใส่โดเมน Vercel ใน `ALLOWED_ORIGIN` ของ Render
 
 หลังแก้โจทย์ ต้องรัน `npm run build` (หรือ `npm start`) แล้ว commit `public/problems-static.json` ด้วย
+
+## บัญชีผู้ใช้และประวัติการส่ง
+- สมัคร/เข้าสู่ระบบด้วยชื่อผู้ใช้+รหัสผ่าน (เก็บรหัสผ่านแบบ scrypt) ระบบจะบันทึกทุกครั้งที่ส่งโค้ดตรวจ ความคืบหน้า และ XP/เหรียญ ซิงก์ข้ามเครื่องได้ มีหน้า "ประวัติ" และ "อันดับ"
+- ไม่ตั้งอะไรก็ใช้ได้ แต่เก็บเป็นไฟล์ `data/store.json` ซึ่ง **หายเมื่อ Render deploy ใหม่/หลับ**
+- เก็บถาวร (ฟรี) ใช้ Supabase: ตารางอยู่ใน schema `cgrader` (สร้างไว้แล้วใน project shop18a) แล้วตั้งค่าใน Render → Environment:
+  `DATABASE_URL` = connection string แบบ **Session pooler** ของ Supabase (Project → Connect → Session pooler) ใส่เองใน Render เท่านั้น อย่าแปะในแชทหรือ commit
+- ตารางเปิด RLS ไว้และไม่ให้ anon/authenticated เข้าถึง เซิร์ฟเวอร์เชื่อมต่อตรงด้วย role postgres

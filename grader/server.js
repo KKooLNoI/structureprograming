@@ -2,7 +2,9 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { grade } = require('./judge');
+const store = require('./store').open();
 
 const PORT = Number(process.env.PORT) || 3000;
 // โค้ดของผู้ส่งถูกคอมไพล์และรันบนเครื่องนี้ จึง bind เฉพาะ localhost เป็นค่าเริ่มต้น
@@ -26,8 +28,8 @@ function cors(req, res) {
   if (o && (ORIGINS.includes('*') || ORIGINS.includes(o))) {
     res.setHeader('Access-Control-Allow-Origin', ORIGINS.includes('*') ? '*' : o);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
 }
 
@@ -48,6 +50,20 @@ const LIMIT = 2;
 function slot() { return new Promise(r => { if (running < LIMIT) { running++; r(); } else waiting.push(r); }); }
 function release() { const n = waiting.shift(); if (n) n(); else running--; }
 
+// ---------------------------------------------------------------- บัญชีผู้ใช้
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 64, (e, k) => e ? no(e) : ok(k.toString('hex'))));
+const tokenOf = req => { const m = /^Bearer ([A-Za-z0-9_-]{20,80})$/.exec(req.headers.authorization || ''); return m ? m[1] : null; };
+async function userOf(req) { const t = tokenOf(req); return t ? store.userBySession(sha(t)) : null; }
+async function newSession(uid) { const t = crypto.randomBytes(32).toString('base64url'); await store.addSession(sha(t), uid); return t; }
+const authHits = new Map();
+function authLimited(ip) {
+  const now = Date.now(), a = (authHits.get(ip) || []).filter(t => now - t < 60000); a.push(now); authHits.set(ip, a);
+  if (authHits.size > 5000) for (const [k, v] of authHits) if (!v.some(t => now - t < 60000)) authHits.delete(k);
+  return a.length > 10;
+}
+const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30);
+
 function body(req, max = 400000) {
   return new Promise((resolve, reject) => {
     let s = '';
@@ -59,14 +75,57 @@ function body(req, max = 400000) {
 
 http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, 'http://x');
+    const url = new URL(req.url, 'http://x'); let m;
     cors(req, res);
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     if (url.pathname === '/healthz') return json(res, 200, { ok: true });
+    if (req.method === 'GET' && url.pathname === '/api/config') return json(res, 200, { accounts: true, persistent: store.kind === 'postgres' });
+    if (req.method === 'POST' && (url.pathname === '/api/register' || url.pathname === '/api/login')) {
+      if (authLimited(clientIp(req))) return json(res, 429, { error: 'ลองถี่เกินไป รอสักครู่แล้วลองใหม่' });
+      let d; try { d = JSON.parse(await body(req, 5000)); } catch (e) { return json(res, 400, { error: 'ข้อมูลไม่ถูกต้อง' }); }
+      const username = String(d.username || '').trim().toLowerCase(), pw = String(d.password || '');
+      if (!/^[a-z0-9_.-]{3,20}$/.test(username)) return json(res, 400, { error: 'ชื่อผู้ใช้ต้องเป็น a-z 0-9 _ . - ยาว 3-20 ตัว' });
+      if (url.pathname === '/api/register') {
+        const display = cleanName(d.name) || username;
+        if (pw.length < 6 || pw.length > 100) return json(res, 400, { error: 'รหัสผ่านต้องยาว 6-100 ตัวอักษร' });
+        const salt = crypto.randomBytes(16).toString('hex');
+        const u = await store.createUser(username, display, salt, await scrypt(pw, salt));
+        if (!u) return json(res, 409, { error: 'ชื่อผู้ใช้นี้มีคนใช้แล้ว' });
+        return json(res, 200, { token: await newSession(u.id), user: { username: u.username, name: u.display_name } });
+      }
+      const u = await store.userByName(username);
+      const salt = u ? u.pw_salt : 'x'.repeat(32), h = await scrypt(pw, salt);
+      if (!u || !crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(u.pw_hash, 'hex'))) return json(res, 401, { error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' });
+      return json(res, 200, { token: await newSession(u.id), user: { username: u.username, name: u.display_name } });
+    }
+    if (url.pathname === '/api/me' || url.pathname === '/api/logout' || url.pathname === '/api/state' || url.pathname === '/api/history' || /^\/api\/history\/\d+$/.test(url.pathname)) {
+      const u = await userOf(req);
+      if (!u) return json(res, 401, { error: 'กรุณาเข้าสู่ระบบ' });
+      if (url.pathname === '/api/me') return json(res, 200, { user: { username: u.username, name: u.display_name } });
+      if (url.pathname === '/api/logout' && req.method === 'POST') { await store.delSession(sha(tokenOf(req))); return json(res, 200, { ok: true }); }
+      if (url.pathname === '/api/state') {
+        if (req.method === 'GET') return json(res, 200, await store.getState(u.id));
+        if (req.method === 'PUT') {
+          let d; try { d = JSON.parse(await body(req, 200000)); } catch (e) { return json(res, 400, { error: 'ข้อมูลไม่ถูกต้อง' }); }
+          const ok = x => x && typeof x === 'object' && !Array.isArray(x);
+          if (!ok(d.progress) || !ok(d.game)) return json(res, 400, { error: 'ข้อมูลไม่ถูกต้อง' });
+          await store.setState(u.id, { progress: d.progress, game: d.game }); return json(res, 200, { ok: true });
+        }
+      }
+      if (url.pathname === '/api/history' && req.method === 'GET') {
+        const pid = url.searchParams.get('problem'); const lim = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 100));
+        return json(res, 200, { items: await store.history(u.id, pid && /^[\w-]+$/.test(pid) ? pid : null, lim) });
+      }
+      if (req.method === 'GET' && (m = /^\/api\/history\/(\d+)$/.exec(url.pathname))) {
+        const s = await store.submission(u.id, Number(m[1])); return s ? json(res, 200, s) : json(res, 404, { error: 'ไม่พบรายการ' });
+      }
+      return json(res, 405, { error: 'method not allowed' });
+    }
+    if (req.method === 'GET' && url.pathname === '/api/board') return json(res, 200, { items: await store.board() });
+    if (req.method === 'GET' && (m = /^\/api\/solvers\/([\w-]+)$/.exec(url.pathname))) return json(res, 200, { items: await store.solvers(m[1]) });
     if (req.method === 'GET' && url.pathname === '/api/problems') {
       return json(res, 200, problems.map(p => ({ id: p.id, week: p.week, no: p.no, title: p.title, tests: p.tests.length })));
     }
-    let m;
     if (req.method === 'GET' && (m = /^\/api\/problems\/([\w-]+)$/.exec(url.pathname))) {
       const p = byId(m[1]);
       if (!p) return json(res, 404, { error: 'ไม่พบโจทย์' });
@@ -84,7 +143,11 @@ http.createServer(async (req, res) => {
       const p = byId(data.problemId);
       if (!p) return json(res, 404, { error: 'ไม่พบโจทย์' });
       await slot();
-      try { return json(res, 200, await grade(p, String(data.code || ''))); } finally { release(); }
+      const user = await userOf(req).catch(() => null);
+      let result;
+      try { result = await grade(p, String(data.code || '')); } finally { release(); }
+      if (user) store.addSubmission(user.id, { problemId: p.id, verdict: result.verdict, passed: result.passed, total: result.total, code: String(data.code || '') }).catch(e => console.error('บันทึกประวัติไม่สำเร็จ', e.message));
+      return json(res, 200, result);
     }
     if (req.method === 'GET') {
       const f = url.pathname === '/' ? '/index.html' : url.pathname;
@@ -99,4 +162,5 @@ http.createServer(async (req, res) => {
     console.error(e);
     json(res, 500, { error: 'เซิร์ฟเวอร์ผิดพลาด' });
   }
-}).listen(PORT, HOST, () => console.log(`Grader พร้อมที่ http://${HOST}:${PORT}  (${problems.length} ข้อ)`));
+}).listen(PORT, HOST, () => console.log(`Grader พร้อมที่ http://${HOST}:${PORT}  (${problems.length} ข้อ) ที่เก็บผู้ใช้: ${store.kind}${store.kind === 'file' ? ' (ตั้ง DATABASE_URL เพื่อเก็บถาวร)' : ''}`));
+store.init().catch(e => console.error('เชื่อมต่อฐานข้อมูลไม่ได้:', e.message));
