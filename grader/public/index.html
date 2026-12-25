@@ -241,6 +241,22 @@ details.tip div{padding:0 13px 11px;color:var(--ink)}
 .grid2d{display:grid;gap:3px}.g2r{display:flex;align-items:center;gap:5px}.g2r .ri{font-size:10px;color:var(--mute);width:12px}
 .st{border:1px solid var(--line);border-radius:9px;padding:6px 8px;background:var(--code)}.st>b{font-size:11px;color:var(--mute)}.sf{display:flex;gap:8px;align-items:flex-start;margin-top:4px}.sf .fn{min-width:54px;font:600 12.5px ui-monospace,monospace;color:var(--brand2)}
 .vz-bar{display:flex;gap:12px;align-items:center;margin-top:12px}.vz-warn{color:var(--warn);font-size:12.5px}
+
+/* ---------- บัญชีผู้ใช้ */
+.acct{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--ink);margin-right:8px}
+.acct:hover{border-color:var(--brand)}.acct .av{width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.acct .an{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){.acct .an{display:none}}
+.acbox{max-width:420px}.acform{display:grid;gap:12px;margin:14px 0}.acform label{display:grid;gap:4px;font-weight:700;font-size:13px}.acform small{font-weight:400;color:var(--mute)}
+.acform input{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;background:var(--panel);color:var(--ink)}
+.acerr{color:var(--bad);font-size:13px;min-height:16px}.acmenu{display:grid;gap:8px;margin-top:14px}
+.hsum{margin-bottom:10px;color:var(--mute);font-size:13px}.htable{display:grid;gap:6px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:var(--panel)}
+.hrow .hp{flex:1;min-width:160px;font-weight:600}.hrow .hp small{color:var(--mute);font-weight:400}.hrow .hs{color:var(--mute);font-size:13px}.hrow .ht{color:var(--mute);font-size:12px}
+.hrow .hb{display:flex;gap:6px}.hrow .hb button{padding:4px 10px;font-size:12px}.hcode{flex-basis:100%;min-width:0}.hcode pre{max-height:320px;overflow:auto;margin:6px 0;max-width:100%;white-space:pre-wrap;word-break:break-all}.htable,.hrow{min-width:0;max-width:100%}.hrow{box-sizing:border-box}
+.brow.me{border-color:var(--brand);background:var(--brandsoft)}.brow .rk{width:34px;text-align:center;font-weight:800;font-size:17px}
+.ppanel{margin-top:12px}.pcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.pcols{grid-template-columns:1fr}}
+.ppanel .pl{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;border-bottom:1px dashed var(--line)}.ppanel small{color:var(--mute)}.ppanel .none{color:var(--mute);font-size:13px;padding:6px 0}
 </style>
 </head>
 <body>
@@ -251,6 +267,8 @@ details.tip div{padding:0 13px 11px;color:var(--ink)}
     <button data-nav="home">🏠 <span>หน้าแรก</span></button>
     <button data-nav="map">🗺️ <span>แผนที่การเรียน</span></button>
     <button data-nav="viz">👁 <span>ดูโค้ดทำงาน</span></button>
+    <button data-nav="board">🏆 <span>อันดับ</span></button>
+    <button data-nav="history">📜 <span>ประวัติ</span></button>
   </div>
   <span class="sp"></span><span id="stat"></span>
 </header>
@@ -267,6 +285,7 @@ details.tip div{padding:0 13px 11px;color:var(--ink)}
 <script src="cvm.js"></script>
 <script src="viz.js"></script>
 <script src="game.js"></script>
+<script src="account.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

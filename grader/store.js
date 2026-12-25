@@ -1,0 +1,111 @@
+'use strict';
+// ที่เก็บข้อมูลผู้ใช้/ประวัติการส่ง: ใช้ Postgres (Supabase) ถ้าตั้ง DATABASE_URL ไม่งั้นใช้ไฟล์ JSON (data/store.json)
+// ไฟล์บน Render ฟรีจะหายเมื่อ deploy ใหม่/หลับ จึงควรตั้ง DATABASE_URL เพื่อให้ประวัติอยู่ถาวร
+const fs = require('fs');
+const path = require('path');
+
+const MAX_CODE = 60000;
+const SCHEMA = 'cgrader';
+
+// ---------------------------------------------------------------- Postgres
+function pgStore(url) {
+  const { Pool } = require('pg');
+  const pool = new Pool({ connectionString: url, max: 4, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
+  const q = (sql, args) => pool.query(sql, args).then(r => r.rows);
+  const one = async (sql, args) => (await q(sql, args))[0] || null;
+  const num = r => r && { ...r, id: Number(r.id) };
+  return {
+    kind: 'postgres',
+    async init() { await q('select 1'); },
+    async createUser(username, display, salt, hash) {
+      try { return num(await one(`insert into ${SCHEMA}.users(username,display_name,pw_salt,pw_hash) values($1,$2,$3,$4) returning id,username,display_name`, [username, display, salt, hash])); }
+      catch (e) { if (e.code === '23505') return null; throw e; }
+    },
+    async userByName(username) { return num(await one(`select id,username,display_name,pw_salt,pw_hash from ${SCHEMA}.users where username=$1`, [username])); },
+    async addSession(th, uid) {
+      await q(`insert into ${SCHEMA}.sessions(token_hash,user_id) values($1,$2)`, [th, uid]);
+      await q(`delete from ${SCHEMA}.sessions where created_at < now() - interval '60 days'`);
+    },
+    async userBySession(th) { return num(await one(`select u.id,u.username,u.display_name from ${SCHEMA}.sessions s join ${SCHEMA}.users u on u.id=s.user_id where s.token_hash=$1`, [th])); },
+    async delSession(th) { await q(`delete from ${SCHEMA}.sessions where token_hash=$1`, [th]); },
+    async addSubmission(uid, s) {
+      await q(`insert into ${SCHEMA}.submissions(user_id,problem_id,verdict,passed,total,code) values($1,$2,$3,$4,$5,$6)`, [uid, s.problemId, s.verdict, s.passed, s.total, s.code.slice(0, MAX_CODE)]);
+      await q(`delete from ${SCHEMA}.submissions where user_id=$1 and id not in (select id from ${SCHEMA}.submissions where user_id=$1 order by id desc limit 2000)`, [uid]);
+    },
+    async history(uid, problemId, limit) {
+      const rows = await q(`select id,problem_id,verdict,passed,total,created_at from ${SCHEMA}.submissions where user_id=$1 ${problemId ? 'and problem_id=$3' : ''} order by id desc limit $2`, problemId ? [uid, limit, problemId] : [uid, limit]);
+      return rows.map(r => ({ id: Number(r.id), problemId: r.problem_id, verdict: r.verdict, passed: r.passed, total: r.total, at: r.created_at }));
+    },
+    async submission(uid, id) {
+      const r = await one(`select id,problem_id,verdict,passed,total,code,created_at from ${SCHEMA}.submissions where user_id=$1 and id=$2`, [uid, id]);
+      return r && { id: Number(r.id), problemId: r.problem_id, verdict: r.verdict, passed: r.passed, total: r.total, code: r.code, at: r.created_at };
+    },
+    async getState(uid) { const r = await one(`select progress,game,updated_at from ${SCHEMA}.user_state where user_id=$1`, [uid]); return r ? { progress: r.progress, game: r.game } : { progress: {}, game: {} }; },
+    async setState(uid, st) {
+      await q(`insert into ${SCHEMA}.user_state(user_id,progress,game,updated_at) values($1,$2,$3,now()) on conflict (user_id) do update set progress=$2,game=$3,updated_at=now()`, [uid, JSON.stringify(st.progress), JSON.stringify(st.game)]);
+    },
+    // ตารางอันดับ: จำนวนข้อที่ผ่าน (AC อย่างน้อย 1 ครั้ง) + XP จาก state
+    async board() {
+      const rows = await q(`select u.id,u.display_name,u.username,
+          (select count(distinct problem_id) from ${SCHEMA}.submissions s where s.user_id=u.id and s.verdict='AC') as solved,
+          coalesce((st.game->>'xp')::int,0) as xp, (select max(created_at) from ${SCHEMA}.submissions s where s.user_id=u.id) as last
+        from ${SCHEMA}.users u left join ${SCHEMA}.user_state st on st.user_id=u.id order by solved desc, xp desc, u.id limit 200`);
+      return rows.map(r => ({ id: Number(r.id), name: r.display_name, username: r.username, solved: Number(r.solved), xp: r.xp, last: r.last }));
+    },
+    async solvers(problemId) {
+      const rows = await q(`select u.display_name,u.username,min(s.created_at) as at,count(*) as tries from ${SCHEMA}.submissions s join ${SCHEMA}.users u on u.id=s.user_id where s.problem_id=$1 and s.verdict='AC' group by u.id order by at limit 100`, [problemId]);
+      return rows.map(r => ({ name: r.display_name, username: r.username, at: r.at }));
+    },
+  };
+}
+
+// ---------------------------------------------------------------- ไฟล์ JSON
+function fileStore(file) {
+  let db = { seq: 0, users: [], sessions: {}, subs: [], state: {} };
+  try { db = Object.assign(db, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (e) { /* ใหม่ */ }
+  let t = null;
+  const flush = () => { clearTimeout(t); t = setTimeout(() => { try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file + '.tmp', JSON.stringify(db)); fs.renameSync(file + '.tmp', file); } catch (e) { console.error('บันทึกไฟล์ไม่ได้', e.message); } }, 300); };
+  const pub = u => u && { id: u.id, username: u.username, display_name: u.display_name };
+  return {
+    kind: 'file',
+    async init() {},
+    async createUser(username, display, salt, hash) {
+      if (db.users.some(u => u.username === username)) return null;
+      const u = { id: ++db.seq, username, display_name: display, pw_salt: salt, pw_hash: hash, created: new Date().toISOString() };
+      db.users.push(u); flush(); return pub(u);
+    },
+    async userByName(username) { return db.users.find(u => u.username === username) || null; },
+    async addSession(th, uid) { db.sessions[th] = { uid, at: Date.now() }; flush(); },
+    async userBySession(th) { const s = db.sessions[th]; return s ? pub(db.users.find(u => u.id === s.uid)) : null; },
+    async delSession(th) { delete db.sessions[th]; flush(); },
+    async addSubmission(uid, s) {
+      db.subs.push({ id: ++db.seq, uid, problemId: s.problemId, verdict: s.verdict, passed: s.passed, total: s.total, code: s.code.slice(0, MAX_CODE), at: new Date().toISOString() });
+      const mine = db.subs.filter(x => x.uid === uid); if (mine.length > 2000) { const cut = new Set(mine.slice(0, mine.length - 2000).map(x => x.id)); db.subs = db.subs.filter(x => !cut.has(x.id)); }
+      flush();
+    },
+    async history(uid, problemId, limit) {
+      return db.subs.filter(s => s.uid === uid && (!problemId || s.problemId === problemId)).slice(-limit).reverse()
+        .map(s => ({ id: s.id, problemId: s.problemId, verdict: s.verdict, passed: s.passed, total: s.total, at: s.at }));
+    },
+    async submission(uid, id) { const s = db.subs.find(x => x.uid === uid && x.id === id); return s ? { id: s.id, problemId: s.problemId, verdict: s.verdict, passed: s.passed, total: s.total, code: s.code, at: s.at } : null; },
+    async getState(uid) { return db.state[uid] || { progress: {}, game: {} }; },
+    async setState(uid, st) { db.state[uid] = { progress: st.progress, game: st.game }; flush(); },
+    async board() {
+      return db.users.map(u => {
+        const mine = db.subs.filter(s => s.uid === u.id);
+        return { id: u.id, name: u.display_name, username: u.username, solved: new Set(mine.filter(s => s.verdict === 'AC').map(s => s.problemId)).size, xp: (db.state[u.id] && db.state[u.id].game && db.state[u.id].game.xp) || 0, last: mine.length ? mine[mine.length - 1].at : null };
+      }).sort((a, b) => b.solved - a.solved || b.xp - a.xp || a.id - b.id).slice(0, 200);
+    },
+    async solvers(problemId) {
+      const first = new Map();
+      for (const s of db.subs) if (s.problemId === problemId && s.verdict === 'AC' && !first.has(s.uid)) first.set(s.uid, s.at);
+      return [...first].map(([uid, at]) => { const u = db.users.find(x => x.id === uid); return { name: u.display_name, username: u.username, at }; }).slice(0, 100);
+    },
+  };
+}
+
+function open() {
+  if (process.env.DATABASE_URL) return pgStore(process.env.DATABASE_URL);
+  return fileStore(process.env.STORE_FILE || path.join(__dirname, 'data', 'store.json'));
+}
+module.exports = { open, MAX_CODE };

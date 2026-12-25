@@ -12,7 +12,7 @@
 
   let S = load(), P = [], getProg = () => ({});
   function load() { try { return Object.assign({ xp: 0, solved: {}, attempts: {}, streak: 0, best: 0, last: null, badges: {}, viz: 0, quest: { date: '', n: 0, done: false } }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { xp: 0, solved: {}, attempts: {}, streak: 0, best: 0, last: null, badges: {}, viz: 0, quest: { date: '', n: 0, done: false } }; } }
-  const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); if (window.Acct) Acct.push(); };
   const probOf = id => P.find(p => p.id === id);
   const count = f => Object.keys(S.solved).filter(id => { const p = probOf(id); return p && f(p); }).length;
 
@@ -111,6 +111,17 @@
       checkBadges(); save(); renderBtn();
     },
     onViz() { S.viz++; if (checkBadges().length || S.viz % 5 === 0) { renderBtn(); } save(); },
+    // รวมข้อมูลเกมจากเซิร์ฟเวอร์ (ซิงก์ข้ามเครื่อง): เอาค่าที่มากกว่า / union
+    merge(r) {
+      if (!r || typeof r !== 'object') return;
+      for (const id in (r.solved || {})) if (!S.solved[id]) S.solved[id] = r.solved[id];
+      for (const id in (r.badges || {})) if (!S.badges[id]) S.badges[id] = r.badges[id];
+      for (const id in (r.attempts || {})) S.attempts[id] = Math.max(S.attempts[id] || 0, r.attempts[id]);
+      S.xp = Math.max(S.xp, r.xp || 0); S.viz = Math.max(S.viz, r.viz || 0); S.best = Math.max(S.best, r.best || 0);
+      if ((r.last || '') > (S.last || '')) { S.last = r.last; S.streak = r.streak || 0; } else if (r.last === S.last) S.streak = Math.max(S.streak, r.streak || 0);
+      if (r.quest && r.quest.date >= (S.quest.date || '') && (r.quest.date > S.quest.date || r.quest.n > S.quest.n)) S.quest = r.quest;
+      localStorage.setItem(KEY, JSON.stringify(S)); renderBtn();
+    },
     open: panel,
     state: () => S,
   };
