@@ -7,6 +7,11 @@ POINT: Quadrant และระยะห่างระหว่างจุด
 output: n บรรทัดแรกแสดง Quadrant (1-4) ของแต่ละจุด บรรทัดสุดท้ายแสดงระยะทางยูคลิเดียนระหว่างสองจุด
 === options
 compare=float
+=== hint
+ใช้ struct POINT เก็บ x, y แล้วแยกเป็นฟังก์ชัน Quad และ Dist
+1) Quadrant: x>0,y>0 → 1 ; x<0,y>0 → 2 ; x<0,y<0 → 3 ; นอกนั้น → 4
+2) พิมพ์ Quadrant ของแต่ละจุดบรรทัดละค่า
+3) บรรทัดสุดท้าย: ระยะห่าง = sqrt((x1-x2)² + (y1-y2)²) %.2f (ต้อง math.h)
 === ref
 #include <stdio.h>
 #include <math.h>
@@ -51,6 +56,10 @@ vector3D: FindLength
 struct vector3D มี X, Y, Z (ทศนิยม) รับ n (ข้อมูลทดสอบใช้ n = 1) แล้วรับ X Y Z คำนวณความยาว l = sqrt(X²+Y²+Z²) ด้วยฟังก์ชัน FindLength แสดงทศนิยม 2 ตำแหน่ง
 === options
 require=FindLength
+=== hint
+struct vector3D มี X, Y, Z ความยาว = sqrt(X² + Y² + Z²)
+1) ฟังก์ชัน FindLength รับ struct คืน double
+2) ต้อง #include <math.h> และพิมพ์ตามรูปแบบในโจทย์
 === ref
 #include <stdio.h>
 #include <math.h>
@@ -83,6 +92,11 @@ int main(void){ int n; struct vector3D v; scanf("%d %lf %lf %lf",&n,&v.X,&v.Y,&v
 ช่องเก็บเงิน (struct)
 === statement
 รับจำนวนเงิน a (0 <= a <= 1000000) ส่งไปยังฟังก์ชันที่คืนค่า struct ซึ่งเก็บจำนวนแต่ละชนิดราคา 1000, 500, 100, 50, 20, 10, 1 บาท ตามลำดับ แสดงผลบรรทัดเดียวคั่นด้วยช่องว่าง
+=== hint
+แยกจำนวนเงินเป็นชนิดต่างๆ แล้วเก็บไว้ใน struct เดียวแล้วคืนค่าจากฟังก์ชัน
+1) struct CASH { int c[7]; } เก็บจำนวนใบ/เหรียญ 7 ชนิด
+2) ฟังก์ชันวนจากมูลค่ามากไปน้อย: c[i] = a / d[i]; a %= d[i]
+3) main พิมพ์ c[0..6] คั่นด้วยช่องว่าง
 === ref
 #include <stdio.h>
 typedef struct { int c[7]; } CASH;
@@ -111,6 +125,11 @@ int main(void){ long a; scanf("%ld",&a); CASH r=calc(a); for(int i=0;i<7;i++) pr
 บรรทัดแรก: จำนวนไพ่ n (1..52) อีก n บรรทัด: ไพ่ (ข้อมูลทดสอบไม่มีค่า face ซ้ำกัน)
 output บรรทัดที่ 1: ไพ่ทั้งหมดเรียงจากน้อยไปมาก รูปแบบ  A-H, 3-C, 7-S (คั่นด้วย ", ")
 output บรรทัดที่ 2: ผลรวมแต้มของไพ่ที่ป้อนเข้ามา
+=== hint
+แปลงตัวอักษรหน้าไพ่เป็นแต้ม แล้วเรียงตามแต้ม (struct เก็บ face, suit, value)
+1) A=1, J=11, Q=12, K=13 ที่เหลือคือ ch-'0'
+2) บรรทัดแรก: เรียงจากน้อยไปมาก รูปแบบ "A-H, 3-C" คั่นด้วย ", "
+3) บรรทัดสอง: ผลรวมแต้มทุกใบ
 === ref
 #include <stdio.h>
 #include <string.h>

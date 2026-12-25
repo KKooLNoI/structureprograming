@@ -5,6 +5,10 @@
 รับ n แสดงสูตรคูณแม่ n ตั้งแต่ตัวคูณ 1 ถึง 12 ในรูปแบบ "n x i = ผลคูณ" บรรทัดละหนึ่งสมการ
 === options
 level=easy
+=== hint
+ใช้ for วนตัวคูณ i จาก 1 ถึง 12 แล้วพิมพ์ทีละบรรทัด
+1) รับ n
+2) for i=1..12 พิมพ์ "n x i = n*i" พร้อม \n
 === ref
 #include <stdio.h>
 int main(void){int n;scanf("%d",&n);for(int i=1;i<=12;i++)printf("%d x %d = %d\n",n,i,n*i);return 0;}

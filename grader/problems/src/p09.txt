@@ -6,6 +6,11 @@
 Input: r c แล้วตามด้วยตาราง r บรรทัด (r, c <= 20)
 === options
 level=easy
+=== hint
+แถว = วนในแถวเดียวกัน, คอลัมน์ = วนในคอลัมน์เดียวกัน
+1) ผลรวมแถว i: บวก m[i][0..c-1]
+2) ผลรวมคอลัมน์ j: บวก m[0..r-1][j]
+3) ระวังช่องว่างท้ายบรรทัด: ตัวสุดท้ายตามด้วย \n
 === ref
 #include <stdio.h>
 int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(int j=0;j<c;j++)scanf("%d",&m[i][j]);
@@ -68,6 +73,11 @@ int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(in
 Input: n แล้วตามด้วยเมทริกซ์ n บรรทัด (n <= 20)  (ถ้า n เป็นเลขคี่ ค่ากลางถูกนับทั้งสองเส้น)
 === options
 level=easy
+=== hint
+เส้นทแยงหลัก = ช่อง [i][i], เส้นทแยงรอง = ช่อง [i][n-1-i]
+1) วนเดียว i = 0..n-1
+2) a += m[i][i], b += m[i][n-1-i]
+3) n เป็นคี่ ค่ากลางนับทั้งสองเส้นอยู่แล้วโดยธรรมชาติ
 === ref
 #include <stdio.h>
 int main(void){int n,m[25][25];scanf("%d",&n);for(int i=0;i<n;i++)for(int j=0;j<n;j++)scanf("%d",&m[i][j]);
@@ -134,6 +144,11 @@ int main(void){int n,m[25][25];scanf("%d",&n);for(int i=0;i<n;i++)for(int j=0;j<
 Input: r c แล้วตาราง r บรรทัด (r, c <= 20)  Output: "ค่า แถว คอลัมน์"
 === options
 level=easy
+=== hint
+ตอนอ่านค่า จำค่ามากสุดพร้อมตำแหน่ง (แถว คอลัมน์)
+1) ตัวแรกที่อ่านตั้งเป็นค่ามากสุดก่อน (flag f)
+2) ถ้าเจอค่า 'มากกว่า' (ไม่ใช่ >=) ค่อยอัปเดต → ได้ตัวที่เจอก่อนเมื่อค่าเท่ากัน
+3) พิมพ์ตำแหน่งเริ่มนับที่ 1 (i+1, j+1)
 === ref
 #include <stdio.h>
 int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);int bv=0,bi=0,bj=0,f=1;for(int i=0;i<r;i++)for(int j=0;j<c;j++){scanf("%d",&m[i][j]);if(f||m[i][j]>bv){bv=m[i][j];bi=i+1;bj=j+1;f=0;}}
@@ -187,6 +202,10 @@ int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);int bv=0,bi=0,bj=0,f=1;for
 รับเมทริกซ์ r x c แล้วแสดงเมทริกซ์ทรานสโพส (สลับแถวกับคอลัมน์) ขนาด c x r  Input: r c แล้วตาราง r บรรทัด (r, c <= 20)
 === options
 level=medium
+=== hint
+ทรานสโพส = สลับบทบาทแถวกับคอลัมน์ตอนพิมพ์
+1) อ่านตาราง r x c เก็บใน m[i][j]
+2) พิมพ์ด้วย j เป็นลูปนอก (c แถว) และ i เป็นลูปใน (r ตัว) พิมพ์ m[i][j]
 === ref
 #include <stdio.h>
 int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(int j=0;j<c;j++)scanf("%d",&m[i][j]);
@@ -248,6 +267,11 @@ int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(in
 Input: n m p / เมทริกซ์ A (n บรรทัด) / เมทริกซ์ B (m บรรทัด) (n, m, p <= 15 ค่าสมาชิก ±1000)  Output: เมทริกซ์ C n บรรทัด
 === options
 level=medium
+=== hint
+C[i][j] = ผลรวมของ A[i][k] * B[k][j] เมื่อ k = 0..m-1
+1) ลูปซ้อน 3 ชั้น: i (แถว A), j (คอลัมน์ B), k (ตัวคูณ)
+2) ก่อนวน k ตั้ง s = 0 ทุกครั้ง
+3) ใช้ long long กันล้น
 === ref
 #include <stdio.h>
 int main(void){int n,m,p;long long A[20][20],B[20][20];scanf("%d %d %d",&n,&m,&p);
@@ -417,6 +441,11 @@ int main(void){int r,c;char g[35][40];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)s
 Input: n แล้วเมทริกซ์ n บรรทัด (n <= 20, ค่าสมาชิก ±1000 ไม่จำเป็นต้องเป็น 1..n²)
 === options
 level=hard
+=== hint
+คำนวณผลรวมแถวแรกเป็นค่ามาตรฐาน แล้วเทียบกับทุกแถว ทุกคอลัมน์ และเส้นทแยงทั้งสอง
+1) s = ผลรวมแถวที่ 0
+2) วนแต่ละ i: ผลรวมแถว i และคอลัมน์ i ต้องเท่ากับ s
+3) เส้นทแยง d1 (m[i][i]) และ d2 (m[i][n-1-i]) ต้องเท่ากับ s ด้วย
 === ref
 #include <stdio.h>
 int main(void){int n,m[25][25];scanf("%d",&n);for(int i=0;i<n;i++)for(int j=0;j<n;j++)scanf("%d",&m[i][j]);

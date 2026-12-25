@@ -75,6 +75,11 @@ YES
 === options
 level=easy
 require=fact
+=== hint
+n! = 1×2×...×n ใช้ตัวแปรสะสมผลคูณ
+1) ฟังก์ชัน fact รับ n คืน long long (20! ใหญ่เกิน int)
+2) เริ่ม r=1 แล้ว for i=2..n ทำ r *= i
+3) n=0 ได้ 1 อยู่แล้วเพราะไม่เข้าลูป
 === ref
 #include <stdio.h>
 long long fact(int n){long long r=1;for(int i=2;i<=n;i++)r*=i;return r;}

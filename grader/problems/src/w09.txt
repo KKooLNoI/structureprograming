@@ -5,6 +5,10 @@
 รับจำนวนเต็มบวก r และ h (ตามลำดับ) เรียกใช้ฟังก์ชัน cylinder เพื่อคำนวณปริมาตร = π r² h (π = 3.14) แสดงผลทศนิยม 2 ตำแหน่ง
 === options
 require=cylinder
+=== hint
+แยกการคำนวณเป็นฟังก์ชัน cylinder(r, h) คืนค่า double
+1) return 3.14 * r * r * h;
+2) main รับ r h เรียกฟังก์ชัน แล้วพิมพ์ %.2f
 === ref
 #include <stdio.h>
 double cylinder(int r,int h){ return 3.14*r*r*h; }
@@ -31,6 +35,10 @@ int main(void){ int r,h; scanf("%d %d",&r,&h); printf("%.2f\n",cylinder(r,h)); r
 รับจำนวนเต็มบวก ระยะทาง s และเวลา t คำนวณความเร็ว v = s/t ด้วยฟังก์ชัน velocity แสดงทศนิยม 2 ตำแหน่ง
 === options
 require=velocity
+=== hint
+velocity(s, t) = s / t ระวังหารจำนวนเต็ม ต้องแปลงเป็น double ก่อน
+1) return (double)s / t;
+2) พิมพ์ %.2f
 === ref
 #include <stdio.h>
 double velocity(int s,int t){ return (double)s/t; }
@@ -59,6 +67,11 @@ f(x) = x^2 + 2x + 3 เมื่อ x < 0 ; f(x) = 0 เมื่อ x = 0 ; f(x
 === options
 require=fx
 compare=float
+=== hint
+ฟังก์ชัน fx แบบมีเงื่อนไข 3 ช่วงตามค่า x
+1) x < 0 → x*x + 2*x + 3
+2) x == 0 → 0
+3) x > 0 → x - 2
 === ref
 #include <stdio.h>
 int fx(int x){ if(x<0) return x*x+2*x+3; if(x==0) return 0; return x-2; }
@@ -85,6 +98,10 @@ int main(void){ int x; scanf("%d",&x); printf("%d\n",fx(x)); return 0; }
 รับจำนวนเต็ม 6 ตัว x1 y1 z1 x2 y2 z2 คำนวณระยะห่างด้วยฟังก์ชัน Distance แสดงทศนิยม 2 ตำแหน่ง
 === options
 require=Distance
+=== hint
+ระยะห่างสองจุด 3 มิติ = sqrt(dx² + dy² + dz²)
+1) ฟังก์ชัน Distance รับพิกัด 6 ตัว คืน double
+2) ต้อง #include <math.h> พิมพ์ %.2f
 === ref
 #include <stdio.h>
 #include <math.h>
@@ -112,6 +129,11 @@ min / max / sum ของ Array (ฟังก์ชัน)
 รับจำนวนเลข n แล้วรับค่าเก็บใน Array เขียนฟังก์ชัน minArray, maxArray, sumArray เพื่อหาค่าต่ำสุด ค่าสูงสุด และผลรวม แสดงผลบรรทัดละค่า (ต่ำสุด, สูงสุด, ผลรวม)
 === options
 require=minArray,maxArray,sumArray
+=== hint
+แยกเป็น 3 ฟังก์ชันรับอาร์เรย์และขนาด คืนค่าที่หาได้
+1) minArray / maxArray: ตั้ง m = A[0] แล้วเทียบตัวถัดไป
+2) sumArray: วนบวกทุกตัว
+3) main เรียกทั้ง 3 พิมพ์ ต่ำสุด สูงสุด ผลรวม บรรทัดละค่า
 === ref
 #include <stdio.h>
 int minArray(int A[],int n){ int m=A[0]; for(int i=1;i<n;i++) if(A[i]<m) m=A[i]; return m; }
@@ -153,6 +175,11 @@ int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&
 เมนู 4 จาก C เป็น K (K = C+273)
 === options
 compare=float
+=== hint
+ใช้ switch เลือกสูตรตามเมนู 1-4 ในฟังก์ชัน temperature
+1) เมนู 1: C→F = 1.80*t + 32 ; เมนู 2: F→C = (t-32)/1.80
+2) เมนู 3: K→C = t - 273 ; เมนู 4: C→K = t + 273
+3) คืนค่า double พิมพ์ %.2f (ระวัง t เป็น int แต่ต้องได้ผลเป็นทศนิยม)
 === ref
 #include <stdio.h>
 double temperature(int m,int t){ switch(m){ case 1: return 1.80*t+32; case 2: return (t-32)/1.80; case 3: return t-273; default: return t+273; } }
@@ -194,6 +221,11 @@ int main(void){ int m,t; scanf("%d %d",&m,&t); printf("%.2f\n",temperature(m,t))
 เมนู 3 รับจำนวนเงินที่ฝาก แล้วแสดงยอดเงินที่เหลือ
 เมนู 4 ปิดโปรแกรม
 ทุกเมนูที่แสดงยอดให้พิมพ์ตัวเลขยอดเงินบรรทัดละค่า (ข้อมูลทดสอบไม่มีการถอนเกินยอด)
+=== hint
+วนเมนูจนเลือก 4 โดยให้ยอดเงินอยู่ในตัวแปรเดียวที่ส่งเป็นพอยน์เตอร์
+1) bank(&balance, menu) ทำงานตามเมนู: 1 แสดงยอด, 2 ถอน, 3 ฝาก
+2) ถอน/ฝากอ่านจำนวนเงินแล้วพิมพ์ยอดใหม่
+3) วน while จนเมนู = 4
 === ref
 #include <stdio.h>
 int bank(int *b,int m){ int x; if(m==1) printf("%d\n",*b); else if(m==2){ scanf("%d",&x); *b-=x; printf("%d\n",*b);} else if(m==3){ scanf("%d",&x); *b+=x; printf("%d\n",*b);} return m; }

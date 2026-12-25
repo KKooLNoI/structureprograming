@@ -11,6 +11,19 @@ let progress = store.get('progress', {});
 let course = store.get('course', 'c');
 const closed = new Set(store.get('closed2', []));
 const TEMPLATE = '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
+// โค้ดตั้งต้นของแต่ละข้อ: โครง main + คำใบ้/ขั้นตอนคิด (logic) เป็นคอมเมนต์ ให้ผู้เรียนเติมโค้ดเอง
+function starterFor(p) {
+  const ls = String(p.hint || '').split('\n').map(x => x.trim()).filter(Boolean);
+  let c = '#include <stdio.h>\n\n';
+  for (const f of p.require || []) c += `// ต้องมีฟังก์ชัน ${f} ในโค้ดนี้\n`;
+  c += 'int main(void) {\n';
+  if (ls.length) {
+    c += '    // 💡 แนวคิด: ' + ls[0] + '\n';
+    for (const l of ls.slice(1)) c += '    //    ' + l + '\n';
+    c += '\n    // เขียนโค้ดของคุณต่อจากบรรทัดนี้\n';
+  }
+  return c + '    \n    return 0;\n}\n';
+}
 const API = (window.API_BASE || '').replace(/\/$/, '');
 async function api(path, opt) {
   opt = Object.assign({}, opt); opt.headers = Object.assign({}, window.Acct ? Acct.headers() : {}, opt.headers);
@@ -263,7 +276,7 @@ async function openProblem(id) {
   if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
   bindPaste(current);
   if (window.Acct && judgeOn) Acct.problemPanel($('#ppanel'), p.id);
-  code.value = saved != null ? saved : TEMPLATE;
+  code.value = saved != null && saved !== TEMPLATE ? saved : starterFor(p);
   const gutter = $('#gutter');
   const lines = () => { const n = code.value.split('\n').length; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); };
   const changed = () => { localStorage.setItem('code:' + id, code.value); lines(); };
@@ -302,7 +315,7 @@ async function openProblem(id) {
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => load(e.dataTransfer.files[0]));
-  $('#reset').addEventListener('click', () => { code.value = TEMPLATE; changed(); $('#fname').textContent = ''; });
+  $('#reset').addEventListener('click', () => { code.value = starterFor(p); changed(); $('#fname').textContent = ''; });
   $('#submit').addEventListener('click', submit);
   $('#main').scrollTop = 0;
 }
