@@ -5,6 +5,9 @@
 เขียนโปรแกรมแสดงผลดังนี้ (ไม่มี input)
 
 Department of Computer Science and Information Sciences
+=== hint
+printf แสดงข้อความตรงตัว ต้องเหมือนตัวอย่างทุกตัวอักษร
+1) printf("...\n");
 === ref
 #include <stdio.h>
 int main(void){ printf("Department of Computer Science and Information Sciences\n"); return 0; }
@@ -20,6 +23,9 @@ int main(void){ printf("Department of Computer Science and Information Sciences\
 ****
 ****
 ****
+=== hint
+บรรทัดซ้ำกัน 4 ครั้ง ใช้ for หรือ printf 4 บรรทัดก็ได้
+1) for i = 0..3 พิมพ์ "****\n"
 === ref
 #include <stdio.h>
 int main(void){ for(int i=0;i<4;i++) printf("****\n"); return 0; }
@@ -35,6 +41,10 @@ int main(void){ for(int i=0;i<4;i++) printf("****\n"); return 0; }
 **++
 ***+
 ****
+=== hint
+แต่ละบรรทัดมี * เพิ่มขึ้นทีละ 1 ที่เหลือเป็น +
+1) บรรทัดที่ i (1..4): พิมพ์ * จำนวน i ตัว แล้ว + จำนวน 4-i ตัว
+2) หรือพิมพ์ 4 บรรทัดตรงๆ ก็ผ่าน
 === ref
 #include <stdio.h>
 int main(void){ printf("*+++\n**++\n***+\n****\n"); return 0; }
@@ -50,6 +60,10 @@ int main(void){ printf("*+++\n**++\n***+\n****\n"); return 0; }
 ++***++
 +*****+
 *******
+=== hint
+แต่ละบรรทัดเป็น + ซ้าย + * กลาง + + ขวา โดย * เพิ่มทีละ 2
+1) บรรทัดที่ 1: + 3 ตัว, * 1 ตัว, + 3 ตัว
+2) บรรทัดถัดไป + ลดข้างละ 1 และ * เพิ่มทีละ 2
 === ref
 #include <stdio.h>
 int main(void){ printf("+++*+++\n++***++\n+*****+\n*******\n"); return 0; }
@@ -62,6 +76,9 @@ int main(void){ printf("+++*+++\n++***++\n+*****+\n*******\n"); return 0; }
 เขียนโปรแกรมแสดงข้อความต่อไปนี้ (รวมเครื่องหมาย " ด้วย)
 
 "I love KMUTNB"
+=== hint
+ถ้าจะพิมพ์ เครื่องหมาย " ต้องใส่ \ นำหน้า
+1) printf("\"I love KMUTNB\"\n");
 === ref
 #include <stdio.h>
 int main(void){ printf("\"I love KMUTNB\"\n"); return 0; }
@@ -77,6 +94,9 @@ KOR ma di KUB
 ONE TO ONE
 I get Grade F
 Election Cheat in TH
+=== hint
+ใช้ \n ขึ้นบรรทัดใหม่ในการพิมพ์ทีละบรรทัด
+1) printf แยกทีละบรรทัด ตามตัวอย่างทุกตัวอักษร (ตัวพิมพ์เล็ก/ใหญ่มีผล)
 === ref
 #include <stdio.h>
 int main(void){ printf("KOR ma di KUB\nONE TO ONE\nI get Grade F\nElection Cheat in TH\n"); return 0; }
@@ -91,6 +111,9 @@ int main(void){ printf("KOR ma di KUB\nONE TO ONE\nI get Grade F\nElection Cheat
 '10 / 2 = 5'
 "21 - 20 = 1"
 \Who \are \YoU.
+=== hint
+ตัวอักษรพิเศษ: " ต้องเป็น \" และ \ ต้องเขียนเป็น \\ ส่วน ' พิมพ์ตรงๆ ได้
+1) ระวังเครื่องหมาย \ ในข้อความที่ต้องการพิมพ์ ต้องเขียนสองตัวติดกัน
 === ref
 #include <stdio.h>
 int main(void){ printf("'10 / 2 = 5'\n\"21 - 20 = 1\"\n\\Who \\are \\YoU.\n"); return 0; }
@@ -104,6 +127,9 @@ int main(void){ printf("'10 / 2 = 5'\n\"21 - 20 = 1\"\n\\Who \\are \\YoU.\n"); r
 
 You "GOOD BOY"
 I 'BAD boy'
+=== hint
+เครื่องหมาย " ในข้อความต้องใส่ \ นำหน้า ส่วน ' ใช้ได้เลย
+1) printf("You \"GOOD BOY\"\n");
 === ref
 #include <stdio.h>
 int main(void){ printf("You \"GOOD BOY\"\nI 'BAD boy'\n"); return 0; }

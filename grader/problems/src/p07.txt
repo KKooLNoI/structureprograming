@@ -7,6 +7,11 @@ Input: name s1 s2 s3  เงื่อนไข: ต้องประกาศ s
 === options
 level=easy
 compare=float
+=== hint
+รวมข้อมูลของคนคนเดียวไว้ใน struct เดียว
+1) struct Student { char name[50]; int s[3]; }
+2) รับ name และคะแนน 3 วิชาเข้าฟิลด์
+3) รวม = s0+s1+s2, เฉลี่ย = รวม/3.0 (ใช้ .0 เพื่อให้เป็นทศนิยม)
 === ref
 #include <stdio.h>
 struct Student{char name[50];int s[3];};
@@ -33,6 +38,11 @@ Input: x1 y1 x2 y2 (จำนวนเต็ม ±10000)
 === options
 level=easy
 compare=float
+=== hint
+ระยะทางสองจุด = sqrt((x1-x2)² + (y1-y2)²)
+1) struct Point { int x, y; } สองตัวแปร
+2) dx = x1-x2, dy = y1-y2 (เก็บเป็น double)
+3) sqrt(dx*dx + dy*dy) ต้อง #include <math.h> พิมพ์ %.2f
 === ref
 #include <stdio.h>
 #include <math.h>
@@ -61,6 +71,11 @@ int main(void){struct Point a,b;scanf("%d %d %d %d",&a.x,&a.y,&b.x,&b.y);printf(
 กำหนด struct Date { int d, m, y; } รับวันที่สองวัน (วัน เดือน ปี) แล้วตอบว่า FIRST ถ้าวันแรกเกิดก่อน, SECOND ถ้าวันที่สองเกิดก่อน, SAME ถ้าวันเดียวกัน
 === options
 level=easy
+=== hint
+เทียบทีละระดับ: ปี → เดือน → วัน ตัวแรกที่ต่างเป็นตัวตัดสิน
+1) ถ้าปีไม่เท่ากัน ตัวที่ปีน้อยกว่าเกิดก่อน
+2) ถ้าปีเท่ากันเทียบเดือน และถ้าเดือนเท่ากันเทียบวัน
+3) ถ้าเท่ากันหมด → SAME
 === ref
 #include <stdio.h>
 struct Date{int d,m,y;};

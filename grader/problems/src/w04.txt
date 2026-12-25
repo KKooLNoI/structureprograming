@@ -8,6 +8,10 @@
 ***
  **
   *
+=== hint
+แถวที่ i ขึ้นต้นด้วยช่องว่าง i ตัว ตามด้วยดาว n-i ตัว
+1) for i = 0..n-1
+2) ในแต่ละแถว: วนพิมพ์ ' ' i ตัว แล้ววนพิมพ์ '*' (n-i) ตัว แล้ว \n
 === ref
 #include <stdio.h>
 int main(void){ int n; scanf("%d",&n);
@@ -45,6 +49,10 @@ int main(void){ int n; scanf("%d",&n);
   บรรทัด 1: "<max> is the greatest"
   บรรทัด 2: "<min> is the lowest"
 ถ้าค่าเท่ากันทุกค่า ให้แสดง Equal
+=== hint
+วนอ่าน 10 ค่า เก็บ max และ min ไปพร้อมกัน
+1) เริ่มจาก a[0] เป็นทั้ง max และ min
+2) พิมพ์ "<max> is the greatest" แล้ว "<min> is the lowest"
 === ref
 #include <stdio.h>
 int main(void){ int a[10],mx,mn; for(int i=0;i<10;i++) scanf("%d",&a[i]); mx=mn=a[0];
@@ -80,6 +88,10 @@ Equal
 ผลรวมจากเลขแรกถึงเลขที่สอง
 === statement
 รับตัวเลข 2 ตัว (ตัวแรกน้อยกว่าหรือเท่ากับตัวที่สอง) หาผลรวมตั้งแต่ตัวแรกถึงตัวที่สอง เช่น 2 กับ 9 คือ 2+3+...+9 = 44
+=== hint
+ใช้ for วนจากตัวแรกถึงตัวที่สอง สะสมผลรวม
+1) s = 0; for i = a; i <= b; i++ → s += i
+2) ใช้ long กันล้นถ้าช่วงกว้าง
 === ref
 #include <stdio.h>
 int main(void){ int a,b; long s=0; scanf("%d %d",&a,&b); for(int i=a;i<=b;i++) s+=i; printf("%ld\n",s); return 0; }
@@ -111,6 +123,10 @@ int main(void){ int a,b; long s=0; scanf("%d %d",&a,&b); for(int i=a;i<=b;i++) s
 1|2|3|4|
 1|2|3|4|
 1|2|3|4|
+=== hint
+ลูปซ้อน: นอกคือแถว (n แถว) ใน คือเลข 1..n
+1) for i = 1..n แถว
+2) for j = 1..n พิมพ์ "j|" ทีละตัว แล้วขึ้นบรรทัดใหม่
 === ref
 #include <stdio.h>
 int main(void){ int n; scanf("%d",&n); for(int i=0;i<n;i++){ for(int j=1;j<=n;j++) printf("%d|",j); printf("\n"); } return 0; }
@@ -142,6 +158,10 @@ int main(void){ int n; scanf("%d",&n); for(int i=0;i<n;i++){ for(int j=1;j<=n;j+
 1|2|
 1|2|3|
 1|2|3|4|
+=== hint
+แถวที่ i มีเลข 1..i (จำนวนเพิ่มทีละ 1)
+1) for i = 1..n
+2) for j = 1..i พิมพ์ "j|"
 === ref
 #include <stdio.h>
 int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
@@ -174,6 +194,10 @@ int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int j=1;j<=i;j
 1|2|3|
 1|2|
 1|
+=== hint
+แถวแรกยาว n ตัว ลดลงทีละ 1 ลูปนอกจึงนับถอยหลัง
+1) for i = n; i >= 1; i--
+2) for j = 1..i พิมพ์ "j|"
 === ref
 #include <stdio.h>
 int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
@@ -210,6 +234,10 @@ int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int j=1;j<=i;j
 1|2|3|4|5|6|
 
 (ช่องว่างนำหน้า = n - เลขบรรทัด ตัว)
+=== hint
+ชิดขวา = พิมพ์ช่องว่างนำหน้าก่อน แล้วค่อยพิมพ์เลข
+1) แถวที่ i (1..n) พิมพ์ช่องว่างนำหน้า (n-i) ตัว
+2) ต่อด้วย "1|2|...|i|" (for j = 1..i พิมพ์ "j|") แล้ว \n
 === ref
 #include <stdio.h>
 int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int k=0;k<n-i;k++) putchar(' '); for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
@@ -248,6 +276,10 @@ int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int k=0;k<n-i;
       1|
 
 หมายเหตุ: รูปใน PDF จัดชิดขวาในแบบเดียวกัน (บรรทัดสุดท้ายคือ 1|)
+=== hint
+กลับหัว: แถวแรกยาวสุด แถวถัดไปเพิ่มช่องว่างนำหน้า 1 ตัว
+1) for i = n; i >= 1; i--
+2) พิมพ์ช่องว่าง (n-i) ตัว แล้วพิมพ์ "j|" สำหรับ j = 1..i
 === ref
 #include <stdio.h>
 int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int k=0;k<n-i;k++) putchar(' '); for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
@@ -279,6 +311,9 @@ int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int k=0;k<n-i;
 แสดงเลขคี่ตั้งแต่ 1 ถึง 150 (คั่นด้วยช่องว่างหรือขึ้นบรรทัดใหม่ก็ได้) ไม่มี input
 === options
 compare=tokens
+=== hint
+เลขคี่เพิ่มทีละ 2 เริ่มที่ 1
+1) for (i = 1; i <= 150; i += 2) printf("%d\n", i);
 === ref
 #include <stdio.h>
 int main(void){ for(int i=1;i<=150;i+=2) printf("%d\n",i); return 0; }
@@ -291,6 +326,9 @@ int main(void){ for(int i=1;i<=150;i+=2) printf("%d\n",i); return 0; }
 แสดงเลขคู่ตั้งแต่ 200 ถึง 448 (คั่นด้วยช่องว่างหรือขึ้นบรรทัดใหม่ก็ได้) ไม่มี input
 === options
 compare=tokens
+=== hint
+เลขคู่เพิ่มทีละ 2 เริ่มที่ 200 จบที่ 448
+1) for (i = 200; i <= 448; i += 2)
 === ref
 #include <stdio.h>
 int main(void){ for(int i=200;i<=448;i+=2) printf("%d\n",i); return 0; }
@@ -303,6 +341,11 @@ int main(void){ for(int i=200;i<=448;i+=2) printf("%d\n",i); return 0; }
 รับข้อมูล 3 ตัว: ตัวเลขตัวที่ 1, ตัวเลขตัวที่ 2, เครื่องหมาย (+ - * / %) แล้วแสดงผลลัพธ์ทศนิยม 2 ตำแหน่ง
 ถ้า operator เป็น / หรือ % และตัวหารเป็น 0 ให้แสดง cannot divide by zero
 (ตัวเลขเป็นจำนวนเต็ม; % คือหารเอาเศษ)
+=== hint
+เลือกการคำนวณตามเครื่องหมายด้วย switch หรือ if else if
+1) / และ % ต้องเช็กตัวหารเป็น 0 ก่อน → พิมพ์ "cannot divide by zero"
+2) % คำนวณจากจำนวนเต็ม ส่วนที่เหลือพิมพ์ผล double ด้วย %.2f
+3) อ่านเครื่องหมายด้วย " %c" (เว้นวรรคนำหน้าเพื่อข้ามช่องว่าง)
 === ref
 #include <stdio.h>
 int main(void){ int a,b; char o; scanf("%d %d %c",&a,&b,&o);
@@ -338,6 +381,12 @@ int main(void){ int a,b; char o; scanf("%d %d %c",&a,&b,&o);
   Y = A*m^2 + B*m + C   เมื่อ m > 7
   Y = A*m^2 - B*m - C   เมื่อ m = 7
   Y = A*m^2 + B*m       เมื่อ m < 7
+=== hint
+เลือกสูตรตามค่า m ด้วย if / else if / else
+1) m > 7 → Y = A*m² + B*m + C
+2) m == 7 → Y = A*m² - B*m - C
+3) m < 7 → Y = A*m² + B*m
+4) ใช้ long กันล้น
 === ref
 #include <stdio.h>
 int main(void){ long A,B,C,m,y; scanf("%ld %ld %ld %ld",&A,&B,&C,&m);
@@ -372,6 +421,11 @@ Yaya, your ideal weight is 60 kg, you are 5 kg underweight.
 
 ถ้าน้ำหนักเท่ากับมาตรฐานให้แสดง: <ชื่อ>, your ideal weight is X kg, you are normal weight.
 (ตัวเลขเป็นจำนวนเต็ม)
+=== hint
+น้ำหนักมาตรฐาน ชาย = สูง-105 หญิง = สูง-110 แล้วเทียบกับน้ำหนักจริง
+1) ideal = h - (เพศ=='M' ? 105 : 110)
+2) diff = w - ideal แล้วเลือกข้อความตามน้อยกว่า/มากกว่า/เท่ากัน
+3) พิมพ์ตามรูปแบบในโจทย์เป๊ะๆ
 === ref
 #include <stdio.h>
 int main(void){ char n[64],s; int h,w; scanf("%63s %c %d %d",n,&s,&h,&w); int id=h-(s=='M'?105:110); int d=w-id;
@@ -405,6 +459,10 @@ Ken M 175 70
 x = Mid*0.4 + Final*0.5 + HW
 แสดง x ทศนิยม 2 ตำแหน่ง และเกรดในบรรทัดถัดไป
   90<=x<=100 A | 85<=x<90 B+ | 80<=x<85 B | 70<=x<80 C+ | 60<=x<70 C | 55<=x<60 D+ | 50<=x<55 D | x<50 F
+=== hint
+คะแนนรวม = mid×0.4 + final×0.5 + hw แล้วตัดเกรดจากช่วงคะแนน
+1) คำนวณ x เป็น double พิมพ์ %.2f ก่อน
+2) ตัดเกรดด้วย if / else if จากสูงไปต่ำ (>=90 A, >=85 B+, ...)
 === ref
 #include <stdio.h>
 int main(void){ double m,f,h; scanf("%lf %lf %lf",&m,&f,&h); double x=m*0.4+f*0.5+h; printf("%.2f\n",x);
@@ -436,6 +494,10 @@ F
 แฟกทอเรียล
 === statement
 รับจำนวนเต็ม n (0 <= n <= 12) แสดง n!
+=== hint
+n! สะสมผลคูณ เริ่มจาก 1
+1) f = 1; for i = 2..n → f *= i
+2) n = 0 ได้ 1 โดยอัตโนมัติ (ไม่เข้าลูป)
 === ref
 #include <stdio.h>
 int main(void){ int n; long f=1; scanf("%d",&n); for(int i=2;i<=n;i++) f*=i; printf("%ld\n",f); return 0; }
@@ -466,6 +528,11 @@ sandwich: 1-Tuna 30, 2-Hamburger 40, 3-Ham 35
 cake: 1-Donut 17, 2-JamRoll 15, 3-Pastry 25, 4-Cookie 10
 beverage: 1-Coke 15, 2-Est 15, 3-GreenTea 60
 อินพุตเป็นชุด: เลขประเภท, เลขชนิด, ตัวอักษร Y/N (ซื้อต่อหรือไม่) ทำซ้ำจนกว่าจะพิมพ์ N แล้วแสดงราคารวมที่ต้องจ่าย (ไม่ต้องพิมพ์ข้อความเมนู)
+=== hint
+เก็บราคาไว้ในตาราง 2 มิติ price[ประเภท][ชนิด] แล้ววนรับจนกว่าจะตอบ N
+1) ใช้ do ... while เพราะต้องรับอย่างน้อย 1 รายการ
+2) อ่านประเภท, ชนิด, ตัวอักษร Y/N แล้วบวกราคาเข้า sum
+3) วนต่อถ้าได้ Y จบเมื่อได้ N แล้วพิมพ์ sum
 === ref
 #include <stdio.h>
 int main(void){

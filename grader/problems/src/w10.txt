@@ -3,6 +3,10 @@
 ดอกเบี้ยทบต้น 5% ต่อปี
 === statement
 ฝากเงิน X บาท ดอกเบี้ย 5% ต่อปี ทบต้น รับเงินฝากและจำนวนปี แสดงเงินในบัญชีเมื่อครบปี ทศนิยม 2 ตำแหน่ง (Pn = 1.05 * Pn-1)
+=== hint
+ดอกเบี้ยทบต้น: ทุกปีเอาเงินเดิม × 1.05 วนซ้ำ n ปี
+1) for i = 0..n-1: p *= 1.05
+2) พิมพ์ %.2f
 === ref
 #include <stdio.h>
 int main(void){ double p; int n; scanf("%lf %d",&p,&n); for(int i=0;i<n;i++) p*=1.05; printf("%.2f\n",p); return 0; }
@@ -27,6 +31,10 @@ int main(void){ double p; int n; scanf("%lf %d",&p,&n); for(int i=0;i<n;i++) p*=
 น้ำมันที่เหลือ (ลดลง 10% ต่อปี)
 === statement
 ในปี 2564 ประเทศไทยมีน้ำมัน X ล้านบาร์เรล ทุกปีใช้ไป 10% รับ X และ Y (ปี) แสดงน้ำมันที่เหลือเมื่อถึงปี Y ทศนิยม 2 ตำแหน่ง
+=== hint
+ทุกปีเหลือ 90% = × 0.9 นับตั้งแต่ปี 2564 จนถึงปี Y
+1) วนจำนวน (Y - 2564) รอบ: x *= 0.9
+2) พิมพ์ %.2f
 === ref
 #include <stdio.h>
 int main(void){ double x; int y; scanf("%lf %d",&x,&y); for(int i=2564;i<y;i++) x*=0.9; printf("%.2f\n",x); return 0; }
@@ -51,6 +59,10 @@ int main(void){ double x; int y; scanf("%lf %d",&x,&y); for(int i=2564;i<y;i++) 
 Fibonacci กระต่าย
 === statement
 กระต่ายเริ่มต้น 1 คู่ เมื่ออายุครบ 2 เดือนให้กำเนิดอีก 1 คู่ รับ n (เดือน) แสดงจำนวนคู่กระต่ายทั้งหมด (ลำดับ Fibonacci: F1=1, F2=1, F3=2, ...)
+=== hint
+ลำดับ Fibonacci: F(n) = F(n-1) + F(n-2) โดย F(1) = F(2) = 1
+1) Base case: n <= 2 คืน 1
+2) Recursive: คืน f(n-1) + f(n-2)
 === ref
 #include <stdio.h>
 long long f(int n){ return n<=2?1:f(n-1)+f(n-2); }
@@ -77,6 +89,10 @@ int main(void){ int n; scanf("%d",&n); printf("%lld\n",f(n)); return 0; }
 ผลบวก 1+2+...+n ด้วย recursion
 === statement
 รับ n แสดงผลบวก 1+2+3+...+n โดยใช้ความสัมพันธ์แบบเวียนเกิด (recursion)
+=== hint
+s(n) = n + s(n-1) จนถึงฐานที่ n = 0
+1) Base case: n <= 0 คืน 0
+2) คืน n + s(n-1)
 === ref
 #include <stdio.h>
 long s(int n){ return n<=0?0:n+s(n-1); }
@@ -105,6 +121,10 @@ Factorial แบบ recursion (ห้ามใช้ loop)
 รับค่า 1 ค่า แสดง factorial ในรูปแบบ  n! = ผลลัพธ์  เช่น  3! = 6  ห้ามใช้คำสั่งวนซ้ำ (for, while, do-while) ให้ใช้ recursion
 === options
 forbid=for,while,do
+=== hint
+n! = n × (n-1)! และ 1! = 1 ห้ามใช้ for/while ต้องใช้ recursion
+1) Base case: n <= 1 คืน 1
+2) printf("%d! = %ld\n", n, f(n));
 === ref
 #include <stdio.h>
 long f(int n){ return n<=1?1:n*f(n-1); }

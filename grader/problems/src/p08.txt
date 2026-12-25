@@ -7,6 +7,11 @@
 === options
 level=easy
 require=swap
+=== hint
+ส่งที่อยู่ (&x, &y) เข้าไป แล้วแก้ค่าผ่าน * ในฟังก์ชัน
+1) void swap(int *a, int *b)
+2) int t = *a; *a = *b; *b = t;
+3) เรียก swap(&x, &y) จาก main
 === ref
 #include <stdio.h>
 void swap(int *a,int *b){int t=*a;*a=*b;*b=t;}
@@ -33,6 +38,11 @@ Input: n แล้วตามด้วยค่า n ตัว (n <= 1000)  เ
 === options
 level=easy
 require=sumArr
+=== hint
+ขยับพอยน์เตอร์ไปทีละตัวแทนการใช้ p[i]
+1) e = p + n เป็นที่อยู่ท้ายอาร์เรย์
+2) while p < e บวก *p เข้าผลรวม แล้ว p++
+3) ผลรวมใช้ long long กันล้น
 === ref
 #include <stdio.h>
 long long sumArr(int *p,int n){long long s=0;for(int *e=p+n;p<e;p++)s+=*p;return s;}
@@ -61,6 +71,11 @@ int main(void){int n,a[1005];scanf("%d",&n);for(int i=0;i<n;i++)scanf("%d",a+i);
 === options
 level=medium
 require=minmax
+=== hint
+ฟังก์ชันคืนค่าได้ตัวเดียว จึงเขียนผลลงที่อยู่ที่ส่งมา (mn, mx)
+1) ตั้ง *mn = *mx = a[0]
+2) วนตั้งแต่ i=1 ถ้า a[i] < *mn อัปเดต *mn, ถ้า > *mx อัปเดต *mx
+3) main ส่ง &lo, &hi แล้วพิมพ์ lo hi และ hi-lo
 === ref
 #include <stdio.h>
 void minmax(int *a,int n,int *mn,int *mx){*mn=*mx=a[0];for(int i=1;i<n;i++){if(a[i]<*mn)*mn=a[i];if(a[i]>*mx)*mx=a[i];}}
@@ -92,6 +107,11 @@ int main(void){int n,a[1005],lo,hi;scanf("%d",&n);for(int i=0;i<n;i++)scanf("%d"
 === options
 level=medium
 require=reverseStr
+=== hint
+ใช้พอยน์เตอร์ 2 ตัว หัวกับท้าย สลับแล้วเดินเข้าหากัน
+1) a = s, b = s + strlen(s) - 1
+2) while a < b สลับ *a กับ *b แล้ว a++ b--
+3) ระวัง fgets เก็บ \n มาด้วย ต้องตัดออกก่อน (s[strcspn(s,"\n")] = 0)
 === ref
 #include <stdio.h>
 #include <string.h>
@@ -121,6 +141,11 @@ racecar
 === options
 level=medium
 require=toHMS
+=== hint
+ใช้ / และ % แยกหน่วย ส่งค่ากลับผ่านพอยน์เตอร์
+1) ชั่วโมง = sec / 3600
+2) นาที = (sec % 3600) / 60
+3) วินาที = sec % 60 แล้วเขียนลง *h *m *s
 === ref
 #include <stdio.h>
 void toHMS(int sec,int *h,int *m,int *s){*h=sec/3600;*m=sec%3600/60;*s=sec%60;}

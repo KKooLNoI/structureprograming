@@ -3,6 +3,10 @@
 บวกเลข 3 ค่า
 === statement
 เขียนโปรแกรมบวกเลข 3 ค่า โดยใช้ตัวแปร int เท่านั้น รับ input 3 ค่าทาง Console (บรรทัดละค่า) แล้วแสดงผลรวม
+=== hint
+รับ 3 ค่าด้วย scanf แล้วบวกกัน
+1) int a,b,c; scanf("%d %d %d",&a,&b,&c);
+2) printf("%d\n", a+b+c);
 === ref
 #include <stdio.h>
 int main(void){ int a,b,c; scanf("%d %d %d",&a,&b,&c); printf("%d\n",a+b+c); return 0; }
@@ -44,6 +48,9 @@ int main(void){ int a,b,c; scanf("%d %d %d",&a,&b,&c); printf("%d\n",a+b+c); ret
 หารเลข 2 ค่า (ผลหาร และเศษ)
 === statement
 รับจำนวนเต็ม 2 ค่า (ตัวตั้ง ตัวหาร) ใช้ตัวแปร int เท่านั้น แสดงผลหารในบรรทัดแรก และแสดงเศษในบรรทัดที่สอง
+=== hint
+ผลหาร = a / b (จำนวนเต็ม) เศษ = a % b
+1) พิมพ์ผลหารบรรทัดแรก เศษบรรทัดที่สอง
 === ref
 #include <stdio.h>
 int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n%d\n",a/b,a%b); return 0; }
@@ -83,6 +90,10 @@ int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n%d\n",a/b,a%b); retur
 ลดราคา 5%
 === statement
 รับราคาสินค้าเป็นทศนิยม ลดราคา 5% แล้วแสดงราคาหลังลด (ทศนิยม 2 ตำแหน่ง)
+=== hint
+ลด 5% คือเหลือ 95% ของราคา = ราคา × 0.95
+1) รับราคาเป็น double (%lf)
+2) พิมพ์ด้วย %.2f
 === ref
 #include <stdio.h>
 int main(void){ double p; scanf("%lf",&p); printf("%.2f\n",p*0.95); return 0; }
@@ -110,6 +121,10 @@ int main(void){ double p; scanf("%lf",&p); printf("%.2f\n",p*0.95); return 0; }
 รับข้อความ 3 ข้อความแล้วแสดงต่อกัน
 === statement
 รับข้อความ 3 ข้อความ (คำเดียวไม่มีช่องว่าง คั่นด้วยช่องว่างหรือขึ้นบรรทัดใหม่) แล้วแสดงผลต่อกันโดยไม่มีช่องว่างคั่น
+=== hint
+scanf("%s") อ่านทีละคำจนเจอช่องว่าง/ขึ้นบรรทัด
+1) อ่านสามคำใส่ char a[100], b[100], c[100]
+2) printf("%s%s%s\n", a, b, c); (ไม่มีช่องว่างคั่น)
 === ref
 #include <stdio.h>
 int main(void){ char a[100],b[100],c[100]; scanf("%99s %99s %99s",a,b,c); printf("%s%s%s\n",a,b,c); return 0; }
@@ -135,6 +150,10 @@ z
 ค่าเฉลี่ยจำนวนเต็ม 5 ตัว
 === statement
 รับจำนวนเต็ม 5 ตัว แล้วหาค่าเฉลี่ย (แสดงทศนิยม 1 ตำแหน่ง)
+=== hint
+ค่าเฉลี่ย = ผลรวม / 5 ถ้าหารเลข int กับ int จะตัดเศษทิ้ง
+1) ใช้ 5.0 แทน 5 เพื่อให้ผลเป็นทศนิยม
+2) พิมพ์ %.1f
 === ref
 #include <stdio.h>
 int main(void){ int s=0,x; for(int i=0;i<5;i++){scanf("%d",&x); s+=x;} printf("%.1f\n",s/5.0); return 0; }
@@ -164,6 +183,10 @@ int main(void){ int s=0,x; for(int i=0;i<5;i++){scanf("%d",&x); s+=x;} printf("%
 ผลรวมกำลังสอง 3 ค่า
 === statement
 รับจำนวนทศนิยม 3 ตัว นำแต่ละตัวมายกกำลัง 2 แล้วรวมกัน แสดงผลทศนิยม 2 ตำแหน่ง
+=== hint
+ยกกำลัง 2 = คูณตัวเองหนึ่งครั้ง (a*a)
+1) อ่าน 3 ค่าเป็น double
+2) พิมพ์ a*a + b*b + c*c ด้วย %.2f
 === ref
 #include <stdio.h>
 int main(void){ double a,b,c; scanf("%lf %lf %lf",&a,&b,&c); printf("%.2f\n",a*a+b*b+c*c); return 0; }
@@ -189,6 +212,9 @@ int main(void){ double a,b,c; scanf("%lf %lf %lf",&a,&b,&c); printf("%.2f\n",a*a
 ยกกำลัง 2
 === statement
 รับจำนวนทศนิยม 1 ตัว แล้วยกกำลัง 2 แสดงผลทศนิยม 2 ตำแหน่ง
+=== hint
+x ยกกำลัง 2 ก็คือ x*x
+1) อ่านเป็น double พิมพ์ %.2f
 === ref
 #include <stdio.h>
 int main(void){ double a; scanf("%lf",&a); printf("%.2f\n",a*a); return 0; }
@@ -216,6 +242,10 @@ int main(void){ double a; scanf("%lf",&a); printf("%.2f\n",a*a); return 0; }
 หารทศนิยม
 === statement
 รับจำนวนทศนิยม 2 ตัว นำตัวแรกเป็นตัวตั้งหารด้วยตัวที่สอง แสดงผลทศนิยม 2 ตำแหน่ง
+=== hint
+รับเป็น double เพื่อให้หารแล้วได้ทศนิยม
+1) scanf("%lf %lf", &a, &b);
+2) พิมพ์ a/b ด้วย %.2f
 === ref
 #include <stdio.h>
 int main(void){ double a,b; scanf("%lf %lf",&a,&b); printf("%.2f\n",a/b); return 0; }
@@ -243,6 +273,9 @@ int main(void){ double a,b; scanf("%lf %lf",&a,&b); printf("%.2f\n",a/b); return
 Fahrenheit เป็น Celsius
 === statement
 รับอุณหภูมิ Fahrenheit (ทศนิยม) แปลงเป็น Celsius ด้วย C = (F - 32) x 5/9 แสดงทศนิยม 2 ตำแหน่ง
+=== hint
+ใช้สูตร C = (F - 32) × 5/9 ระวัง 5/9 ถ้าเขียนแบบ int จะเป็น 0
+1) เขียนเป็น 5.0/9.0 หรือคูณก่อนแล้วหาร
 === ref
 #include <stdio.h>
 int main(void){ double f; scanf("%lf",&f); printf("%.2f\n",(f-32)*5.0/9.0); return 0; }
@@ -270,6 +303,9 @@ int main(void){ double f; scanf("%lf",&f); printf("%.2f\n",(f-32)*5.0/9.0); retu
 Celsius เป็น Fahrenheit
 === statement
 รับอุณหภูมิ Celsius (ทศนิยม) แปลงเป็น Fahrenheit ด้วย F = (1.8 x C) + 32 แสดงทศนิยม 2 ตำแหน่ง
+=== hint
+ใช้สูตร F = 1.8 × C + 32
+1) อ่าน C เป็น double พิมพ์ %.2f
 === ref
 #include <stdio.h>
 int main(void){ double c; scanf("%lf",&c); printf("%.2f\n",1.8*c+32); return 0; }
@@ -297,6 +333,9 @@ int main(void){ double c; scanf("%lf",&c); printf("%.2f\n",1.8*c+32); return 0; 
 Bitwise AND OR XOR
 === statement
 รับจำนวนเต็มบวก 2 ตัว แสดงผลของ AND, OR, XOR แบบบิต ตามลำดับ บรรทัดละค่า
+=== hint
+AND คือ & , OR คือ | , XOR คือ ^ (ทำทีละบิต)
+1) พิมพ์ผลของ a&b, a|b, a^b บรรทัดละค่า
 === ref
 #include <stdio.h>
 int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n%d\n%d\n",a&b,a|b,a^b); return 0; }
@@ -328,6 +367,10 @@ Bit shift
 === statement
 รับจำนวนเต็ม 2 ตัว คือ ตัวเลข x และจำนวนครั้งที่ shift n
 ถ้า n เป็นบวก ให้ shift ไปทางซ้าย n ครั้ง ถ้า n เป็นลบ ให้ shift ไปทางขวา |n| ครั้ง แล้วแสดงผล
+=== hint
+shift ซ้าย x << n (คูณ 2^n) , shift ขวา x >> n (หาร 2^n)
+1) ถ้า n >= 0 → x << n
+2) ถ้า n < 0 → x >> (-n)
 === ref
 #include <stdio.h>
 int main(void){ int x,n; scanf("%d %d",&x,&n); printf("%d\n", n>=0 ? x<<n : x>>(-n)); return 0; }
@@ -361,6 +404,10 @@ int main(void){ int x,n; scanf("%d %d",&x,&n); printf("%d\n", n>=0 ? x<<n : x>>(
 แปลง Fahrenheit 3 ค่าเป็น Celsius
 === statement
 รับอุณหภูมิ Fahrenheit 3 ค่า แปลงเป็น Celsius ตามสูตร C = 5*(F-32)/9 แสดงผลทศนิยม 2 ตำแหน่ง บรรทัดละค่า
+=== hint
+ใช้สูตร C = 5*(F-32)/9 กับค่า 3 ค่า วนอ่านและพิมพ์ทีละค่า
+1) for 3 รอบ: อ่าน F เป็น double
+2) พิมพ์ 5*(F-32)/9 ด้วย %.2f (ระวัง 5/9 เป็นจำนวนเต็ม)
 === ref
 #include <stdio.h>
 int main(void){ double f; for(int i=0;i<3;i++){ scanf("%lf",&f); printf("%.2f\n",5*(f-32)/9);} return 0; }
@@ -388,6 +435,9 @@ int main(void){ double f; for(int i=0;i<3;i++){ scanf("%lf",&f); printf("%.2f\n"
 Median ของข้อมูล 4 ค่า
 === statement
 รับข้อมูล 4 ค่า (x1 x2 x3 x4 เรียงจากน้อยไปมาก) แสดงค่ามัธยฐาน ทศนิยม 1 ตำแหน่ง
+=== hint
+ข้อมูลเรียงแล้ว 4 ค่า มัธยฐานคือเฉลี่ยของ 2 ตัวกลาง (x2, x3)
+1) พิมพ์ (x2 + x3) / 2 ด้วย %.1f
 === ref
 #include <stdio.h>
 int main(void){ double a,b,c,d; scanf("%lf %lf %lf %lf",&a,&b,&c,&d); printf("%.1f\n",(b+c)/2); return 0; }
@@ -416,6 +466,10 @@ int main(void){ double a,b,c,d; scanf("%lf %lf %lf %lf",&a,&b,&c,&d); printf("%.
 ปริมาตรทรงกระบอก
 === statement
 รับความสูงและรัศมีของทรงกระบอก (ตามลำดับ) คำนวณปริมาตร = 3.1416 * ความสูง * รัศมี * รัศมี แสดงทศนิยม 1 ตำแหน่ง
+=== hint
+ปริมาตรทรงกระบอก = 3.1416 × สูง × รัศมี × รัศมี
+1) รับ h ก่อน แล้ว r (ตามลำดับในโจทย์)
+2) พิมพ์ %.1f
 === ref
 #include <stdio.h>
 int main(void){ double h,r; scanf("%lf %lf",&h,&r); printf("%.1f\n",3.1416*h*r*r); return 0; }
@@ -447,6 +501,10 @@ int main(void){ double h,r; scanf("%lf %lf",&h,&r); printf("%.1f\n",3.1416*h*r*r
 รับพื้นที่ (area) และความกว้าง (width) เป็นจำนวนจริง คำนวณความยาว length = area / width แล้วแสดงผลตามรูปแบบ
 Area = <area> , width = <width> and length = <length>
 ทุกค่าแสดงทศนิยม 2 ตำแหน่ง
+=== hint
+length = area / width แล้วพิมพ์ในรูปแบบที่กำหนดเป๊ะๆ
+1) รับ area, width เป็น double
+2) printf("Area = %.2f , width = %.2f and length = %.2f\n", ...) ระวังช่องว่างและเครื่องหมาย ,
 === ref
 #include <stdio.h>
 int main(void){ double a,w; scanf("%lf %lf",&a,&w); printf("Area = %.2f , width = %.2f and length = %.2f\n",a,w,a/w); return 0; }

@@ -7,6 +7,11 @@ Input: บรรทัดแรก n  /  บรรทัดที่สอง �
 === options
 level=easy
 compare=float
+=== hint
+วนอ่านค่าทีละตัว เก็บ 'มากสุด' 'น้อยสุด' และ 'ผลรวม' ไปพร้อมกัน
+1) ตัวแรก (i==0) ให้ตั้งเป็นทั้ง max และ min
+2) ตัวถัดไปเทียบแล้วอัปเดต และบวกเข้าผลรวม
+3) ค่าเฉลี่ย = ผลรวม / n (ระวังหารจำนวนเต็ม ให้แปลงเป็น double)
 === ref
 #include <stdio.h>
 int main(void){int n,a[1005];scanf("%d",&n);long long s=0;int mx,mn;for(int i=0;i<n;i++){scanf("%d",&a[i]);s+=a[i];if(i==0||a[i]>mx)mx=a[i];if(i==0||a[i]<mn)mn=a[i];}
@@ -36,6 +41,11 @@ int main(void){int n,a[1005];scanf("%d",&n);long long s=0;int mx,mn;for(int i=0;
 รับจำนวนเต็ม n ตัว แล้วแสดงค่าทั้งหมดในลำดับกลับด้านจากท้ายมาหน้า คั่นด้วยช่องว่าง (n <= 1000)
 === options
 level=easy
+=== hint
+เก็บค่าลงอาร์เรย์ก่อน แล้ววนพิมพ์จากตัวสุดท้ายไปตัวแรก
+1) อ่าน n ตัวเก็บใน a[0..n-1]
+2) for i = n-1 ลงไปถึง 0 พิมพ์ a[i]
+3) ระวังช่องว่างท้ายบรรทัด: ตัวสุดท้ายที่พิมพ์ ตามด้วย \n แทนช่องว่าง
 === ref
 #include <stdio.h>
 int main(void){int n,a[1005];scanf("%d",&n);for(int i=0;i<n;i++)scanf("%d",&a[i]);for(int i=n-1;i>=0;i--)printf("%d%c",a[i],i?' ':'\n');return 0;}
@@ -61,6 +71,11 @@ int main(void){int n,a[1005];scanf("%d",&n);for(int i=0;i<n;i++)scanf("%d",&a[i]
 มีคะแนนสอบของนักเรียน n คน (0-100) คะแนน 50 ขึ้นไปถือว่าผ่าน แสดง "จำนวนคนผ่าน จำนวนคนไม่ผ่าน" คั่นด้วยช่องว่าง (n <= 1000)
 === options
 level=easy
+=== hint
+วนอ่านคะแนนทีละคน แล้วเช็กเงื่อนไขนับ 2 ตัวนับ
+1) ตั้ง pass=0, fail=0
+2) ถ้าคะแนน >= 50 บวก pass ไม่งั้นบวก fail
+3) พิมพ์ pass แล้วตามด้วย fail
 === ref
 #include <stdio.h>
 int main(void){int n,p=0,f=0;scanf("%d",&n);for(int i=0;i<n;i++){int x;scanf("%d",&x);if(x>=50)p++;else f++;}printf("%d %d\n",p,f);return 0;}
