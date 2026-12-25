@@ -324,6 +324,24 @@ int main(void) {
     return 0;
 }
 ` },
+    { t: '🎯 function pointer — เลือกฟังก์ชันตอนรัน', in: '', c: `#include <stdio.h>
+
+int add(int a, int b) { return a + b; }
+int mul(int a, int b) { return a * b; }
+
+int apply(int (*f)(int, int), int x, int y) {
+    return f(x, y);
+}
+
+int main(void) {
+    int (*op)(int, int) = add;
+    printf("%d\\n", op(3, 4));
+    op = mul;
+    printf("%d\\n", op(3, 4));
+    printf("%d\\n", apply(add, 10, 20));
+    return 0;
+}
+` },
   ];
 
   window.VIZ = { mount, EXAMPLES };
