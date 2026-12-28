@@ -234,6 +234,13 @@ function renderLesson(m, step) {
 }
 
 // ---------------------------------------------------------------- หน้าโจทย์
+// ถามก่อนเขียนทับโค้ดที่ผู้ใช้เขียนเอง (โค้ดว่าง โค้ดตั้งต้น หรือเหมือนของใหม่ ไม่ต้องถาม)
+function confirmReplace(cur, next, ...untouched) {
+  const v = String(cur || '').trim();
+  if (!v || [TEMPLATE, next, ...untouched].some(x => String(x || '').trim() === v)) return true;
+  return confirm('โค้ดที่เขียนอยู่ในช่องเขียนโค้ดจะถูกแทนที่ ต้องการเขียนทับไหม');
+}
+
 async function openProblem(id) {
   const full = problems.find(x => x.id === id);
   if (!full) return;
@@ -313,7 +320,11 @@ async function openProblem(id) {
   const load = f => {
     if (!f) return;
     const r = new FileReader();
-    r.onload = () => { code.value = r.result; changed(); $('#fname').textContent = f.name; };
+    r.onload = () => {
+      $('#file').value = ''; // ให้เลือกไฟล์เดิมซ้ำได้ถ้ากดยกเลิก
+      if (!confirmReplace(code.value, r.result, starterFor(p), p.solution)) return;
+      code.value = r.result; changed(); $('#fname').textContent = f.name;
+    };
     r.readAsText(f);
   };
   $('#file').addEventListener('change', e => load(e.target.files[0]));
@@ -322,9 +333,13 @@ async function openProblem(id) {
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => load(e.dataTransfer.files[0]));
-  $('#reset').addEventListener('click', () => { code.value = starterFor(p); changed(); $('#fname').textContent = ''; });
+  $('#reset').addEventListener('click', () => {
+    if (!confirmReplace(code.value, starterFor(p), p.solution)) return;
+    code.value = starterFor(p); localStorage.removeItem('code:' + id); lines(); $('#fname').textContent = '';
+  });
   if ($('#solLoad')) $('#solLoad').addEventListener('click', () => {
     setTab(false);
+    if (!confirmReplace(code.value, p.solution, starterFor(p))) return;
     code.value = p.solution + '\n';
     changed();
     $('#fname').textContent = '';

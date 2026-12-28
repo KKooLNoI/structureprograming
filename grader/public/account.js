@@ -117,7 +117,10 @@
         box.hidden = false;
         box.onclick = ev => {
           if (ev.target.closest('[data-copy]')) { navigator.clipboard && navigator.clipboard.writeText(box._code); toast('คัดลอกแล้ว'); }
-          if (ev.target.closest('[data-use]')) { localStorage.setItem('code:' + box.dataset.pid, box._code); deps.go(box.dataset.pid); }
+          if (ev.target.closest('[data-use]')) {
+            if (!confirmReplace(localStorage.getItem('code:' + box.dataset.pid), box._code)) return;
+            localStorage.setItem('code:' + box.dataset.pid, box._code); deps.go(box.dataset.pid);
+          }
         };
       });
     } catch (e) { body.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
