@@ -812,22 +812,27 @@
     * getchar() { if (this.ip >= this.inp.length) return -1; return this.inp.charCodeAt(this.ip++); },
     * scanf(a, line) {
       const fmt = cstr(a[0], line); let ai = 1, cnt = 0; const inp = this;
-      const re = /(\s+)|%(\*?)(\d*)(hh|h|ll|l|L)?([diuxfeEgGcs%])|(.)/g; let m;
+      const re = /(\s+)|%(\*?)(\d*)(hh|h|ll|l|L)?(\[\^?\]?[^\]]*\]|[diuxfeEgGcs%])|(.)/g; let m;
       while ((m = re.exec(fmt))) {
         if (m[1]) { while (inp.ip < inp.inp.length && /\s/.test(inp.inp[inp.ip])) inp.ip++; continue; }
         if (m[6]) { if (inp.inp[inp.ip] === m[6]) { inp.ip++; continue; } break; }
         const conv = m[5]; let val;
         if (conv === '%') { if (inp.inp[inp.ip] === '%') { inp.ip++; continue; } break; }
-        if (conv !== 'c') while (inp.ip < inp.inp.length && /\s/.test(inp.inp[inp.ip])) inp.ip++;
+        if (conv !== 'c' && conv[0] !== '[') while (inp.ip < inp.inp.length && /\s/.test(inp.inp[inp.ip])) inp.ip++;
         if (inp.ip >= inp.inp.length) { return cnt === 0 ? -1 : cnt; }
         if (conv === 'd' || conv === 'i' || conv === 'u') { const x = readInt(inp); if (x === null) break; val = x; }
         else if (conv === 'x') { const mm = /^[0-9a-fA-F]+/.exec(inp.inp.slice(inp.ip)); if (!mm) break; inp.ip += mm[0].length; val = parseInt(mm[0], 16); }
         else if (/[feEgG]/.test(conv)) { const mm = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(inp.inp.slice(inp.ip)); if (!mm) break; inp.ip += mm[0].length; val = parseFloat(mm[0]); }
         else if (conv === 'c') val = inp.inp.charCodeAt(inp.ip++);
+        else if (conv[0] === '[') {
+          const neg = conv[1] === '^', set = conv.slice(neg ? 2 : 1, -1), w = m[3] ? +m[3] : 1e9;
+          let s = ''; while (inp.ip < inp.inp.length && set.includes(inp.inp[inp.ip]) !== neg && s.length < w) s += inp.inp[inp.ip++];
+          if (!s) break; val = s;
+        }
         else { let s = ''; const w = m[3] ? +m[3] : 1e9; while (inp.ip < inp.inp.length && !/\s/.test(inp.inp[inp.ip]) && s.length < w) s += inp.inp[inp.ip++]; val = s; }
         if (m[2]) continue;
         const p = a[ai++]; if (!p || typeof p !== 'object') throw new CError('scanf ต้องรับค่าด้วยที่อยู่ของตัวแปร (&x) — ลืมใส่ & หรือเปล่า?', line);
-        if (conv === 's') { if (!p.arr) throw new CError('scanf %s ต้องส่งอาร์เรย์ char', line); if (p.idx + val.length + 1 > p.arr.length) throw new CError(`scanf %s อ่านสตริงยาว ${val.length} ตัวแต่อาร์เรย์เหลือที่ ${p.arr.length - p.idx} ช่อง — เกินขอบเขตอาร์เรย์ (buffer overflow)`, line); for (let i = 0; i < val.length; i++) p.arr[p.idx + i] = val.charCodeAt(i); p.arr[p.idx + val.length] = 0; }
+        if (conv === 's' || conv[0] === '[') { if (!p.arr) throw new CError('scanf %s ต้องส่งอาร์เรย์ char', line); if (p.idx + val.length + 1 > p.arr.length) throw new CError(`scanf %s อ่านสตริงยาว ${val.length} ตัวแต่อาร์เรย์เหลือที่ ${p.arr.length - p.idx} ช่อง — เกินขอบเขตอาร์เรย์ (buffer overflow)`, line); for (let i = 0; i < val.length; i++) p.arr[p.idx + i] = val.charCodeAt(i); p.arr[p.idx + val.length] = 0; }
         else { const R = p.cell ? { cell: p.cell } : { arr: p.arr, idx: p.idx }; if (R.arr) this.chk(R, line); this.rset(R, coerce(conv === 'c' ? 'char' : this.rkind(R), val)); }
         cnt++;
       }

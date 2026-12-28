@@ -155,7 +155,8 @@ http.createServer(async (req, res) => {
         id: p.id, week: p.week, no: p.no, title: p.title, statement: p.statement,
         hint: p.hint || '', solution: p.solution || '',
         require: p.require || [], forbid: p.forbid || [], timeout: p.timeout || 2,
-        samples: p.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output })),
+        samples: p.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output, files: t.files })),
+        outfiles: p.outfiles,
         tests: p.tests.length,
       });
     }

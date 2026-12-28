@@ -156,7 +156,7 @@ function renderHome() {
       <div class="cta"><button data-go="map">🗺️ ดูแผนที่การเรียน</button>${nt ? `<button class="alt" data-go="${nt.id}">▶ ทำข้อถัดไป: ${esc(nt.title)}</button>` : ''}
       <button class="alt" data-go="lesson/a01">📖 เริ่มบทเรียน Algorithm</button></div></div>
     <div class="track"><h4>ความคืบหน้า</h4><div class="d">เก็บในเบราว์เซอร์นี้</div>
-      <div class="flow"><div class="mcard" style="--c:var(--brand)" data-course="c"><div class="h">💻 C Lab</div><div class="s">โจทย์ Structured Programming Week 1–14</div><div class="bar"><i style="width:${cAll ? Math.round(100 * cDone / cAll) : 0}%"></i></div><div class="pc"><span></span><span>${cDone}/${cAll} ข้อ</span></div></div>
+      <div class="flow"><div class="mcard" style="--c:var(--brand)" data-course="c"><div class="h">💻 C Lab</div><div class="s">โจทย์ Structured Programming Week 1–15</div><div class="bar"><i style="width:${cAll ? Math.round(100 * cDone / cAll) : 0}%"></i></div><div class="pc"><span></span><span>${cDone}/${cAll} ข้อ</span></div></div>
       <div class="mcard" style="--c:#0d9488" data-course="applied"><div class="h">🧩 ประยุกต์ C</div><div class="s">โจทย์ประยุกต์ ${applied.length} หัวข้อ · แบ่งระดับ ง่าย / กลาง / ยาก</div><div class="bar"><i style="width:${pAll ? Math.round(100 * pDone / pAll) : 0}%"></i></div><div class="pc"><span></span><span>${pDone}/${pAll} ข้อ</span></div></div>
       <div class="mcard" style="--c:var(--brand2)" data-course="algo"><div class="h">🧠 Algorithm</div><div class="s">โจทย์ประยุกต์ ${algo.modules.length} โมดูล · ${algo.tracks.length} สายการเรียน</div><div class="bar"><i style="width:${aAll ? Math.round(100 * aDone / aAll) : 0}%"></i></div><div class="pc"><span></span><span>${aDone}/${aAll} ข้อ</span></div></div></div></div>
     <div class="sec">โมดูล Algorithm ทั้งหมด</div><div class="flow">${algo.modules.map(mcard).join('')}</div></div>`;
@@ -245,7 +245,9 @@ async function openProblem(id) {
   const full = problems.find(x => x.id === id);
   if (!full) return;
   const p = Object.assign({}, full, { require: full.require || [], forbid: full.forbid || [], timeout: full.timeout || 2,
-    samples: full.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output })), tests: full.tests.length });
+    samples: full.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output, files: t.files })), tests: full.tests.length });
+  // โจทย์อ่าน/เขียนไฟล์ ตรวจได้เฉพาะแบบส่งโค้ด (โหมดวาง output และตัวจำลองยังไม่รองรับไฟล์)
+  const useFiles = !!(p.outfiles || full.tests.some(t => t.files));
   current = p; current.all = full.tests;
   renderList();
   const m = isA(p) ? modOf(p.id.split('-')[0]) : null, tp = isP(p) ? topicOf(p.id.split('-')[0]) : null;
@@ -261,12 +263,12 @@ async function openProblem(id) {
         ${p.require.map(f => `<span class="pill rule">ต้องมีฟังก์ชัน ${esc(f)}()</span>`).join('')}
         ${p.forbid.map(f => `<span class="pill rule">ห้ามใช้ ${esc(f)}</span>`).join('')}</div>
       <div class="stmt">${esc(p.statement)}</div>
-      ${p.samples.map((s, i) => `<div class="samples"><div><b>ตัวอย่าง Input ${i + 1}</b><pre>${esc(s.input)}</pre></div><div><b>Output</b><pre>${esc(s.output)}</pre></div></div>`).join('')}
+      ${p.samples.map((s, i) => `<div class="samples"><div><b>ตัวอย่าง Input ${i + 1}</b>${useFiles && !s.input.trim() ? '' : `<pre>${esc(s.input)}</pre>`}${Object.entries(s.files || {}).map(([n, c]) => `<b>ไฟล์ ${esc(n)}</b><pre>${esc(c)}</pre>`).join('')}</div><div><b>Output</b><pre>${esc(s.output)}</pre></div></div>`).join('')}
       ${p.hint ? `<details class="tip"><summary>💡 ขอคำใบ้</summary><div>${esc(p.hint)}</div></details>` : ''}
-      ${p.solution ? `<details class="sol"><summary>🔑 ดูเฉลยโค้ด<small>แนะนำให้ลองเขียนเองก่อนเปิดดู</small></summary><div class="solbody"><div class="solbar"><button class="ghost" type="button" id="solCopy">📋 คัดลอกเฉลย</button>${judgeOn ? '<button class="ghost" type="button" id="solLoad">⬇ ใส่ลงช่องเขียนโค้ด</button>' : ''}<button class="ghost" type="button" id="solViz">👁 ดูเฉลยทำงานทีละขั้น</button></div><pre>${p.solution.split('\n').map(l => window.VIZ && VIZ.hl ? VIZ.hl(l) : esc(l)).join('\n')}</pre></div></details>` : ''}
+      ${p.solution ? `<details class="sol"><summary>🔑 ดูเฉลยโค้ด<small>แนะนำให้ลองเขียนเองก่อนเปิดดู</small></summary><div class="solbody"><div class="solbar"><button class="ghost" type="button" id="solCopy">📋 คัดลอกเฉลย</button>${judgeOn ? '<button class="ghost" type="button" id="solLoad">⬇ ใส่ลงช่องเขียนโค้ด</button>' : ''}${useFiles ? '' : '<button class="ghost" type="button" id="solViz">👁 ดูเฉลยทำงานทีละขั้น</button>'}</div><pre>${p.solution.split('\n').map(l => window.VIZ && VIZ.hl ? VIZ.hl(l) : esc(l)).join('\n')}</pre></div></details>` : ''}
     </div>
-    <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}">วาง output เทียบ</button><button id="vizBtn" class="tab vzt" title="จำลองการทำงานของโค้ดในช่องเขียนโค้ด ทีละขั้น">👁 ดูโค้ดทำงานทีละขั้น</button></div>
-    <div class="card" id="paneOut" ${judgeOn ? 'hidden' : ''}>${pasteHtml(current)}</div>
+    <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}" ${useFiles && judgeOn ? 'hidden' : ''}>วาง output เทียบ</button>${useFiles ? '' : '<button id="vizBtn" class="tab vzt" title="จำลองการทำงานของโค้ดในช่องเขียนโค้ด ทีละขั้น">👁 ดูโค้ดทำงานทีละขั้น</button>'}</div>
+    <div class="card" id="paneOut" ${judgeOn ? 'hidden' : ''}>${useFiles ? '<div class="hint">ข้อนี้อ่าน/เขียนไฟล์ ต้องใช้โหมดส่งโค้ดให้ตรวจ (ต้องเชื่อมต่อเซิร์ฟเวอร์ตรวจได้)</div>' : pasteHtml(current)}</div>
     <div class="card" id="paneCode" ${judgeOn ? '' : 'hidden'}>
       <div class="drop" id="drop">ลากไฟล์ <b>.c</b> มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
       <input type="file" id="file" accept=".c,text/plain" hidden>
@@ -280,7 +282,7 @@ async function openProblem(id) {
   const code = $('#code');
   const setTab = out => { $('#paneOut').hidden = !out; $('#paneCode').hidden = out; $('#result').innerHTML = ''; $('#tabOut').classList.toggle('on', out); if ($('#tabCode')) $('#tabCode').classList.toggle('on', !out); };
   $('#tabOut').addEventListener('click', () => setTab(true));
-  $('#vizBtn').addEventListener('click', () => { const c = $('#code').value; openVizModal(p.title, c, (p.samples[0] || { input: '' }).input); });
+  if ($('#vizBtn')) $('#vizBtn').addEventListener('click', () => { const c = $('#code').value; openVizModal(p.title, c, (p.samples[0] || { input: '' }).input); });
   if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
   if ($('#solCopy')) $('#solCopy').addEventListener('click', e => {
     if (navigator.clipboard) navigator.clipboard.writeText(p.solution);
@@ -288,7 +290,7 @@ async function openProblem(id) {
     setTimeout(() => { e.target.textContent = '📋 คัดลอกเฉลย'; }, 1200);
   });
   if ($('#solViz')) $('#solViz').addEventListener('click', () => openVizModal(p.title + ' (เฉลย)', p.solution, (p.samples[0] || { input: '' }).input));
-  bindPaste(current);
+  if (!useFiles) bindPaste(current);
   if (window.Acct && judgeOn) Acct.problemPanel($('#ppanel'), p.id);
   code.value = saved != null && saved !== TEMPLATE ? saved : starterFor(p);
   const gutter = $('#gutter');
@@ -377,7 +379,7 @@ function renderResult(r) {
     h += '<div class="cases">' + r.tests.map(t => {
       const open = t.verdict !== 'AC' && !r._opened ? (r._opened = true, 'open') : '';
       return `<details class="case" ${open}><summary><span class="tag ${t.verdict}">${t.verdict}</span><span>Test ${t.n}${t.sample ? ' (ตัวอย่าง)' : ''}</span><span style="margin-left:auto;color:var(--mute);font-size:12px">${t.ms} ms</span></summary>
-        <div class="cmp"><div><b>Input</b><pre>${esc(t.input)}</pre></div><div><b>Expected</b><pre>${esc(t.expected)}</pre></div><div><b>ผลของคุณ</b><pre>${esc(t.actual)}${t.signal ? '\n[' + esc(t.signal) + ']' : ''}${t.stderr ? '\n' + esc(t.stderr) : ''}</pre></div></div></details>`;
+        <div class="cmp"><div><b>Input</b><pre>${esc(t.input)}${Object.entries(t.files || {}).map(([n, c]) => `\n--- ไฟล์ ${esc(n)} ---\n${esc(c)}`).join('')}</pre></div><div><b>Expected</b><pre>${esc(t.expected)}</pre></div><div><b>ผลของคุณ</b><pre>${esc(t.actual)}${t.signal ? '\n[' + esc(t.signal) + ']' : ''}${t.stderr ? '\n' + esc(t.stderr) : ''}</pre></div></div></details>`;
     }).join('') + '</div>';
   }
   return h + '</div>';

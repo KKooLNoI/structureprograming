@@ -1,0 +1,450 @@
+##### 1
+=== title
+อ่านเลขจากไฟล์ ลบ 4 แล้วเขียนกลับ
+=== statement
+ไฟล์ b.txt มีจำนวนเต็ม 1 ค่า ให้อ่านมาลบด้วย 4 แสดงผลลัพธ์บนจอ แล้วเขียนผลลัพธ์ทับลง b.txt (แทนข้อมูลเดิม)
+=== options
+outfiles=b.txt
+=== hint
+เปิดไฟล์สองรอบ: รอบแรกอ่าน รอบสองเขียนทับ
+1) FILE *f = fopen("b.txt", "r"); fscanf(f, "%d", &x); fclose(f);
+2) พิมพ์ x-4
+3) เปิดด้วยโหมด "w" แล้ว fprintf ค่าใหม่
+=== ref
+#include <stdio.h>
+int main(void) {
+    int x;
+    FILE *f = fopen("b.txt", "r");
+    if (!f) return 1;
+    fscanf(f, "%d", &x);
+    fclose(f);
+    x -= 4;
+    printf("%d\n", x);
+    f = fopen("b.txt", "w");
+    fprintf(f, "%d\n", x);
+    fclose(f);
+    return 0;
+}
+=== sample
+
+@@file b.txt
+15
+---
+11
+--- ไฟล์ b.txt ---
+11
+=== test
+
+@@file b.txt
+3
+=== test
+
+@@file b.txt
+1000
+##### 2
+=== title
+สรุปคะแนนจากไฟล์
+=== statement
+ไฟล์ score.txt มีบรรทัดละ ชื่อ คะแนน (จำนวนเต็ม) ให้หาคะแนนรวม ค่าเฉลี่ย (ทศนิยม 1 ตำแหน่ง) สูงสุด และต่ำสุด พร้อมชื่อ
+เขียนลง summary.txt 4 บรรทัดดังตัวอย่าง (บรรทัด sum และ avg ช่องสุดท้ายเป็น X)
+ถ้ามีคะแนนสูง/ต่ำสุดเท่ากันหลายคน ใช้คนแรก
+=== options
+outfiles=summary.txt
+=== hint
+อ่านจนหมดไฟล์ด้วย while (fscanf(...) == 2)
+1) สะสม sum และนับ n
+2) คนแรกเป็นทั้ง max และ min ตั้งต้น แล้วเทียบคนถัดไป (เก็บชื่อด้วย strcpy)
+3) เขียนด้วย fprintf ลง summary.txt
+=== ref
+#include <stdio.h>
+#include <string.h>
+int main(void) {
+    char name[64], hi[64] = "", lo[64] = "";
+    int s, n = 0, sum = 0, max = 0, min = 0;
+    FILE *f = fopen("score.txt", "r");
+    if (!f) return 1;
+    while (fscanf(f, "%63s %d", name, &s) == 2) {
+        if (n == 0 || s > max) { max = s; strcpy(hi, name); }
+        if (n == 0 || s < min) { min = s; strcpy(lo, name); }
+        sum += s;
+        n++;
+    }
+    fclose(f);
+    f = fopen("summary.txt", "w");
+    fprintf(f, "sum,%d,X\navg,%.1f,X\nmax,%d,%s\nmin,%d,%s\n", sum, (double)sum / n, max, hi, min, lo);
+    fclose(f);
+    return 0;
+}
+=== sample
+
+@@file score.txt
+Tono 10
+Kala 25
+Loyai 35
+Ploy 20
+Ice 30
+Horse 40
+Stamp 60
+Dew 300
+---
+--- ไฟล์ summary.txt ---
+sum,520,X
+avg,65.0,X
+max,300,Dew
+min,10,Tono
+=== test
+
+@@file score.txt
+Ann 50
+Bob 71
+Cat 71
+Dan 49
+=== test
+
+@@file score.txt
+Solo 7
+##### 3
+=== title
+คัดลอกไฟล์ข้อความ
+=== statement
+คัดลอกเนื้อหาทั้งหมดของ source.txt ลงไฟล์ copy.txt ให้เหมือนเดิมทุกตัวอักษร
+=== options
+outfiles=copy.txt
+=== hint
+อ่านทีละตัวอักษรจนเจอ EOF แล้วเขียนออกอีกไฟล์
+1) int c; (ต้องเป็น int ไม่ใช่ char)
+2) while ((c = fgetc(in)) != EOF) fputc(c, out);
+3) ปิดทั้งสองไฟล์
+=== ref
+#include <stdio.h>
+int main(void) {
+    FILE *in = fopen("source.txt", "r"), *out = fopen("copy.txt", "w");
+    int c;
+    if (!in || !out) return 1;
+    while ((c = fgetc(in)) != EOF)
+        fputc(c, out);
+    fclose(in);
+    fclose(out);
+    return 0;
+}
+=== sample
+
+@@file source.txt
+Hello KMUTNB
+  file  copy test
+123
+---
+--- ไฟล์ copy.txt ---
+Hello KMUTNB
+  file  copy test
+123
+=== test
+
+@@file source.txt
+one line only
+=== test
+
+@@file source.txt
+a
+
+b
+
+
+c
+##### 5
+=== title
+บันทึกและโหลด structure นักศึกษา
+=== statement
+รับข้อมูลนักศึกษา: name (ไม่มีช่องว่าง), score (float), id (int), age (int) เก็บใน struct student
+บันทึกลง student.txt 1 บรรทัดรูปแบบ name score id age (score ทศนิยม 2 ตำแหน่ง) จากนั้นอ่านกลับจากไฟล์แล้วแสดง 4 บรรทัดดังตัวอย่าง
+=== options
+outfiles=student.txt
+=== hint
+ทำเป็น 2 ฟังก์ชันได้: save กับ load
+1) อ่านจากคีย์บอร์ดลง struct
+2) fprintf ลง student.txt แล้ว fclose
+3) เปิดใหม่แบบ "r" อ่านลง struct อีกตัว แล้วพิมพ์
+=== ref
+#include <stdio.h>
+struct student { char name[64]; float score; int id; int age; };
+int main(void) {
+    struct student s, t;
+    scanf("%63s %f %d %d", s.name, &s.score, &s.id, &s.age);
+    FILE *f = fopen("student.txt", "w");
+    fprintf(f, "%s %.2f %d %d\n", s.name, s.score, s.id, s.age);
+    fclose(f);
+    f = fopen("student.txt", "r");
+    if (!f || fscanf(f, "%63s %f %d %d", t.name, &t.score, &t.id, &t.age) != 4) return 1;
+    fclose(f);
+    printf("name: %s\nscore: %.2f\nid: %d\nage: %d\n", t.name, t.score, t.id, t.age);
+    return 0;
+}
+=== sample
+Mana 87.5 6401 19
+---
+name: Mana
+score: 87.50
+id: 6401
+age: 19
+--- ไฟล์ student.txt ---
+Mana 87.50 6401 19
+=== test
+Pim 100 1 20
+=== test
+Kai 0.25 999 18
+##### 6
+=== title
+บันทึกข้อมูลดีวีดีเพลงลงไฟล์
+=== statement
+รับข้อมูลดีวีดีทีละบรรทัด (ไม่ต้องถามชื่อไฟล์): รหัส, ชื่ออัลบั้ม, ชื่อศิลปิน, วันออกอัลบั้ม, บริษัท, ราคา แล้วรับ y/n ว่าจะป้อนต่อไหม จนกว่าจะเป็น n
+บันทึกลง music.txt แผ่นละ 1 บรรทัด คั่นแต่ละช่องด้วย | แล้วแสดงจำนวนแผ่นบนจอในรูปแบบ Saved N record(s)
+=== options
+outfiles=music.txt
+=== hint
+ชื่ออัลบั้มมีช่องว่างและจุลภาคได้ จึงต้องอ่านทั้งบรรทัด
+1) อ่านด้วย scanf(" %99[^\n]", s) ทั้ง 6 ช่อง
+2) fprintf คั่นด้วย |
+3) อ่าน y/n ด้วย scanf(" %c", &c) แล้ววนด้วย do-while
+=== ref
+#include <stdio.h>
+int main(void) {
+    char f1[100], f2[100], f3[100], f4[100], f5[100], f6[100], c;
+    int n = 0;
+    FILE *f = fopen("music.txt", "w");
+    do {
+        if (scanf(" %99[^\n] %99[^\n] %99[^\n] %99[^\n] %99[^\n] %99[^\n]", f1, f2, f3, f4, f5, f6) != 6) break;
+        fprintf(f, "%s|%s|%s|%s|%s|%s\n", f1, f2, f3, f4, f5, f6);
+        n++;
+    } while (scanf(" %c", &c) == 1 && c == 'y');
+    fclose(f);
+    printf("Saved %d record(s)\n", n);
+    return 0;
+}
+=== sample
+JP001
+35xxxv
+ONE OK ROCK
+2015.11.23
+SONY-MUSIC-JAPAN
+500
+y
+JP002
+Koko ga Rhodes da, Koko de Tobe
+AKB48
+2014.01.22
+KING-RECORDS
+450
+n
+---
+Saved 2 record(s)
+--- ไฟล์ music.txt ---
+JP001|35xxxv|ONE OK ROCK|2015.11.23|SONY-MUSIC-JAPAN|500
+JP002|Koko ga Rhodes da, Koko de Tobe|AKB48|2014.01.22|KING-RECORDS|450
+=== test
+TH9
+Old Songs
+The Band
+2001.05.05
+GMM
+199
+n
+##### 7
+=== title
+ร้านค้า: ขายและบันทึกสินค้าคงเหลือ
+=== statement
+ไฟล์ input.txt มีบรรทัดละ รหัส ชื่อ ราคา จำนวน (ไม่เกิน 20 รายการ ชื่อไม่เกิน 15 ตัวอักษร)
+รับจากคีย์บอร์ด: รหัสสินค้า จำนวนที่ซื้อ แล้วรับ y/n ว่าจะซื้อต่อไหม (รับประกันว่ารหัสมีจริงและของพอ)
+แต่ละครั้งแสดงราคารวมทศนิยม 2 ตำแหน่ง จบแล้วเขียนสินค้าคงเหลือลง stock.txt รูปแบบเดิม (ราคาทศนิยม 1 ตำแหน่ง)
+=== options
+outfiles=stock.txt
+=== hint
+โหลดทั้งไฟล์ลงอาร์เรย์ของ struct ก่อน แล้วค่อยขาย
+1) อ่านด้วย while (fscanf(f, "%d %15s %f %d", ...) == 4)
+2) ค้นรหัส ลดจำนวน พิมพ์ ราคา*จำนวน
+3) จบแล้ววนเขียนทุกรายการลง stock.txt
+=== ref
+#include <stdio.h>
+struct item { int code; char name[16]; float price; int qty; };
+int main(void) {
+    struct item a[20];
+    int n = 0, code, q;
+    char c;
+    FILE *f = fopen("input.txt", "r");
+    if (!f) return 1;
+    while (n < 20 && fscanf(f, "%d %15s %f %d", &a[n].code, a[n].name, &a[n].price, &a[n].qty) == 4)
+        n++;
+    fclose(f);
+    do {
+        if (scanf("%d %d", &code, &q) != 2) break;
+        for (int i = 0; i < n; i++)
+            if (a[i].code == code) {
+                a[i].qty -= q;
+                printf("%.2f\n", a[i].price * q);
+            }
+    } while (scanf(" %c", &c) == 1 && c == 'y');
+    f = fopen("stock.txt", "w");
+    for (int i = 0; i < n; i++)
+        fprintf(f, "%d %s %.1f %d\n", a[i].code, a[i].name, a[i].price, a[i].qty);
+    fclose(f);
+    return 0;
+}
+=== sample
+101 2
+n
+@@file input.txt
+100 Pencil 25.0 20
+101 Pen 90.0 5
+103 Eraser 12.0 10
+---
+180.00
+--- ไฟล์ stock.txt ---
+100 Pencil 25.0 20
+101 Pen 90.0 3
+103 Eraser 12.0 10
+=== test
+100 5
+y
+103 10
+y
+100 1
+n
+@@file input.txt
+100 Pencil 25.0 20
+101 Pen 90.0 5
+103 Eraser 12.0 10
+=== test
+5 1
+n
+@@file input.txt
+5 Book 99.5 1
+##### 8
+=== title
+นับสระในไฟล์
+=== statement
+อ่าน input.txt นับสระ a e i o u (นับทั้งตัวเล็กและตัวใหญ่) เขียนผลลง save.txt 5 บรรทัดดังตัวอย่าง จากนั้นอ่าน save.txt กลับมาแสดงบนจอ
+=== options
+outfiles=save.txt
+=== hint
+ใช้ fgetc อ่านทีละตัว แล้ว tolower จาก ctype.h
+1) มีตัวนับ 5 ตัว (อาร์เรย์) คู่กับข้อความ "aeiou"
+2) เขียนลง save.txt แล้ว fclose
+3) เปิด save.txt อ่านทีละตัวแล้ว putchar
+=== ref
+#include <stdio.h>
+#include <ctype.h>
+int main(void) {
+    const char *v = "aeiou";
+    int cnt[5] = {0}, c;
+    FILE *f = fopen("input.txt", "r");
+    if (!f) return 1;
+    while ((c = fgetc(f)) != EOF)
+        for (int i = 0; i < 5; i++)
+            if (tolower(c) == v[i]) cnt[i]++;
+    fclose(f);
+    f = fopen("save.txt", "w");
+    for (int i = 0; i < 5; i++) fprintf(f, "%c: %d\n", v[i], cnt[i]);
+    fclose(f);
+    f = fopen("save.txt", "r");
+    while ((c = fgetc(f)) != EOF) putchar(c);
+    fclose(f);
+    return 0;
+}
+=== sample
+
+@@file input.txt
+Structured Programming in C
+An easy Example
+---
+a: 4
+e: 4
+i: 2
+o: 1
+u: 2
+--- ไฟล์ save.txt ---
+a: 4
+e: 4
+i: 2
+o: 1
+u: 2
+=== test
+
+@@file input.txt
+rhythm and FLY
+=== test
+
+@@file input.txt
+AEIOUaeiou
+University of Bangkok
+##### 9
+=== title
+รายงานยอดขายจาก 2 ไฟล์
+=== statement
+product.txt มี 5 บรรทัด: รหัส ชื่อ ราคา
+sale.txt มี 5 บรรทัด: จำนวนที่ขายได้ 7 ครั้งของสินค้าแต่ละชนิด (ลำดับตรงกับ product.txt)
+เขียน report.txt บรรทัดละ รหัส ชื่อ ราคา ยอดขายรวมเป็นเงิน (คั่นด้วยช่องว่าง 1 ช่อง)
+=== options
+outfiles=report.txt
+=== hint
+ออกแบบ struct เก็บ รหัส ชื่อ ราคา ยอดเงิน
+1) เปิดสองไฟล์พร้อมกัน
+2) ต่อสินค้า 1 ชนิด: อ่านจาก product 1 บรรทัด และอ่านจาก sale 7 ค่า
+3) ยอดเงิน = ผลรวม 7 ค่า * ราคา แล้ว fprintf
+=== ref
+#include <stdio.h>
+struct product { char code[8]; char name[24]; int price; long total; };
+int main(void) {
+    struct product p[5];
+    FILE *a = fopen("product.txt", "r"), *b = fopen("sale.txt", "r"), *r;
+    if (!a || !b) return 1;
+    for (int i = 0; i < 5; i++) {
+        int x, sum = 0;
+        fscanf(a, "%7s %23s %d", p[i].code, p[i].name, &p[i].price);
+        for (int k = 0; k < 7; k++) {
+            fscanf(b, "%d", &x);
+            sum += x;
+        }
+        p[i].total = (long)sum * p[i].price;
+    }
+    r = fopen("report.txt", "w");
+    for (int i = 0; i < 5; i++)
+        fprintf(r, "%s %s %d %ld\n", p[i].code, p[i].name, p[i].price, p[i].total);
+    fclose(a);
+    fclose(b);
+    fclose(r);
+    return 0;
+}
+=== sample
+
+@@file product.txt
+BK001 Harry 200
+BK002 Steve 200
+CD001 AKB48 300
+IT001 IPhone 15000
+IT002 SAMSUNG 20000
+@@file sale.txt
+2 5 1 0 3 7 2
+0 1 5 2 2 7 0
+8 5 3 7 2 7 7
+1 0 0 1 0 0 1
+2 2 0 1 0 1 1
+---
+--- ไฟล์ report.txt ---
+BK001 Harry 200 4000
+BK002 Steve 200 3400
+CD001 AKB48 300 11700
+IT001 IPhone 15000 45000
+IT002 SAMSUNG 20000 140000
+=== test
+
+@@file product.txt
+A1 Apple 10
+A2 Banana 5
+A3 Cherry 40
+A4 Date 1
+A5 Egg 7
+@@file sale.txt
+1 1 1 1 1 1 1
+0 0 0 0 0 0 0
+9 8 7 6 5 4 3
+100 100 100 100 100 100 100
+2 0 2 0 2 0 2

@@ -613,3 +613,136 @@ Area = 5.00 , width = 17.00 and length = 0.29
 === test
 0
 5
+##### 14
+=== title
+จัดรูปแบบด้วย #define
+=== statement
+กำหนด
+#define commission 5000.00
+#define percent 0.05
+#define no_of_day 7
+แสดงผล 4 บรรทัดดังตัวอย่าง (บรรทัดที่ 3 เป็นบรรทัดว่าง) โดยพิมพ์ค่าจากชื่อที่ define ไว้
+=== hint
+เครื่องหมาย % ใน printf ต้องเขียนเป็น %%
+1) บรรทัดแรกมีช่องว่าง 3 ช่องหลัง rate:
+2) บรรทัดที่สองมีช่องว่าง 2 ช่องหลัง comm
+3) บรรทัดว่างใช้ \n เปล่าๆ
+=== ref
+#include <stdio.h>
+#define commission 5000.00
+#define percent 0.05
+#define no_of_day 7
+int main(void) {
+    printf("rate:   %.2f%%\n", percent);
+    printf("comm  :%.2f\n\n", commission);
+    printf("no.of day:%ddays\n", no_of_day);
+    return 0;
+}
+=== sample
+
+---
+rate:   0.05%
+comm  :5000.00
+
+no.of day:7days
+##### 18
+=== title
+ใบส่งของ (Invoice)
+=== statement
+รับข้อมูลทีละบรรทัด: เลขที่ใบส่งของ, วันที่ส่ง, วันครบกำหนด, ชื่อลูกค้า จากนั้นรายการสินค้า 3 รายการ (ชื่อสินค้า, จำนวน, ราคาต่อหน่วย)
+คำนวณราคารวม ภาษี 7% และยอดที่ต้องชำระ แสดงตามตัวอย่าง (เงินทศนิยม 2 ตำแหน่ง)
+หมายเหตุ: ตัวอย่างใน PDF สลับช่องและคำนวณผลรวมผิด ข้อนี้จึงใช้ค่าที่ถูกต้อง
+=== hint
+ข้อความอาจมีช่องว่าง (เช่น Apple Store) จึงใช้ scanf(" %[^\n]", s)
+1) อ่าน 4 ข้อความ
+2) วน 3 รอบ อ่านชื่อ จำนวน ราคา แล้วสะสม จำนวน*ราคา
+3) VAT = รวม*0.07 และ Amount Due = รวม+VAT
+=== ref
+#include <stdio.h>
+int main(void) {
+    char no[64], date[64], due[64], name[64], item[64];
+    int q;
+    double price, total = 0;
+    scanf(" %63[^\n] %63[^\n] %63[^\n] %63[^\n]", no, date, due, name);
+    for (int i = 0; i < 3; i++) {
+        scanf(" %63[^\n] %d %lf", item, &q, &price);
+        total += q * price;
+    }
+    printf("Invoice No.: %s\nDate: %s\nCustomer: %s\nDue Date: %s\n", no, date, name, due);
+    printf("Total Amount: %.2f\nVAT: %.2f\nAmount Due: %.2f\n", total, total * 0.07, total * 1.07);
+    return 0;
+}
+=== sample
+A230/02
+19/11/2012
+28/11/2012
+Apple Store
+Iphone5
+3
+20000
+Earphones
+10
+1000
+USB
+9
+500
+---
+Invoice No.: A230/02
+Date: 19/11/2012
+Customer: Apple Store
+Due Date: 28/11/2012
+Total Amount: 74500.00
+VAT: 5215.00
+Amount Due: 79715.00
+=== test
+B-1
+01/01/2025
+15/01/2025
+Somchai Jaidee
+Pen
+10
+12.5
+Paper A4
+2
+110
+Ruler
+1
+15
+##### 20
+=== title
+ชนิดข้อมูลกับผลการคำนวณ
+=== statement
+กำหนด int a=5, b=3, c=2; float d=0.5; และ float y
+แสดงค่า y ของแต่ละคำสั่ง บรรทัดละค่า ทศนิยม 2 ตำแหน่ง
+1) y = a*b+c
+2) y = b+c*b
+3) y = a*a+b*b+c*c
+4) y = c%5
+5) y = a/c
+6) y = a/d
+=== hint
+สังเกตข้อ 5 กับ 6: int หาร int ได้จำนวนเต็ม แต่ int หาร float ได้ทศนิยม
+1) ประกาศตัวแปรตามโจทย์
+2) กำหนด y ทีละคำสั่ง แล้วพิมพ์ด้วย %.2f
+=== ref
+#include <stdio.h>
+int main(void) {
+    int a = 5, b = 3, c = 2;
+    float d = 0.5f, y;
+    y = a * b + c;                 printf("%.2f\n", y);
+    y = b + c * b;                 printf("%.2f\n", y);
+    y = a * a + b * b + c * c;     printf("%.2f\n", y);
+    y = c % 5;                     printf("%.2f\n", y);
+    y = a / c;                     printf("%.2f\n", y);
+    y = a / d;                     printf("%.2f\n", y);
+    return 0;
+}
+=== sample
+
+---
+17.00
+9.00
+38.00
+2.00
+2.00
+10.00

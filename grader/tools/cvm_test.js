@@ -5,7 +5,7 @@ const src={}; for(const f of fs.readdirSync('../problems/src')) if(/^[wap]\d+\.t
 function ref(id){const [m,no]=id.split('-');const blk=src[m].split(/^##### /m).find(b=>b.split('\n')[0].trim()===no);const mm=/=== ref\n([\s\S]*?)\n=== /.exec(blk);return mm[1];}
 const norm=s=>s.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\s+$/,'');
 let ok=0,bad=0,unsup=0;const fails={};
-for(const p of data){let code;try{code=ref(p.id);}catch(e){continue;}
+for(const p of data){if(p.outfiles)continue;let code;try{code=ref(p.id);}catch(e){continue;}
   let res='ok';
   for(const t of p.tests.slice(0,3)){
     try{const out=new VM(code,t.input,{}).runAll(2e6);
@@ -17,5 +17,5 @@ for(const p of data){let code;try{code=ref(p.id);}catch(e){continue;}
   }
   if(res==='ok')ok++;else{ if(/ยังไม่รองรับ|ไม่พบฟังก์ชัน/.test(res))unsup++;else bad++; (fails[res.slice(0,70)]=fails[res.slice(0,70)]||[]).push(p.id);}
 }
-console.log({ok,unsup,bad,total:data.length});
+console.log({ok,unsup,bad,total:data.filter(p=>!p.outfiles).length});
 for(const k in fails)console.log(fails[k].length,k,fails[k].slice(0,6).join(','));

@@ -358,3 +358,167 @@ int main(void) {
 1
 1
 4
+##### 1
+=== title
+ฟังก์ชัน cal คืนค่า 3 ตัว
+=== statement
+รับจำนวนเต็ม 3 ค่า เรียกฟังก์ชัน cal ให้คืนผล 3 ค่า: ค่าแรกยกกำลัง 2, ค่าที่สองบวก 100, ค่าที่สามลบ 50
+พิมพ์ผลภายในฟังก์ชัน บรรทัดละค่า
+=== options
+require=cal
+=== hint
+ฟังก์ชันคืนค่าด้วย return ได้ตัวเดียว ถ้าต้องการ 3 ตัวให้ส่งพอยน์เตอร์เข้าไป
+1) void cal(int *a, int *b, int *c)
+2) แก้ค่าผ่าน *a *b *c แล้วพิมพ์
+3) main เรียก cal(&a, &b, &c)
+=== ref
+#include <stdio.h>
+void cal(int *a, int *b, int *c) {
+    *a = *a * *a;
+    *b += 100;
+    *c -= 50;
+    printf("%d\n%d\n%d\n", *a, *b, *c);
+}
+int main(void) {
+    int a, b, c;
+    scanf("%d %d %d", &a, &b, &c);
+    cal(&a, &b, &c);
+    return 0;
+}
+=== sample
+3 4 5
+---
+9
+104
+-45
+=== test
+-6 0 100
+=== test
+0 -100 50
+##### 5
+=== title
+ฟังก์ชัน calculator: สถิติ
+=== statement
+รับ n (1-100) ตามด้วยจำนวนเต็ม n ตัว จากนั้นรับเมนูวนไปเรื่อยๆ
+1 = ค่าเฉลี่ย (ทศนิยม 2 ตำแหน่ง)
+2 = มัธยฐาน (ถ้า n คู่ ใช้ค่าที่น้อยกว่าในคู่กลาง)
+3 = ฐานนิยม (รับประกันว่ามีค่าเดียว)
+4 = ส่วนเบี่ยงเบนมาตรฐานแบบประชากร (ทศนิยม 2 ตำแหน่ง)
+5 = Z-score: รับค่า x เพิ่ม แล้วแสดง (x - ค่าเฉลี่ย) / SD (ทศนิยม 2 ตำแหน่ง, รับประกัน SD ไม่เป็น 0)
+6 = จบโปรแกรม
+พิมพ์เฉพาะคำตอบ บรรทัดละค่า ต้องมีฟังก์ชันชื่อ calculator
+=== options
+require=calculator
+=== hint
+เรียงข้อมูลก่อนหนึ่งครั้ง จะหามัธยฐานและฐานนิยมได้ง่าย
+1) มัธยฐาน = a[(n-1)/2]
+2) ฐานนิยม: นับช่วงค่าซ้ำที่ติดกัน เก็บช่วงที่ยาวสุด
+3) SD = sqrt(ผลรวมของ (a[i]-mean)^2 / n)
+=== ref
+#include <stdio.h>
+#include <math.h>
+void calculator(int menu, const int a[], int n) {
+    double mean = 0, var = 0;
+    for (int i = 0; i < n; i++) mean += a[i];
+    mean /= n;
+    for (int i = 0; i < n; i++) var += (a[i] - mean) * (a[i] - mean);
+    double sd = sqrt(var / n);
+    if (menu == 1) printf("%.2f\n", mean);
+    else if (menu == 2) printf("%d\n", a[(n - 1) / 2]);
+    else if (menu == 3) {
+        int best = a[0], len = 0, max = 0;
+        for (int i = 0; i < n; i++) {
+            len = (i && a[i] == a[i - 1]) ? len + 1 : 1;
+            if (len > max) { max = len; best = a[i]; }
+        }
+        printf("%d\n", best);
+    } else if (menu == 4) printf("%.2f\n", sd);
+    else if (menu == 5) {
+        int x;
+        scanf("%d", &x);
+        printf("%.2f\n", (x - mean) / sd);
+    }
+}
+int main(void) {
+    int n, a[100], menu;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }
+    while (scanf("%d", &menu) == 1 && menu != 6)
+        calculator(menu, a, n);
+    return 0;
+}
+=== sample
+5
+4 8 6 8 2
+1 2 3 4 5 10 6
+---
+5.60
+6
+8
+2.33
+1.89
+=== test
+4
+10 1 1 7
+2 3 1 6
+=== test
+1
+5
+1 2 3 4 6
+=== test
+6
+-3 -3 0 2 9 1
+4 1 5 -3 2 3 6
+##### 9
+=== title
+พื้นที่สี่เหลี่ยม/วงกลมตามเมนู
+=== statement
+รับเมนู: 1 = สี่เหลี่ยม (รับความกว้างและความยาวเป็นจำนวนเต็ม แสดงพื้นที่เป็นจำนวนเต็ม), 2 = วงกลม (รับรัศมีเป็นทศนิยม แสดงพื้นที่ทศนิยม 2 ตำแหน่ง, ใช้ π = 3.14)
+คำนวณในฟังก์ชัน rectangle และ circle ที่คืนค่ากลับมาพิมพ์ใน main
+=== options
+require=rectangle,circle
+=== hint
+แยกเป็น 2 ฟังก์ชันที่ return ผลลัพธ์
+1) int rectangle(int w, int h)
+2) double circle(double r)
+3) main ใช้ if ตามเมนู แล้วพิมพ์ %d หรือ %.2f
+=== ref
+#include <stdio.h>
+int rectangle(int w, int h) { return w * h; }
+double circle(double r) { return 3.14 * r * r; }
+int main(void) {
+    int m;
+    scanf("%d", &m);
+    if (m == 1) {
+        int w, h;
+        scanf("%d %d", &w, &h);
+        printf("%d\n", rectangle(w, h));
+    } else if (m == 2) {
+        double r;
+        scanf("%lf", &r);
+        printf("%.2f\n", circle(r));
+    }
+    return 0;
+}
+=== sample
+1
+4 5
+---
+20
+=== sample
+2
+2.5
+---
+19.62
+=== test
+1
+1 1
+=== test
+2
+10
+=== test
+2
+0.5

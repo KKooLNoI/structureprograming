@@ -21,6 +21,14 @@ function parse(lines) {
   return secs;
 }
 
+// แยกไฟล์ตั้งต้นของ test case: บรรทัด "@@file ชื่อไฟล์" แล้วตามด้วยเนื้อหา (stdin อยู่ก่อนบรรทัด @@file แรก)
+function withFiles(text) {
+  const parts = text.split(/^@@file +([\w.-]+) *$\n?/m);
+  const files = {};
+  for (let i = 1; i < parts.length; i += 2) files[parts[i]] = parts[i + 1].replace(/\n+$/, '') + '\n';
+  return parts.length > 1 ? { stdin: parts[0].replace(/\n+$/, ''), files } : { stdin: text };
+}
+
 // ใส่ \n ท้าย input เสมอ
 const nl = s => (s.endsWith('\n') ? s : s + '\n');
 
@@ -54,6 +62,7 @@ async function main() {
       if (m[1] === 'timeout') p.timeout = Number(m[2]);
       else if (m[1] === 'level') p.level = m[2].trim();
       else if (m[1] === 'compare') p.compare = m[2];
+      else if (m[1] === 'outfiles') p.outfiles = m[2].split(',').map(s => s.trim()).filter(Boolean);
       else if (m[1] === 'require') p.require = m[2].split(',').map(s => s.trim()).filter(Boolean);
       else if (m[1] === 'forbid') p.forbid = m[2].split(',').map(s => s.trim()).filter(Boolean);
     }
@@ -66,18 +75,19 @@ async function main() {
     const cases = [];
     for (const s of all('sample')) {
       const i = s.search(/^---\s*$/m);
-      if (i >= 0) cases.push({ sample: true, input: nl(s.slice(0, i).replace(/\s+$/, '')), pdf: s.slice(i).replace(/^---[ \t]*\n?/, '').replace(/\s+$/, '') + '\n' });
-      else cases.push({ sample: true, input: nl(s) });
+      const add = (body, extra) => { const w = withFiles(body); cases.push(Object.assign({ sample: true, input: nl(w.stdin) }, w.files && { files: w.files }, extra)); };
+      if (i >= 0) add(s.slice(0, i).replace(/\s+$/, ''), { pdf: s.slice(i).replace(/^---[ \t]*\n?/, '').replace(/\s+$/, '') + '\n' });
+      else add(s);
     }
-    for (const t of all('test')) cases.push({ sample: false, input: nl(t) });
+    for (const t of all('test')) { const w = withFiles(t); cases.push(Object.assign({ sample: false, input: nl(w.stdin) }, w.files && { files: w.files })); }
     if (!cases.length) errors.push(`${id}: ไม่มี sample/test`);
     for (const tc of cases) {
-      const r = await runCase(dir, tc, 5000);
+      const r = await runCase(dir, p.outfiles ? Object.assign({ outfiles: p.outfiles }, tc) : tc, 5000);
       if (r.verdict !== 'AC') { errors.push(`${id}: ref รันไม่ผ่าน (${r.verdict}) ด้วย input ${JSON.stringify(tc.input.slice(0, 60))}`); continue; }
       if (tc.pdf !== undefined && !same(tc.pdf, r.actual, p.compare)) {
         errors.push(`${id}: ref ไม่ตรงกับ sample ใน PDF\n  input:    ${JSON.stringify(tc.input)}\n  PDF:      ${JSON.stringify(tc.pdf)}\n  ref ได้:  ${JSON.stringify(r.actual)}`);
       }
-      p.tests.push({ sample: tc.sample, input: tc.input, output: tc.pdf !== undefined ? tc.pdf : r.actual });
+      p.tests.push({ sample: tc.sample, input: tc.input, ...(tc.files && { files: tc.files }), output: tc.pdf !== undefined ? tc.pdf : r.actual });
     }
     problems.push(p);
   }

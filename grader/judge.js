@@ -105,9 +105,52 @@ async function compile(code, dir, uid) {
   return { ok: r.code === 0 && !r.killed, log };
 }
 
+// โจทย์อ่าน/เขียนไฟล์: แต่ละ test case รันในโฟลเดอร์ใหม่ที่มีไฟล์ตั้งต้นให้
+// โฟลเดอร์แม่เป็นของเซิร์ฟเวอร์ โค้ดผู้ส่งจึงสลับโฟลเดอร์เป็นลิงก์ไม่ได้ และเขียนไฟล์ตั้งต้นให้ครบก่อนยกสิทธิ์
+function prepareFiles(files, uid) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'io-'));
+  const cwd = path.join(root, 'w');
+  fs.chmodSync(root, 0o755);
+  fs.mkdirSync(cwd);
+  for (const [name, text] of Object.entries(files || {})) {
+    const fd = fs.openSync(path.join(cwd, name), 'wx', 0o644);
+    fs.writeSync(fd, text);
+    if (uid) fs.fchownSync(fd, uid, uid);
+    fs.closeSync(fd);
+  }
+  if (uid) fs.chownSync(cwd, uid, uid);
+  return { root, cwd };
+}
+
+// อ่านไฟล์ที่โค้ดผู้ส่งเขียน: เซิร์ฟเวอร์อาจเป็น root จึงห้ามตามลิงก์ และรับเฉพาะไฟล์ธรรมดาที่ผู้ส่งเป็นเจ้าของ
+function readOutFile(file, uid) {
+  let fd;
+  try {
+    fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.nlink !== 1 || (uid && st.uid !== uid)) return null;
+    const buf = Buffer.alloc(65536);
+    return buf.toString('utf8', 0, fs.readSync(fd, buf, 0, buf.length, 0));
+  } catch (e) {
+    return null;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
 async function runCase(dir, tc, timeout, uid) {
-  const sh = 'ulimit -v 524288; ulimit -f 2048; ulimit -u 256; ulimit -c 0; exec ' + (useNonet ? NONET + ' ' : '') + './main';
-  const r = await exec('bash', ['-c', sh], { cwd: dir, input: tc.input, timeout, uid });
+  const io = tc.files || tc.outfiles ? prepareFiles(tc.files, uid) : null;
+  const bin = io ? "'" + path.join(dir, 'main') + "'" : './main';
+  const sh = 'ulimit -v 524288; ulimit -f 2048; ulimit -u 256; ulimit -c 0; exec ' + (useNonet ? NONET + ' ' : '') + bin;
+  const r = await exec('bash', ['-c', sh], { cwd: io ? io.cwd : dir, input: tc.input, timeout, uid });
+  if (io) {
+    // ต่อเนื้อหาไฟล์ผลลัพธ์ท้าย stdout แล้วเทียบกับเฉลยพร้อมกัน
+    for (const name of tc.outfiles || []) {
+      const text = readOutFile(path.join(io.cwd, name), uid);
+      r.out += (r.out && !r.out.endsWith('\n') ? '\n' : '') + `--- ไฟล์ ${name} ---\n` + (text === null ? '(ไม่มีไฟล์)' : text) + '\n';
+    }
+    fs.rmSync(io.root, { recursive: true, force: true });
+  }
   let verdict = 'AC';
   if (r.killed === 'TLE') verdict = 'TLE';
   else if (r.killed === 'OLE') verdict = 'OLE';
@@ -129,12 +172,12 @@ async function grade(problem, code) {
     const timeout = (problem.timeout || 2) * 1000;
     for (let i = 0; i < problem.tests.length; i++) {
       const tc = problem.tests[i];
-      const r = await runCase(dir, tc, timeout, uid);
+      const r = await runCase(dir, problem.outfiles ? Object.assign({ outfiles: problem.outfiles }, tc) : tc, timeout, uid);
       let verdict = r.verdict;
       if (verdict === 'AC' && !same(tc.output, r.actual, problem.compare)) verdict = 'WA';
       res.tests.push({
         n: i + 1, sample: !!tc.sample, verdict, ms: r.ms,
-        input: tc.input.slice(0, 2000), expected: tc.output.slice(0, 4000),
+        input: tc.input.slice(0, 2000), files: tc.files, expected: tc.output.slice(0, 4000),
         actual: r.actual.slice(0, 4000), stderr: r.stderr, signal: r.signal,
       });
       if (verdict === 'AC') res.passed++;
