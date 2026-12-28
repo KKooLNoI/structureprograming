@@ -64,6 +64,11 @@ function staticChecks(code, problem) {
   return issues;
 }
 
+// ตัดเครือข่ายของโปรแกรมผู้ส่งด้วย sandbox/nonet.c (คอมไพล์ไว้ใน Dockerfile) ถ้าเครื่องใช้ไม่ได้จะรันตามปกติและเตือนใน log
+const NONET = process.env.NONET || '/usr/local/bin/nonet';
+const useNonet = fs.existsSync(NONET) && require('child_process').spawnSync(NONET, ['/bin/true']).status === 0;
+if (SANDBOX && !useNonet) console.warn('คำเตือน: ใช้ nonet ไม่ได้ โปรแกรมที่ส่งตรวจยังใช้เครือข่ายได้');
+
 function exec(cmd, args, { input = '', timeout = 2000, cwd, uid } = {}) {
   return new Promise(resolve => {
     const t0 = Date.now();
@@ -101,7 +106,7 @@ async function compile(code, dir, uid) {
 }
 
 async function runCase(dir, tc, timeout, uid) {
-  const sh = 'ulimit -v 524288; ulimit -f 2048; ulimit -u 256; ulimit -c 0; exec ./main';
+  const sh = 'ulimit -v 524288; ulimit -f 2048; ulimit -u 256; ulimit -c 0; exec ' + (useNonet ? NONET + ' ' : '') + './main';
   const r = await exec('bash', ['-c', sh], { cwd: dir, input: tc.input, timeout, uid });
   let verdict = 'AC';
   if (r.killed === 'TLE') verdict = 'TLE';

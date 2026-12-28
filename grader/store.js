@@ -6,22 +6,34 @@ const path = require('path');
 
 const MAX_CODE = 60000;
 const SCHEMA = 'cgrader';
+// Postgres เก็บอักขระ NUL ไม่ได้ ทั้งใน text และ jsonb (ในข้อความ JSON จะอยู่ในรูป \u0000)
+const noNul = s => s.replace(/\u0000/g, '');
+const cleanJson = v => JSON.stringify(v, (k, x) => typeof x === 'string' ? noNul(x) : x);
 
 // ---------------------------------------------------------------- Postgres
 function pgStore(url) {
   const { Pool } = require('pg');
   const pool = new Pool({ connectionString: url, max: 4, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
+  // การเชื่อมต่อที่ว่างอยู่อาจถูกฝั่งฐานข้อมูลตัด ถ้าไม่ดัก event นี้เซิร์ฟเวอร์จะล่มทั้งตัว
+  pool.on('error', e => console.error('การเชื่อมต่อฐานข้อมูลหลุด', e.message));
   const q = (sql, args) => pool.query(sql, args).then(r => r.rows);
   const one = async (sql, args) => (await q(sql, args))[0] || null;
   const num = r => r && { ...r, id: Number(r.id) };
   return {
     kind: 'postgres',
-    async init() { await q('select 1'); },
+    async init() {
+      const r = await one(`select to_regclass('${SCHEMA}.user_state') as t`);
+      if (!r.t) await pool.query(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+    },
     async createUser(username, display, salt, hash) {
       try { return num(await one(`insert into ${SCHEMA}.users(username,display_name,pw_salt,pw_hash) values($1,$2,$3,$4) returning id,username,display_name`, [username, display, salt, hash])); }
       catch (e) { if (e.code === '23505') return null; throw e; }
     },
     async userByName(username) { return num(await one(`select id,username,display_name,pw_salt,pw_hash from ${SCHEMA}.users where username=$1`, [username])); },
+    async setPassword(uid, salt, hash, keepTh) {
+      await q(`update ${SCHEMA}.users set pw_salt=$2,pw_hash=$3 where id=$1`, [uid, salt, hash]);
+      await q(`delete from ${SCHEMA}.sessions where user_id=$1 and token_hash<>$2`, [uid, keepTh]);
+    },
     async addSession(th, uid) {
       await q(`insert into ${SCHEMA}.sessions(token_hash,user_id) values($1,$2)`, [th, uid]);
       await q(`delete from ${SCHEMA}.sessions where created_at < now() - interval '60 days'`);
@@ -29,7 +41,7 @@ function pgStore(url) {
     async userBySession(th) { return num(await one(`select u.id,u.username,u.display_name from ${SCHEMA}.sessions s join ${SCHEMA}.users u on u.id=s.user_id where s.token_hash=$1`, [th])); },
     async delSession(th) { await q(`delete from ${SCHEMA}.sessions where token_hash=$1`, [th]); },
     async addSubmission(uid, s) {
-      await q(`insert into ${SCHEMA}.submissions(user_id,problem_id,verdict,passed,total,code) values($1,$2,$3,$4,$5,$6)`, [uid, s.problemId, s.verdict, s.passed, s.total, s.code.slice(0, MAX_CODE)]);
+      await q(`insert into ${SCHEMA}.submissions(user_id,problem_id,verdict,passed,total,code) values($1,$2,$3,$4,$5,$6)`, [uid, s.problemId, s.verdict, s.passed, s.total, noNul(s.code.slice(0, MAX_CODE))]);
       await q(`delete from ${SCHEMA}.submissions where user_id=$1 and id not in (select id from ${SCHEMA}.submissions where user_id=$1 order by id desc limit 2000)`, [uid]);
     },
     async history(uid, problemId, limit) {
@@ -42,7 +54,7 @@ function pgStore(url) {
     },
     async getState(uid) { const r = await one(`select progress,game,updated_at from ${SCHEMA}.user_state where user_id=$1`, [uid]); return r ? { progress: r.progress, game: r.game } : { progress: {}, game: {} }; },
     async setState(uid, st) {
-      await q(`insert into ${SCHEMA}.user_state(user_id,progress,game,updated_at) values($1,$2,$3,now()) on conflict (user_id) do update set progress=$2,game=$3,updated_at=now()`, [uid, JSON.stringify(st.progress), JSON.stringify(st.game)]);
+      await q(`insert into ${SCHEMA}.user_state(user_id,progress,game,updated_at) values($1,$2,$3,now()) on conflict (user_id) do update set progress=$2,game=$3,updated_at=now()`, [uid, cleanJson(st.progress), cleanJson(st.game)]);
     },
     // ตารางอันดับ: จำนวนข้อที่ผ่าน (AC อย่างน้อย 1 ครั้ง) + XP จาก state
     async board() {
@@ -75,6 +87,11 @@ function fileStore(file) {
       db.users.push(u); flush(); return pub(u);
     },
     async userByName(username) { return db.users.find(u => u.username === username) || null; },
+    async setPassword(uid, salt, hash, keepTh) {
+      Object.assign(db.users.find(u => u.id === uid), { pw_salt: salt, pw_hash: hash });
+      for (const [th, s] of Object.entries(db.sessions)) if (s.uid === uid && th !== keepTh) delete db.sessions[th];
+      flush();
+    },
     async addSession(th, uid) { db.sessions[th] = { uid, at: Date.now() }; flush(); },
     async userBySession(th) { const s = db.sessions[th]; return s ? pub(db.users.find(u => u.id === s.uid)) : null; },
     async delSession(th) { delete db.sessions[th]; flush(); },

@@ -80,11 +80,26 @@
   function toast(html) { const box = document.getElementById('toasts') || Object.assign(document.body.appendChild(document.createElement('div')), { id: 'toasts' }); const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = html; box.appendChild(t); setTimeout(() => t.classList.add('out'), 3000); setTimeout(() => t.remove(), 3600); }
   function menu() {
     const m = modal(`<h3>👤 ${esc(auth.user.name)}</h3><p class="gsub">@${esc(auth.user.username)}${persistent ? '' : '<br>⚠️ เซิร์ฟเวอร์นี้ยังเก็บข้อมูลชั่วคราว (ยังไม่ได้ตั้งฐานข้อมูลถาวร) ประวัติอาจหายเมื่อเซิร์ฟเวอร์รีสตาร์ท'}</p>
-      <div class="acmenu"><button class="ghost" data-a="history">📜 ประวัติการส่งของฉัน</button><button class="ghost" data-a="board">🏆 อันดับผู้เรียน</button><button class="ghost" data-a="out">ออกจากระบบ</button></div>`);
+      <div class="acmenu"><button class="ghost" data-a="history">📜 ประวัติการส่งของฉัน</button><button class="ghost" data-a="board">🏆 อันดับผู้เรียน</button><button class="ghost" data-a="pw">🔑 เปลี่ยนรหัสผ่าน</button><button class="ghost" data-a="out">ออกจากระบบ</button></div>`);
     m.addEventListener('click', async e => {
       const a = e.target.closest('[data-a]'); if (!a) return; m.remove();
       if (a.dataset.a === 'out') { await pushNow(); try { await call('/api/logout', { method: 'POST' }); } catch (x) { /* ignore */ } setAuth(null); toast('ออกจากระบบแล้ว'); }
+      else if (a.dataset.a === 'pw') passwordDialog();
       else deps.go(a.dataset.a);
+    });
+  }
+
+  function passwordDialog() {
+    const m = modal(`<h3>🔑 เปลี่ยนรหัสผ่าน</h3>
+      <form class="acform"><label>รหัสผ่านเดิม<input name="old" type="password" autocomplete="current-password" required maxlength="100"></label>
+      <label>รหัสผ่านใหม่ <small>(อย่างน้อย 6 ตัว)</small><input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="100"></label>
+      <div class="acerr" role="alert"></div><button class="go" type="submit">เปลี่ยนรหัสผ่าน</button></form>
+      <p class="gnote">เครื่องอื่นที่เข้าสู่ระบบด้วยบัญชีนี้จะถูกออกจากระบบ</p>`);
+    const f = m.querySelector('form'); f.old.focus();
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; m.querySelector('.acerr').textContent = '';
+      try { await call('/api/password', { method: 'POST', body: JSON.stringify({ old: f.old.value, password: f.password.value }) }); m.remove(); toast('เปลี่ยนรหัสผ่านแล้ว'); }
+      catch (err) { m.querySelector('.acerr').textContent = err.message; b.disabled = false; }
     });
   }
 

@@ -42,7 +42,9 @@ function limited(ip) {
   if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(t => now - t < 60000)) hits.delete(k);
   return arr.length > RATE_PER_MIN;
 }
-const clientIp = req => req.headers['fly-client-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
+// ใช้เฉพาะ header ที่ proxy ด้านหน้าเขียนทับให้ (ผู้ใช้ปลอมไม่ได้): Fly = fly-client-ip, Render/Cloudflare = cf-connecting-ip
+const clientIp = req => (process.env.FLY_APP_NAME && req.headers['fly-client-ip']) || req.headers['cf-connecting-ip']
+  || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
 
 // จำกัดจำนวนงานที่ตรวจพร้อมกัน
 let running = 0; const waiting = [];
@@ -61,6 +63,13 @@ function authLimited(ip) {
   const now = Date.now(), a = (authHits.get(ip) || []).filter(t => now - t < 60000); a.push(now); authHits.set(ip, a);
   if (authHits.size > 5000) for (const [k, v] of authHits) if (!v.some(t => now - t < 60000)) authHits.delete(k);
   return a.length > 10;
+}
+// กันเดารหัสผ่าน: นับครั้งที่ผิดต่อชื่อผู้ใช้ (ไม่ขึ้นกับ IP) เกิน 10 ครั้งใน 10 นาทีให้รอ
+const badLogins = new Map();
+const recentBad = name => (badLogins.get(name) || []).filter(t => Date.now() - t < 600000);
+function addBadLogin(name) {
+  badLogins.set(name, [...recentBad(name), Date.now()]);
+  if (badLogins.size > 5000) for (const k of badLogins.keys()) if (!recentBad(k).length) badLogins.delete(k);
 }
 const cleanName = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 30);
 
@@ -93,16 +102,29 @@ http.createServer(async (req, res) => {
         if (!u) return json(res, 409, { error: 'ชื่อผู้ใช้นี้มีคนใช้แล้ว' });
         return json(res, 200, { token: await newSession(u.id), user: { username: u.username, name: u.display_name } });
       }
+      if (recentBad(username).length >= 10) return json(res, 429, { error: 'ใส่รหัสผ่านผิดหลายครั้งเกินไป รอ 10 นาทีแล้วลองใหม่' });
       const u = await store.userByName(username);
       const salt = u ? u.pw_salt : 'x'.repeat(32), h = await scrypt(pw, salt);
-      if (!u || !crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(u.pw_hash, 'hex'))) return json(res, 401, { error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' });
+      if (!u || !crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(u.pw_hash, 'hex'))) { addBadLogin(username); return json(res, 401, { error: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง' }); }
+      badLogins.delete(username);
       return json(res, 200, { token: await newSession(u.id), user: { username: u.username, name: u.display_name } });
     }
-    if (url.pathname === '/api/me' || url.pathname === '/api/logout' || url.pathname === '/api/state' || url.pathname === '/api/history' || /^\/api\/history\/\d+$/.test(url.pathname)) {
+    if (url.pathname === '/api/me' || url.pathname === '/api/logout' || url.pathname === '/api/password' || url.pathname === '/api/state' || url.pathname === '/api/history' || /^\/api\/history\/\d+$/.test(url.pathname)) {
       const u = await userOf(req);
       if (!u) return json(res, 401, { error: 'กรุณาเข้าสู่ระบบ' });
       if (url.pathname === '/api/me') return json(res, 200, { user: { username: u.username, name: u.display_name } });
       if (url.pathname === '/api/logout' && req.method === 'POST') { await store.delSession(sha(tokenOf(req))); return json(res, 200, { ok: true }); }
+      if (url.pathname === '/api/password' && req.method === 'POST') {
+        let d; try { d = JSON.parse(await body(req, 5000)); } catch (e) { return json(res, 400, { error: 'ข้อมูลไม่ถูกต้อง' }); }
+        const old = String(d.old || ''), pw = String(d.password || '');
+        if (recentBad(u.username).length >= 10) return json(res, 429, { error: 'ใส่รหัสผ่านผิดหลายครั้งเกินไป รอ 10 นาทีแล้วลองใหม่' });
+        if (pw.length < 6 || pw.length > 100) return json(res, 400, { error: 'รหัสผ่านใหม่ต้องยาว 6-100 ตัวอักษร' });
+        const full = await store.userByName(u.username);
+        if (!crypto.timingSafeEqual(Buffer.from(await scrypt(old, full.pw_salt), 'hex'), Buffer.from(full.pw_hash, 'hex'))) { addBadLogin(u.username); return json(res, 403, { error: 'รหัสผ่านเดิมไม่ถูกต้อง' }); }
+        const salt = crypto.randomBytes(16).toString('hex');
+        await store.setPassword(u.id, salt, await scrypt(pw, salt), sha(tokenOf(req))); // ออกจากระบบเครื่องอื่นทั้งหมด
+        return json(res, 200, { ok: true });
+      }
       if (url.pathname === '/api/state') {
         if (req.method === 'GET') return json(res, 200, await store.getState(u.id));
         if (req.method === 'PUT') {
@@ -116,7 +138,7 @@ http.createServer(async (req, res) => {
         const pid = url.searchParams.get('problem'); const lim = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 100));
         return json(res, 200, { items: await store.history(u.id, pid && /^[\w-]+$/.test(pid) ? pid : null, lim) });
       }
-      if (req.method === 'GET' && (m = /^\/api\/history\/(\d+)$/.exec(url.pathname))) {
+      if (req.method === 'GET' && (m = /^\/api\/history\/(\d{1,15})$/.exec(url.pathname))) {
         const s = await store.submission(u.id, Number(m[1])); return s ? json(res, 200, s) : json(res, 404, { error: 'ไม่พบรายการ' });
       }
       return json(res, 405, { error: 'method not allowed' });
