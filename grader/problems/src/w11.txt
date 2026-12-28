@@ -13,13 +13,29 @@ compare=float
 2) พิมพ์ Quadrant ของแต่ละจุดบรรทัดละค่า
 3) บรรทัดสุดท้าย: ระยะห่าง = sqrt((x1-x2)² + (y1-y2)²) %.2f (ต้อง math.h)
 === ref
-#include <stdio.h>
 #include <math.h>
-typedef struct { int x; int y; } POINT;
-double Dist(POINT a, POINT b){ return sqrt((double)(a.x-b.x)*(a.x-b.x)+(double)(a.y-b.y)*(a.y-b.y)); }
-int Quad(POINT p){ return p.x>0&&p.y>0?1:p.x<0&&p.y>0?2:p.x<0&&p.y<0?3:4; }
-int main(void){ int n; POINT p[100]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d %d",&p[i].x,&p[i].y);
- for(int i=0;i<n;i++) printf("%d\n",Quad(p[i])); printf("%.2f\n",Dist(p[0],p[1])); return 0; }
+#include <stdio.h>
+typedef struct {
+    int x;
+    int y;
+} POINT;
+double Dist(POINT a, POINT b) {
+    return sqrt((double)(a.x - b.x) * (a.x - b.x) + (double)(a.y - b.y) * (a.y - b.y));
+}
+int Quad(POINT p) {
+    return p.x > 0 && p.y > 0 ? 1 : p.x < 0 && p.y > 0 ? 2 : p.x < 0 && p.y < 0 ? 3 : 4;
+}
+int main(void) {
+    int n;
+    POINT p[100];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d %d", &p[i].x, &p[i].y);
+    for (int i = 0; i < n; i++)
+        printf("%d\n", Quad(p[i]));
+    printf("%.2f\n", Dist(p[0], p[1]));
+    return 0;
+}
 === sample
 2
 2 -2
@@ -61,11 +77,21 @@ struct vector3D มี X, Y, Z ความยาว = sqrt(X² + Y² + Z²)
 1) ฟังก์ชัน FindLength รับ struct คืน double
 2) ต้อง #include <math.h> และพิมพ์ตามรูปแบบในโจทย์
 === ref
-#include <stdio.h>
 #include <math.h>
-struct vector3D { double X,Y,Z; };
-double FindLength(struct vector3D v){ return sqrt(v.X*v.X+v.Y*v.Y+v.Z*v.Z); }
-int main(void){ int n; struct vector3D v; scanf("%d %lf %lf %lf",&n,&v.X,&v.Y,&v.Z); printf("%.2f\n",FindLength(v)); return 0; }
+#include <stdio.h>
+struct vector3D {
+    double X, Y, Z;
+};
+double FindLength(struct vector3D v) {
+    return sqrt(v.X * v.X + v.Y * v.Y + v.Z * v.Z);
+}
+int main(void) {
+    int n;
+    struct vector3D v;
+    scanf("%d %lf %lf %lf", &n, &v.X, &v.Y, &v.Z);
+    printf("%.2f\n", FindLength(v));
+    return 0;
+}
 === sample
 1
 0.5 1.2 2.0
@@ -99,9 +125,27 @@ int main(void){ int n; struct vector3D v; scanf("%d %lf %lf %lf",&n,&v.X,&v.Y,&v
 3) main พิมพ์ c[0..6] คั่นด้วยช่องว่าง
 === ref
 #include <stdio.h>
-typedef struct { int c[7]; } CASH;
-CASH calc(long a){ CASH r; int d[7]={1000,500,100,50,20,10,1}; for(int i=0;i<7;i++){ r.c[i]=a/d[i]; a%=d[i]; } return r; }
-int main(void){ long a; scanf("%ld",&a); CASH r=calc(a); for(int i=0;i<7;i++) printf(i?" %d":"%d",r.c[i]); printf("\n"); return 0; }
+typedef struct {
+    int c[7];
+} CASH;
+CASH calc(long a) {
+    CASH r;
+    int d[7] = {1000, 500, 100, 50, 20, 10, 1};
+    for (int i = 0; i < 7; i++) {
+        r.c[i] = a / d[i];
+        a %= d[i];
+    }
+    return r;
+}
+int main(void) {
+    long a;
+    scanf("%ld", &a);
+    CASH r = calc(a);
+    for (int i = 0; i < 7; i++)
+        printf(i ? " %d" : "%d", r.c[i]);
+    printf("\n");
+    return 0;
+}
 === sample
 1751
 ---
@@ -133,12 +177,48 @@ output บรรทัดที่ 2: ผลรวมแต้มของไพ
 === ref
 #include <stdio.h>
 #include <string.h>
-typedef struct { char f; char s; int v; } CARD;
-int val(char c){ if(c=='A')return 1; if(c=='J')return 11; if(c=='Q')return 12; if(c=='K')return 13; return c-'0'; }
-int main(void){ int n; CARD c[52]; char b[8]; scanf("%d",&n); for(int i=0;i<n;i++){ scanf("%7s",b); c[i].f=b[0]; c[i].s=b[1]; c[i].v=val(b[0]); }
- int sum=0; for(int i=0;i<n;i++) sum+=c[i].v;
- for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(c[j].v>c[j+1].v){CARD t=c[j];c[j]=c[j+1];c[j+1]=t;}
- for(int i=0;i<n;i++) printf(i?", %c-%c":"%c-%c",c[i].f,c[i].s); printf("\n%d\n",sum); return 0; }
+typedef struct {
+    char f;
+    char s;
+    int v;
+} CARD;
+int val(char c) {
+    if (c == 'A')
+        return 1;
+    if (c == 'J')
+        return 11;
+    if (c == 'Q')
+        return 12;
+    if (c == 'K')
+        return 13;
+    return c - '0';
+}
+int main(void) {
+    int n;
+    CARD c[52];
+    char b[8];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%7s", b);
+        c[i].f = b[0];
+        c[i].s = b[1];
+        c[i].v = val(b[0]);
+    }
+    int sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += c[i].v;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (c[j].v > c[j + 1].v) {
+                CARD t = c[j];
+                c[j] = c[j + 1];
+                c[j + 1] = t;
+            }
+    for (int i = 0; i < n; i++)
+        printf(i ? ", %c-%c" : "%c-%c", c[i].f, c[i].s);
+    printf("\n%d\n", sum);
+    return 0;
+}
 === sample
 3
 3C

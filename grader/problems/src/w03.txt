@@ -16,10 +16,25 @@
 3) พิมพ์ "<lo> is the lowest" และ "<hi> is the greatest"
 === ref
 #include <stdio.h>
-int main(void){ int a,b,c; scanf("%d %d %d",&a,&b,&c);
- if(a==b&&b==c){ printf("Equal\n"); return 0; }
- int lo=a,hi=a; if(b<lo)lo=b; if(c<lo)lo=c; if(b>hi)hi=b; if(c>hi)hi=c;
- printf("%d is the lowest\n%d is the greatest\n",lo,hi); return 0; }
+int main(void) {
+    int a, b, c;
+    scanf("%d %d %d", &a, &b, &c);
+    if (a == b && b == c) {
+        printf("Equal\n");
+        return 0;
+    }
+    int lo = a, hi = a;
+    if (b < lo)
+        lo = b;
+    if (c < lo)
+        lo = c;
+    if (b > hi)
+        hi = b;
+    if (c > hi)
+        hi = c;
+    printf("%d is the lowest\n%d is the greatest\n", lo, hi);
+    return 0;
+}
 === sample
 3
 3
@@ -64,9 +79,17 @@ Equal
 3) ใช้ long long รับ x เผื่อค่าเกินช่วง int
 === ref
 #include <stdio.h>
-int main(void){ long long x; scanf("%lld",&x);
- if(x<=0||x>=2147483647LL) printf("0 < %lld < INT_MAX\n",x);
- else if(x%2==0) printf("%lld is even\n",x); else printf("%lld is odd\n",x); return 0; }
+int main(void) {
+    long long x;
+    scanf("%lld", &x);
+    if (x <= 0 || x >= 2147483647LL)
+        printf("0 < %lld < INT_MAX\n", x);
+    else if (x % 2 == 0)
+        printf("%lld is even\n", x);
+    else
+        printf("%lld is odd\n", x);
+    return 0;
+}
 === sample
 3
 ---
@@ -102,7 +125,13 @@ if เดียว: เงื่อนไขจริงจึงพิมพ์
 1) if (x < 0) printf("number < 0\n");
 === ref
 #include <stdio.h>
-int main(void){ int x; scanf("%d",&x); if(x<0) printf("number < 0\n"); return 0; }
+int main(void) {
+    int x;
+    scanf("%d", &x);
+    if (x < 0)
+        printf("number < 0\n");
+    return 0;
+}
 === sample
 -5
 ---
@@ -131,7 +160,12 @@ number < 0
 2) นอกนั้นได้ 10 แต้ม
 === ref
 #include <stdio.h>
-int main(void){ int x; scanf("%d",&x); printf("%d\n", x>5000?100:10); return 0; }
+int main(void) {
+    int x;
+    scanf("%d", &x);
+    printf("%d\n", x > 5000 ? 100 : 10);
+    return 0;
+}
 === sample
 5001
 ---
@@ -162,7 +196,12 @@ int main(void){ int x; scanf("%d",&x); printf("%d\n", x>5000?100:10); return 0; 
 3) else → Low
 === ref
 #include <stdio.h>
-int main(void){ double t; scanf("%lf",&t); puts(t>=80?"High":t>=50?"Medium":"Low"); return 0; }
+int main(void) {
+    double t;
+    scanf("%lf", &t);
+    puts(t >= 80 ? "High" : t >= 50 ? "Medium" : "Low");
+    return 0;
+}
 === sample
 77
 ---
@@ -190,7 +229,12 @@ Medium
 1) if (a > b) พิมพ์ a ไม่งั้นพิมพ์ b (เท่ากันก็ได้ค่าเดียวกัน)
 === ref
 #include <stdio.h>
-int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n",a>b?a:b); return 0; }
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d\n", a > b ? a : b);
+    return 0;
+}
 === sample
 20
 30
@@ -220,7 +264,12 @@ if-else สองทาง: >= 50 ยกกำลัง 2 (x*x) , น้อย�
 1) ระวังขอบ: 50 ต้องเข้าทางยกกำลัง
 === ref
 #include <stdio.h>
-int main(void){ int x; scanf("%d",&x); printf("%d\n", x>=50? x*x : x*3); return 0; }
+int main(void) {
+    int x;
+    scanf("%d", &x);
+    printf("%d\n", x >= 50 ? x * x : x * 3);
+    return 0;
+}
 === sample
 55
 ---
@@ -251,7 +300,12 @@ int main(void){ int x; scanf("%d",&x); printf("%d\n", x>=50? x*x : x*3); return 
 3) คะแนนเป็นทศนิยมได้ ใช้ double
 === ref
 #include <stdio.h>
-int main(void){ double s; scanf("%lf",&s); puts(s>=80?"A":s>=70?"B":s>=60?"C":s>=50?"D":"F"); return 0; }
+int main(void) {
+    double s;
+    scanf("%lf", &s);
+    puts(s >= 80 ? "A" : s >= 70 ? "B" : s >= 60 ? "C" : s >= 50 ? "D" : "F");
+    return 0;
+}
 === sample
 49.5
 ---
@@ -289,8 +343,17 @@ F
 3) เมนูอื่นไม่ทำอะไร แต่พิมพ์ยอดเสมอด้วย %.1f
 === ref
 #include <stdio.h>
-int main(void){ int m; double a, b=5000.50; scanf("%d %lf",&m,&a);
- if(m==1) b+=a; else if(m==2) b-=a; printf("%.1f\n",b); return 0; }
+int main(void) {
+    int m;
+    double a, b = 5000.50;
+    scanf("%d %lf", &m, &a);
+    if (m == 1)
+        b += a;
+    else if (m == 2)
+        b -= a;
+    printf("%.1f\n", b);
+    return 0;
+}
 === sample
 1
 255.50
@@ -323,9 +386,18 @@ int main(void){ int m; double a, b=5000.50; scanf("%d %lf",&m,&a);
 2) ทำแบบเดียวกันกับ b ที่เหลือคือ c
 === ref
 #include <stdio.h>
-int main(void){ int a,b,c,m; scanf("%d %d %d",&a,&b,&c);
- if((a>=b&&a<=c)||(a<=b&&a>=c)) m=a; else if((b>=a&&b<=c)||(b<=a&&b>=c)) m=b; else m=c;
- printf("%d\n",m); return 0; }
+int main(void) {
+    int a, b, c, m;
+    scanf("%d %d %d", &a, &b, &c);
+    if ((a >= b && a <= c) || (a <= b && a >= c))
+        m = a;
+    else if ((b >= a && b <= c) || (b <= a && b >= c))
+        m = b;
+    else
+        m = c;
+    printf("%d\n", m);
+    return 0;
+}
 === sample
 35
 69
@@ -355,8 +427,13 @@ music = ตัวตั้ง × 0.8 (น้อยกว่า 20% = เหล�
 2) พิมพ์ตามรูปแบบเป๊ะ ทศนิยม 2 ตำแหน่ง
 === ref
 #include <stdio.h>
-int main(void){ int c; scanf("%d",&c); double m=c*0.8, j=(c+m)/2;
- printf("Cherprang=%.2f, music=%.2f, jameji=%.2f\n",(double)c,m,j); return 0; }
+int main(void) {
+    int c;
+    scanf("%d", &c);
+    double m = c * 0.8, j = (c + m) / 2;
+    printf("Cherprang=%.2f, music=%.2f, jameji=%.2f\n", (double)c, m, j);
+    return 0;
+}
 === sample
 70
 ---
@@ -387,7 +464,12 @@ Cherprang=70.00, music=56.00, jameji=63.00
 2) printf("Area=%.2f\n", ...)
 === ref
 #include <stdio.h>
-int main(void){ double b,h; scanf("%lf %lf",&b,&h); printf("Area=%.2f\n",0.5*b*h); return 0; }
+int main(void) {
+    double b, h;
+    scanf("%lf %lf", &b, &h);
+    printf("Area=%.2f\n", 0.5 * b * h);
+    return 0;
+}
 === sample
 37
 10
@@ -419,8 +501,13 @@ kak is taller than IherePin = 50.00
 2) printf("%s is taller than %s = %.2f\n", ชื่อ1, ชื่อ2, h1-h2)
 === ref
 #include <stdio.h>
-int main(void){ char a[64],b[64]; double x,y; scanf("%63s %lf %63s %lf",a,&x,b,&y);
- printf("%s is taller than %s = %.2f\n",a,b,x-y); return 0; }
+int main(void) {
+    char a[64], b[64];
+    double x, y;
+    scanf("%63s %lf %63s %lf", a, &x, b, &y);
+    printf("%s is taller than %s = %.2f\n", a, b, x - y);
+    return 0;
+}
 === sample
 kak
 100
@@ -457,8 +544,13 @@ compare=float
 3) พิมพ์ค่าด้วย %f (6 ตำแหน่ง) ตามโจทย์
 === ref
 #include <stdio.h>
-int main(void){ double r; scanf("%lf",&r); double a=3.14159*r*r;
- printf("%f %s\n",a,a<=300?"small":"large"); return 0; }
+int main(void) {
+    double r;
+    scanf("%lf", &r);
+    double a = 3.14159 * r * r;
+    printf("%f %s\n", a, a <= 300 ? "small" : "large");
+    return 0;
+}
 === sample
 2.7
 === test
@@ -483,7 +575,13 @@ int main(void){ double r; scanf("%lf",&r); double a=3.14159*r*r;
 2) พิมพ์ %.2f
 === ref
 #include <stdio.h>
-int main(void){ double p; int n; scanf("%lf %d",&p,&n); printf("%.2f\n",p*n*1.07/2); return 0; }
+int main(void) {
+    double p;
+    int n;
+    scanf("%lf %d", &p, &n);
+    printf("%.2f\n", p * n * 1.07 / 2);
+    return 0;
+}
 === sample
 90
 3
@@ -513,9 +611,15 @@ sin/cos รับหน่วยเรเดียน ต้องแปลง�
 1) ใช้ π = 3.14 ตามโจทย์ (ไม่ใช้ M_PI)
 2) #include <math.h> พิมพ์ sin และ cos บรรทัดละค่า %.4f
 === ref
-#include <stdio.h>
 #include <math.h>
-int main(void){ double x; scanf("%lf",&x); double r=x*3.14/180; printf("%.4f\n%.4f\n",sin(r),cos(r)); return 0; }
+#include <stdio.h>
+int main(void) {
+    double x;
+    scanf("%lf", &x);
+    double r = x * 3.14 / 180;
+    printf("%.4f\n%.4f\n", sin(r), cos(r));
+    return 0;
+}
 === sample
 90
 ---
@@ -541,8 +645,17 @@ int main(void){ double x; scanf("%lf",&x); double r=x*3.14/180; printf("%.4f\n%.
 2) แต่ละรอบ พิมพ์ a/d[i] แล้ว a %= d[i]
 === ref
 #include <stdio.h>
-int main(void){ long a; scanf("%ld",&a); int d[7]={1000,500,100,50,20,10,1};
- for(int i=0;i<7;i++){ printf(i?" %ld":"%ld",a/d[i]); a%=d[i]; } printf("\n"); return 0; }
+int main(void) {
+    long a;
+    scanf("%ld", &a);
+    int d[7] = {1000, 500, 100, 50, 20, 10, 1};
+    for (int i = 0; i < 7; i++) {
+        printf(i ? " %ld" : "%ld", a / d[i]);
+        a %= d[i];
+    }
+    printf("\n");
+    return 0;
+}
 === sample
 1751
 ---
@@ -565,9 +678,14 @@ int main(void){ long a; scanf("%ld",&a); int d[7]={1000,500,100,50,20,10,1};
 ด้านตรงข้ามมุมฉาก = sqrt(a² + b²)
 1) ใช้ sqrt จาก math.h รับ/พิมพ์เป็น double ด้วย %.6f
 === ref
-#include <stdio.h>
 #include <math.h>
-int main(void){ double a,b; scanf("%lf %lf",&a,&b); printf("%.6f\n",sqrt(a*a+b*b)); return 0; }
+#include <stdio.h>
+int main(void) {
+    double a, b;
+    scanf("%lf %lf", &a, &b);
+    printf("%.6f\n", sqrt(a * a + b * b));
+    return 0;
+}
 === sample
 3.000000 4.000000
 ---
@@ -598,8 +716,19 @@ input: จำนวนเต็ม X และ Y (1 <= X,Y <= 1,000)   output: �
 3) ไม่งั้น (y + x - 1) / x (ปัดขึ้นด้วยจำนวนเต็ม)
 === ref
 #include <stdio.h>
-int main(void){ int x,y; scanf("%d %d",&x,&y); int r;
- if(y==x) r=1; else if(y<x) r=2; else r=(y+x-1)/x; printf("%d\n",r); return 0; }
+int main(void) {
+    int x, y;
+    scanf("%d %d", &x, &y);
+    int r;
+    if (y == x)
+        r = 1;
+    else if (y < x)
+        r = 2;
+    else
+        r = (y + x - 1) / x;
+    printf("%d\n", r);
+    return 0;
+}
 === sample
 3 12
 ---
@@ -632,9 +761,23 @@ output: แสดงตัวเลขทั้งหมดตามลำดั
 2) ตัวอักษร 'A' ↔ n[0], 'B' ↔ n[1], 'C' ↔ n[2] (ใช้ ch - 'A' เป็นดัชนี)
 === ref
 #include <stdio.h>
-int main(void){ int n[3],t; char o[8]; scanf("%d %d %d %7s",&n[0],&n[1],&n[2],o);
- for(int i=0;i<3;i++) for(int j=0;j<2-i;j++) if(n[j]>n[j+1]){t=n[j];n[j]=n[j+1];n[j+1]=t;}
- for(int i=0;i<3;i++){ printf(i?" %d":"%d", n[o[i]-'A']); } printf("\n"); return 0; }
+int main(void) {
+    int n[3], t;
+    char o[8];
+    scanf("%d %d %d %7s", &n[0], &n[1], &n[2], o);
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 2 - i; j++)
+            if (n[j] > n[j + 1]) {
+                t = n[j];
+                n[j] = n[j + 1];
+                n[j + 1] = t;
+            }
+    for (int i = 0; i < 3; i++) {
+        printf(i ? " %d" : "%d", n[o[i] - 'A']);
+    }
+    printf("\n");
+    return 0;
+}
 === sample
 1 5 3
 ABC
@@ -670,9 +813,17 @@ output: จำนวนวัน (จำนวนเต็มบวก)  ถ้�
 3) ถ้าสั่งแต่ไม่มีคนงานแผนกนั้น (>0 แต่คน = 0) → Unable to finish order
 === ref
 #include <stdio.h>
-int main(void){ int A,B,M,N; scanf("%d %d %d %d",&A,&B,&M,&N);
- if((M>0&&A==0)||(N>0&&B==0)){ printf("Unable to finish order\n"); return 0; }
- int d1=M>0?(M+6*A-1)/(6*A):0, d2=N>0?(N+10*B-1)/(10*B):0; printf("%d\n",d1>d2?d1:d2); return 0; }
+int main(void) {
+    int A, B, M, N;
+    scanf("%d %d %d %d", &A, &B, &M, &N);
+    if ((M > 0 && A == 0) || (N > 0 && B == 0)) {
+        printf("Unable to finish order\n");
+        return 0;
+    }
+    int d1 = M > 0 ? (M + 6 * A - 1) / (6 * A) : 0, d2 = N > 0 ? (N + 10 * B - 1) / (10 * B) : 0;
+    printf("%d\n", d1 > d2 ? d1 : d2);
+    return 0;
+}
 === sample
 1 0
 17 0

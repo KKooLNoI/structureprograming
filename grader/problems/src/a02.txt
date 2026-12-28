@@ -13,12 +13,21 @@ timeout=2
 ฟังก์ชัน power(a,b): ถ้า b=0 คืน 1, คำนวณ h = power(a,b/2) แล้ว h*h (mod m) และคูณ a ถ้า b เป็นเลขคี่ — อย่าลืม long long
 === ref
 #include <stdio.h>
-long long mp(long long a,long long b,long long m){
- if(b==0)return 1%m;
- long long h=mp(a,b/2,m);h=h*h%m;
- if(b&1)h=h*(a%m)%m;
- return h;}
-int main(void){long long a,b,m;scanf("%lld %lld %lld",&a,&b,&m);printf("%lld\n",mp(a,b,m));return 0;}
+long long mp(long long a, long long b, long long m) {
+    if (b == 0)
+        return 1 % m;
+    long long h = mp(a, b / 2, m);
+    h = h * h % m;
+    if (b & 1)
+        h = h * (a % m) % m;
+    return h;
+}
+int main(void) {
+    long long a, b, m;
+    scanf("%lld %lld %lld", &a, &b, &m);
+    printf("%lld\n", mp(a, b, m));
+    return 0;
+}
 === sample
 2 10 1000
 ---
@@ -47,8 +56,20 @@ Input: n (1 <= n <= 10)
 hanoi(n, จาก, ไป, ใช้พัก): เรียกตัวเองด้วย n-1 สองครั้ง คั่นด้วยการพิมพ์การย้ายแผ่นล่างสุด
 === ref
 #include <stdio.h>
-void hanoi(int n,char a,char c,char b){if(n==0)return;hanoi(n-1,a,b,c);printf("%c %c\n",a,c);hanoi(n-1,b,c,a);}
-int main(void){int n;scanf("%d",&n);printf("%d\n",(1<<n)-1);hanoi(n,'A','C','B');return 0;}
+void hanoi(int n, char a, char c, char b) {
+    if (n == 0)
+        return;
+    hanoi(n - 1, a, b, c);
+    printf("%c %c\n", a, c);
+    hanoi(n - 1, b, c, a);
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", (1 << n) - 1);
+    hanoi(n, 'A', 'C', 'B');
+    return 0;
+}
 === sample
 3
 ---
@@ -82,12 +103,33 @@ Output: ค่าทั้งหมดเรียงจากน้อยไป
 merge(l,m,r): ใช้ตัวชี้สองตัวเลือกตัวที่น้อยกว่าใส่อาร์เรย์ชั่วคราว (ใช้ <= เพื่อให้เสถียร) แล้วคัดลอกกลับ
 === ref
 #include <stdio.h>
-int a[5005],t[5005];
-void ms(int l,int r){if(r-l<2)return;int m=(l+r)/2;ms(l,m);ms(m,r);int i=l,j=m,k=l;
- while(i<m&&j<r)t[k++]=a[i]<=a[j]?a[i++]:a[j++];while(i<m)t[k++]=a[i++];while(j<r)t[k++]=a[j++];
- for(k=l;k<r;k++)a[k]=t[k];}
-int main(void){int n;scanf("%d",&n);for(int i=0;i<n;i++)scanf("%d",&a[i]);ms(0,n);
- for(int i=0;i<n;i++)printf("%d%c",a[i],i+1<n?' ':'\n');return 0;}
+int a[5005], t[5005];
+void ms(int l, int r) {
+    if (r - l < 2)
+        return;
+    int m = (l + r) / 2;
+    ms(l, m);
+    ms(m, r);
+    int i = l, j = m, k = l;
+    while (i < m && j < r)
+        t[k++] = a[i] <= a[j] ? a[i++] : a[j++];
+    while (i < m)
+        t[k++] = a[i++];
+    while (j < r)
+        t[k++] = a[j++];
+    for (k = l; k < r; k++)
+        a[k] = t[k];
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    ms(0, n);
+    for (int i = 0; i < n; i++)
+        printf("%d%c", a[i], i + 1 < n ? ' ' : '\n');
+    return 0;
+}
 === sample
 6
 5 2 9 1 5 6
@@ -119,9 +161,26 @@ Output: จำนวนวิธี
 แต่ละชิ้นมี 2 ทางเลือก: เลือก/ไม่เลือก เรียก go(i+1) สองแบบ แล้วนับเมื่อครบทุกชิ้นและผลรวมเท่า K (อย่านับกรณีไม่เลือกเลย)
 === ref
 #include <stdio.h>
-int n,a[25],k;long long cnt;
-void go(int i,int sum,int took){if(i==n){if(took&&sum==k)cnt++;return;}go(i+1,sum,took);go(i+1,sum+a[i],1);}
-int main(void){scanf("%d",&n);for(int i=0;i<n;i++)scanf("%d",&a[i]);scanf("%d",&k);go(0,0,0);printf("%lld\n",cnt);return 0;}
+int n, a[25], k;
+long long cnt;
+void go(int i, int sum, int took) {
+    if (i == n) {
+        if (took && sum == k)
+            cnt++;
+        return;
+    }
+    go(i + 1, sum, took);
+    go(i + 1, sum + a[i], 1);
+}
+int main(void) {
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    scanf("%d", &k);
+    go(0, 0, 0);
+    printf("%lld\n", cnt);
+    return 0;
+}
 === sample
 4
 1 2 3 4
@@ -161,11 +220,26 @@ Input: n (1 <= n <= 9)
 วางทีละแถว ลองทุกคอลัมน์ที่ไม่ชนคอลัมน์/แนวทแยงของตัวที่วางไปแล้ว ถ้าวางครบทุกแถวนับ 1 แล้วถอยกลับ (backtrack)
 === ref
 #include <stdio.h>
-int n;long long cnt;
-void go(int r,int c,int d1,int d2){if(r==n){cnt++;return;}
- for(int j=0;j<n;j++){int a=1<<j,b=1<<(r+j),d=1<<(r-j+n);
-  if((c&a)||(d1&b)||(d2&d))continue;go(r+1,c|a,d1|b,d2|d);}}
-int main(void){scanf("%d",&n);go(0,0,0,0);printf("%lld\n",cnt);return 0;}
+int n;
+long long cnt;
+void go(int r, int c, int d1, int d2) {
+    if (r == n) {
+        cnt++;
+        return;
+    }
+    for (int j = 0; j < n; j++) {
+        int a = 1 << j, b = 1 << (r + j), d = 1 << (r - j + n);
+        if ((c & a) || (d1 & b) || (d2 & d))
+            continue;
+        go(r + 1, c | a, d1 | b, d2 | d);
+    }
+}
+int main(void) {
+    scanf("%d", &n);
+    go(0, 0, 0, 0);
+    printf("%lld\n", cnt);
+    return 0;
+}
 === sample
 4
 ---

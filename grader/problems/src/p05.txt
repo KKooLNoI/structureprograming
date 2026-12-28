@@ -12,8 +12,21 @@ require=gcd
 gcd(a,b): ทำซ้ำ (a,b) = (b, a%b) จน b เป็น 0 แล้วคำตอบคือ a
 === ref
 #include <stdio.h>
-long long gcd(long long a,long long b){while(b){long long t=a%b;a=b;b=t;}return a;}
-int main(void){long long a,b;scanf("%lld %lld",&a,&b);long long g=gcd(a,b);printf("%lld %lld\n",g,a/g*b);return 0;}
+long long gcd(long long a, long long b) {
+    while (b) {
+        long long t = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+int main(void) {
+    long long a, b;
+    scanf("%lld %lld", &a, &b);
+    long long g = gcd(a, b);
+    printf("%lld %lld\n", g, a / g * b);
+    return 0;
+}
 === sample
 12 18
 ---
@@ -44,8 +57,24 @@ require=isPrime
 ลองหารด้วย d ตั้งแต่ 2 ขณะที่ d*d <= n (ใช้ long long กัน overflow)
 === ref
 #include <stdio.h>
-int isPrime(long long n){if(n<2)return 0;for(long long d=2;d*d<=n;d++)if(n%d==0)return 0;return 1;}
-int main(void){int q;scanf("%d",&q);while(q--){long long n;scanf("%lld",&n);puts(isPrime(n)?"YES":"NO");}return 0;}
+int isPrime(long long n) {
+    if (n < 2)
+        return 0;
+    for (long long d = 2; d * d <= n; d++)
+        if (n % d == 0)
+            return 0;
+    return 1;
+}
+int main(void) {
+    int q;
+    scanf("%d", &q);
+    while (q--) {
+        long long n;
+        scanf("%lld", &n);
+        puts(isPrime(n) ? "YES" : "NO");
+    }
+    return 0;
+}
 === sample
 4
 1 2 15 17
@@ -82,8 +111,18 @@ n! = 1×2×...×n ใช้ตัวแปรสะสมผลคูณ
 3) n=0 ได้ 1 อยู่แล้วเพราะไม่เข้าลูป
 === ref
 #include <stdio.h>
-long long fact(int n){long long r=1;for(int i=2;i<=n;i++)r*=i;return r;}
-int main(void){int n;scanf("%d",&n);printf("%lld\n",fact(n));return 0;}
+long long fact(int n) {
+    long long r = 1;
+    for (int i = 2; i <= n; i++)
+        r *= i;
+    return r;
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%lld\n", fact(n));
+    return 0;
+}
 === sample
 5
 ---
@@ -112,8 +151,27 @@ require=toBase
 หารด้วย b ซ้ำ เก็บเศษไว้ในอาร์เรย์ แล้วพิมพ์ย้อนกลับ ตัวเลข 10-15 ใช้ "0123456789ABCDEF"[เศษ]
 === ref
 #include <stdio.h>
-void toBase(long long n,int b){char d[80];int k=0;const char *D="0123456789ABCDEF";if(n==0)d[k++]='0';while(n){d[k++]=D[n%b];n/=b;}while(k)putchar(d[--k]);putchar('\n');}
-int main(void){long long n;int b;scanf("%lld %d",&n,&b);toBase(n,b);return 0;}
+void toBase(long long n, int b) {
+    char d[80];
+    int k = 0;
+    const char *D = "0123456789ABCDEF";
+    if (n == 0)
+        d[k++] = '0';
+    while (n) {
+        d[k++] = D[n % b];
+        n /= b;
+    }
+    while (k)
+        putchar(d[--k]);
+    putchar('\n');
+}
+int main(void) {
+    long long n;
+    int b;
+    scanf("%lld %d", &n, &b);
+    toBase(n, b);
+    return 0;
+}
 === sample
 255 16
 ---
@@ -151,8 +209,29 @@ require=isPerfect
 รวมตัวหารเป็นคู่ d และ n/d (ระวังกรณี d*d==n นับครั้งเดียว) เริ่มรวมจาก 1
 === ref
 #include <stdio.h>
-int isPerfect(int n){if(n<2)return 0;int s=1;for(int d=2;d*d<=n;d++)if(n%d==0){s+=d;if(d!=n/d)s+=n/d;}return s==n;}
-int main(void){int n,f=1;scanf("%d",&n);for(int i=1;i<=n;i++)if(isPerfect(i)){printf(f?"%d":" %d",i);f=0;}puts(f?"NONE":"");return 0;}
+int isPerfect(int n) {
+    if (n < 2)
+        return 0;
+    int s = 1;
+    for (int d = 2; d * d <= n; d++)
+        if (n % d == 0) {
+            s += d;
+            if (d != n / d)
+                s += n / d;
+        }
+    return s == n;
+}
+int main(void) {
+    int n, f = 1;
+    scanf("%d", &n);
+    for (int i = 1; i <= n; i++)
+        if (isPerfect(i)) {
+            printf(f ? "%d" : " %d", i);
+            f = 0;
+        }
+    puts(f ? "NONE" : "");
+    return 0;
+}
 === sample
 30
 ---
@@ -188,8 +267,21 @@ require=nCr
 v = v*(n-r+i)/i สำหรับ i=1..r ตัวคูณต่อเนื่อง i ตัวหารกันลงตัวเสมอ; ใช้ r = min(r, n-r) ให้ล้นยากขึ้น
 === ref
 #include <stdio.h>
-long long nCr(int n,int r){if(r>n-r)r=n-r;long long v=1;for(int i=1;i<=r;i++){v=v*(n-r+i)/i;}return v;}
-int main(void){int n,r;scanf("%d %d",&n,&r);printf("%lld\n",nCr(n,r));return 0;}
+long long nCr(int n, int r) {
+    if (r > n - r)
+        r = n - r;
+    long long v = 1;
+    for (int i = 1; i <= r; i++) {
+        v = v * (n - r + i) / i;
+    }
+    return v;
+}
+int main(void) {
+    int n, r;
+    scanf("%d %d", &n, &r);
+    printf("%lld\n", nCr(n, r));
+    return 0;
+}
 === sample
 5 2
 ---
@@ -226,9 +318,22 @@ require=toRoman
 เรียงตารางค่าจากมากไปน้อยรวมรูปลบไว้ด้วย แล้วลดค่า n ด้วยตัวใหญ่สุดที่ยังใส่ได้ ทำซ้ำ (Greedy)
 === ref
 #include <stdio.h>
-void toRoman(int n){int v[]={1000,900,500,400,100,90,50,40,10,9,5,4,1};const char*s[]={"M","CM","D","CD","C","XC","L","XL","X","IX","V","IV","I"};
- for(int i=0;i<13;i++)while(n>=v[i]){printf("%s",s[i]);n-=v[i];}putchar('\n');}
-int main(void){int n;scanf("%d",&n);toRoman(n);return 0;}
+void toRoman(int n) {
+    int v[] = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
+    const char *s[] = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
+    for (int i = 0; i < 13; i++)
+        while (n >= v[i]) {
+            printf("%s", s[i]);
+            n -= v[i];
+        }
+    putchar('\n');
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    toRoman(n);
+    return 0;
+}
 === sample
 1994
 ---
@@ -273,17 +378,54 @@ require=toWords
 แยกเป็นส่วนพัน (n/1000) กับส่วนที่เหลือ แล้วเขียนฟังก์ชันช่วยอ่านเลข 1-999 (ร้อย + สิบ/หน่วย) ใช้อาร์เรย์ชื่อ 0-19 และชื่อหลักสิบ
 === ref
 #include <stdio.h>
-const char*O[]={"zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"};
-const char*T[]={"","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"};
-int first=1;
-void w(const char*s){if(!first)putchar(' ');first=0;printf("%s",s);}
-void part(int n){ /* 1..999 */
- if(n>=100){w(O[n/100]);w("hundred");n%=100;}
- if(n>=20){w(T[n/10]);n%=10;if(n)w(O[n]);}else if(n>0)w(O[n]);}
-void toWords(int n){first=1;if(n==0){w("zero");putchar('\n');return;}
- if(n>=1000){part(n/1000);w("thousand");n%=1000;}
- if(n)part(n);putchar('\n');}
-int main(void){int n;scanf("%d",&n);toWords(n);return 0;}
+const char *O[] = {"zero",     "one",     "two",     "three",     "four",     "five",    "six",
+                   "seven",    "eight",   "nine",    "ten",       "eleven",   "twelve",  "thirteen",
+                   "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"};
+const char *T[] = {"",      "",      "twenty",  "thirty", "forty",
+                   "fifty", "sixty", "seventy", "eighty", "ninety"};
+int first = 1;
+void w(const char *s) {
+    if (!first)
+        putchar(' ');
+    first = 0;
+    printf("%s", s);
+}
+void part(int n) { /* 1..999 */
+    if (n >= 100) {
+        w(O[n / 100]);
+        w("hundred");
+        n %= 100;
+    }
+    if (n >= 20) {
+        w(T[n / 10]);
+        n %= 10;
+        if (n)
+            w(O[n]);
+    } else if (n > 0)
+        w(O[n]);
+}
+void toWords(int n) {
+    first = 1;
+    if (n == 0) {
+        w("zero");
+        putchar('\n');
+        return;
+    }
+    if (n >= 1000) {
+        part(n / 1000);
+        w("thousand");
+        n %= 1000;
+    }
+    if (n)
+        part(n);
+    putchar('\n');
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    toWords(n);
+    return 0;
+}
 === sample
 12034
 ---

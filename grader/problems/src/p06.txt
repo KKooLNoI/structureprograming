@@ -12,8 +12,17 @@ forbid=for,while
 base case: n < 10 คืน n; ไม่เช่นนั้น คืน (n%10) + digitSum(n/10)
 === ref
 #include <stdio.h>
-int digitSum(long long n){if(n<10)return (int)n;return (int)(n%10)+digitSum(n/10);}
-int main(void){long long n;scanf("%lld",&n);printf("%d\n",digitSum(n));return 0;}
+int digitSum(long long n) {
+    if (n < 10)
+        return (int)n;
+    return (int)(n % 10) + digitSum(n / 10);
+}
+int main(void) {
+    long long n;
+    scanf("%lld", &n);
+    printf("%d\n", digitSum(n));
+    return 0;
+}
 === sample
 1234
 ---
@@ -48,8 +57,18 @@ forbid=for,while
 3) ใช้ long long เพราะ 9^18 ใหญ่เกิน int
 === ref
 #include <stdio.h>
-long long power(long long x,int n){if(n==0)return 1;return x*power(x,n-1);}
-int main(void){long long x;int n;scanf("%lld %d",&x,&n);printf("%lld\n",power(x,n));return 0;}
+long long power(long long x, int n) {
+    if (n == 0)
+        return 1;
+    return x * power(x, n - 1);
+}
+int main(void) {
+    long long x;
+    int n;
+    scanf("%lld %d", &x, &n);
+    printf("%lld\n", power(x, n));
+    return 0;
+}
 === sample
 2 10
 ---
@@ -82,8 +101,17 @@ sumTo(n) = n + sumTo(n-1) จนถึงฐานที่ n เป็น 0
 2) Recursive: คืน n + sumTo(n-1)
 === ref
 #include <stdio.h>
-int sumTo(int n){if(n<=0)return 0;return n+sumTo(n-1);}
-int main(void){int n;scanf("%d",&n);printf("%d\n",sumTo(n));return 0;}
+int sumTo(int n) {
+    if (n <= 0)
+        return 0;
+    return n + sumTo(n - 1);
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", sumTo(n));
+    return 0;
+}
 === sample
 10
 ---
@@ -113,8 +141,17 @@ forbid=for,while
 base case สองตัว: n=0 และ n=1 (คืน n)
 === ref
 #include <stdio.h>
-int fib(int n){if(n<2)return n;return fib(n-1)+fib(n-2);}
-int main(void){int n;scanf("%d",&n);printf("%d\n",fib(n));return 0;}
+int fib(int n) {
+    if (n < 2)
+        return n;
+    return fib(n - 1) + fib(n - 2);
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", fib(n));
+    return 0;
+}
 === sample
 10
 ---
@@ -151,8 +188,19 @@ require=isPal
 === ref
 #include <stdio.h>
 #include <string.h>
-int isPal(const char*s,int i,int j){if(i>=j)return 1;if(s[i]!=s[j])return 0;return isPal(s,i+1,j-1);}
-int main(void){char s[1100];scanf("%1099s",s);puts(isPal(s,0,(int)strlen(s)-1)?"YES":"NO");return 0;}
+int isPal(const char *s, int i, int j) {
+    if (i >= j)
+        return 1;
+    if (s[i] != s[j])
+        return 0;
+    return isPal(s, i + 1, j - 1);
+}
+int main(void) {
+    char s[1100];
+    scanf("%1099s", s);
+    puts(isPal(s, 0, (int)strlen(s) - 1) ? "YES" : "NO");
+    return 0;
+}
 === sample
 level
 ---
@@ -191,8 +239,18 @@ forbid=for,while
 3) n=0 หรือ 1 พิมพ์ได้ตรงๆ ไม่มี 0 นำหน้า
 === ref
 #include <stdio.h>
-void printBin(long long n){if(n>1)printBin(n/2);putchar('0'+(int)(n%2));}
-int main(void){long long n;scanf("%lld",&n);printBin(n);putchar('\n');return 0;}
+void printBin(long long n) {
+    if (n > 1)
+        printBin(n / 2);
+    putchar('0' + (int)(n % 2));
+}
+int main(void) {
+    long long n;
+    scanf("%lld", &n);
+    printBin(n);
+    putchar('\n');
+    return 0;
+}
 === sample
 10
 ---
@@ -225,10 +283,30 @@ require=gen
 gen(pos, prev): ใส่ 0 ได้เสมอ ใส่ 1 ได้เมื่อบิตก่อนหน้าเป็น 0; ครบ n บิตให้พิมพ์ (นับก่อนโดยรันแบบไม่พิมพ์ก็ได้)
 === ref
 #include <stdio.h>
-int n,cnt;char buf[16];
-void gen(int pos,int prev,int show){if(pos==n){buf[n]=0;if(show)puts(buf);cnt++;return;}
- buf[pos]='0';gen(pos+1,0,show);if(!prev){buf[pos]='1';gen(pos+1,1,show);}}
-int main(void){scanf("%d",&n);gen(0,0,0);printf("%d\n",cnt);gen(0,0,1);return 0;}
+int n, cnt;
+char buf[16];
+void gen(int pos, int prev, int show) {
+    if (pos == n) {
+        buf[n] = 0;
+        if (show)
+            puts(buf);
+        cnt++;
+        return;
+    }
+    buf[pos] = '0';
+    gen(pos + 1, 0, show);
+    if (!prev) {
+        buf[pos] = '1';
+        gen(pos + 1, 1, show);
+    }
+}
+int main(void) {
+    scanf("%d", &n);
+    gen(0, 0, 0);
+    printf("%d\n", cnt);
+    gen(0, 0, 1);
+    return 0;
+}
 === sample
 3
 ---
@@ -264,10 +342,26 @@ require=permute
 วางทีละตำแหน่ง ลองค่า 1..n ที่ยังไม่ถูกใช้ (ใช้อาร์เรย์ used) เรียกตำแหน่งถัดไป แล้วคืนค่า used ก่อนลองค่าต่อไป
 === ref
 #include <stdio.h>
-int n,a[10],used[10];
-void permute(int pos){if(pos==n){for(int i=0;i<n;i++)printf("%d%c",a[i],i+1<n?' ':'\n');return;}
- for(int v=1;v<=n;v++)if(!used[v]){used[v]=1;a[pos]=v;permute(pos+1);used[v]=0;}}
-int main(void){scanf("%d",&n);permute(0);return 0;}
+int n, a[10], used[10];
+void permute(int pos) {
+    if (pos == n) {
+        for (int i = 0; i < n; i++)
+            printf("%d%c", a[i], i + 1 < n ? ' ' : '\n');
+        return;
+    }
+    for (int v = 1; v <= n; v++)
+        if (!used[v]) {
+            used[v] = 1;
+            a[pos] = v;
+            permute(pos + 1);
+            used[v] = 0;
+        }
+}
+int main(void) {
+    scanf("%d", &n);
+    permute(0);
+    return 0;
+}
 === sample
 3
 ---
@@ -301,9 +395,20 @@ require=ways
 ways(x,k) = ใช้เหรียญ k อย่างน้อยหนึ่งเหรียญ (ways(x-C[k],k)) + ไม่ใช้เหรียญ k เลย (ways(x,k-1))
 === ref
 #include <stdio.h>
-int C[]={1,2,5,10};
-long long ways(int x,int k){if(x==0)return 1;if(x<0||k<0)return 0;return ways(x-C[k],k)+ways(x,k-1);}
-int main(void){int x;scanf("%d",&x);printf("%lld\n",ways(x,3));return 0;}
+int C[] = {1, 2, 5, 10};
+long long ways(int x, int k) {
+    if (x == 0)
+        return 1;
+    if (x < 0 || k < 0)
+        return 0;
+    return ways(x - C[k], k) + ways(x, k - 1);
+}
+int main(void) {
+    int x;
+    scanf("%d", &x);
+    printf("%lld\n", ways(x, 3));
+    return 0;
+}
 === sample
 5
 ---

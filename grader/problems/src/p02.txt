@@ -11,7 +11,13 @@ level=easy
 2) for i=1..12 พิมพ์ "n x i = n*i" พร้อม \n
 === ref
 #include <stdio.h>
-int main(void){int n;scanf("%d",&n);for(int i=1;i<=12;i++)printf("%d x %d = %d\n",n,i,n*i);return 0;}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 1; i <= 12; i++)
+        printf("%d x %d = %d\n", n, i, n * i);
+    return 0;
+}
 === sample
 3
 ---
@@ -49,7 +55,18 @@ level=easy
 ใช้ n%10 ได้หลักสุดท้าย และ n/=10 ตัดหลักทิ้ง ทำซ้ำจน n เป็น 0 (ระวังกรณี n=0 ก็มี 1 หลัก)
 === ref
 #include <stdio.h>
-int main(void){long long n;scanf("%lld",&n);int s=0,c=0;do{s+=n%10;c++;n/=10;}while(n>0);printf("%d %d\n",s,c);return 0;}
+int main(void) {
+    long long n;
+    scanf("%lld", &n);
+    int s = 0, c = 0;
+    do {
+        s += n % 10;
+        c++;
+        n /= 10;
+    } while (n > 0);
+    printf("%d %d\n", s, c);
+    return 0;
+}
 === sample
 90210
 ---
@@ -78,7 +95,19 @@ level=easy
 ใช้ while ที่อ่านค่าแล้วเช็กว่าเป็น 0 หรือไม่; ติดลบคู่/คี่: x%2==0 ใช้ได้ (ห้ามเช็ก x%2==1 เพราะ -3%2 = -1)
 === ref
 #include <stdio.h>
-int main(void){int x,e=0,o=0;long long s=0;while(scanf("%d",&x)==1&&x!=0){if(x%2==0)e++;else o++;s+=x;}printf("%d %d %lld\n",e,o,s);return 0;}
+int main(void) {
+    int x, e = 0, o = 0;
+    long long s = 0;
+    while (scanf("%d", &x) == 1 && x != 0) {
+        if (x % 2 == 0)
+            e++;
+        else
+            o++;
+        s += x;
+    }
+    printf("%d %d %lld\n", e, o, s);
+    return 0;
+}
 === sample
 4 7 -3 10 0
 ---
@@ -106,9 +135,31 @@ level=medium
 เขียนฟังก์ชันตรวจจำนวนเฉพาะ (ลองหารถึง √n) แล้ววนนับ จากนั้นวนพิมพ์อีกรอบ — 1 ไม่ใช่จำนวนเฉพาะ
 === ref
 #include <stdio.h>
-int ok(int n){if(n<2)return 0;for(int d=2;(long long)d*d<=n;d++)if(n%d==0)return 0;return 1;}
-int main(void){int a,b,c=0;scanf("%d %d",&a,&b);for(int n=a;n<=b;n++)c+=ok(n);printf("%d\n",c);
- if(c){int f=1;for(int n=a;n<=b;n++)if(ok(n)){printf(f?"%d":" %d",n);f=0;}putchar('\n');}return 0;}
+int ok(int n) {
+    if (n < 2)
+        return 0;
+    for (int d = 2; (long long)d * d <= n; d++)
+        if (n % d == 0)
+            return 0;
+    return 1;
+}
+int main(void) {
+    int a, b, c = 0;
+    scanf("%d %d", &a, &b);
+    for (int n = a; n <= b; n++)
+        c += ok(n);
+    printf("%d\n", c);
+    if (c) {
+        int f = 1;
+        for (int n = a; n <= b; n++)
+            if (ok(n)) {
+                printf(f ? "%d" : " %d", n);
+                f = 0;
+            }
+        putchar('\n');
+    }
+    return 0;
+}
 === sample
 10 30
 ---
@@ -139,7 +190,19 @@ level=medium
 บรรทัดที่ k ใช้ w = k ถ้า k<=n ไม่งั้น 2n-k แล้วพิมพ์ช่องว่าง n-w ตัว ตามด้วยดาว 2w-1 ตัว
 === ref
 #include <stdio.h>
-int main(void){int n;scanf("%d",&n);for(int k=1;k<2*n;k++){int w=k<=n?k:2*n-k;for(int i=0;i<n-w;i++)putchar(' ');for(int i=0;i<2*w-1;i++)putchar('*');putchar('\n');}return 0;}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int k = 1; k < 2 * n; k++) {
+        int w = k <= n ? k : 2 * n - k;
+        for (int i = 0; i < n - w; i++)
+            putchar(' ');
+        for (int i = 0; i < 2 * w - 1; i++)
+            putchar('*');
+        putchar('\n');
+    }
+    return 0;
+}
 === sample
 3
 ---
@@ -172,10 +235,26 @@ level=hard
 นับคอลัมน์ col (0-6): ก่อนวันที่ 1 พิมพ์ช่องว่างเท่ากับวันเริ่ม; ครบ 7 ช่องให้ขึ้นบรรทัดใหม่
 === ref
 #include <stdio.h>
-int main(void){int d,s;scanf("%d %d",&d,&s);puts("Su Mo Tu We Th Fr Sa");int col=0;
- for(int i=0;i<s;i++){printf(col?"   ":"  ");col++;}
- for(int k=1;k<=d;k++){printf(col?" %2d":"%2d",k);if(++col==7){putchar('\n');col=0;}}
- if(col)putchar('\n');return 0;}
+int main(void) {
+    int d, s;
+    scanf("%d %d", &d, &s);
+    puts("Su Mo Tu We Th Fr Sa");
+    int col = 0;
+    for (int i = 0; i < s; i++) {
+        printf(col ? "   " : "  ");
+        col++;
+    }
+    for (int k = 1; k <= d; k++) {
+        printf(col ? " %2d" : "%2d", k);
+        if (++col == 7) {
+            putchar('\n');
+            col = 0;
+        }
+    }
+    if (col)
+        putchar('\n');
+    return 0;
+}
 === sample
 30 3
 ---
@@ -209,8 +288,20 @@ level=hard
 === ref
 #include <stdio.h>
 #include <string.h>
-int main(void){char s[64];scanf("%63s",s);if(strlen(s)!=13){puts("INVALID");return 0;}
- int t=0;for(int i=0;i<12;i++)t+=(s[i]-'0')*(13-i);int c=(11-t%11)%10;puts(c==s[12]-'0'?"VALID":"INVALID");return 0;}
+int main(void) {
+    char s[64];
+    scanf("%63s", s);
+    if (strlen(s) != 13) {
+        puts("INVALID");
+        return 0;
+    }
+    int t = 0;
+    for (int i = 0; i < 12; i++)
+        t += (s[i] - '0') * (13 - i);
+    int c = (11 - t % 11) % 10;
+    puts(c == s[12] - '0' ? "VALID" : "INVALID");
+    return 0;
+}
 === sample
 1101700230678
 ---

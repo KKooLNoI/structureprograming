@@ -131,6 +131,7 @@ http.createServer(async (req, res) => {
       if (!p) return json(res, 404, { error: 'ไม่พบโจทย์' });
       return json(res, 200, {
         id: p.id, week: p.week, no: p.no, title: p.title, statement: p.statement,
+        hint: p.hint || '', solution: p.solution || '',
         require: p.require || [], forbid: p.forbid || [], timeout: p.timeout || 2,
         samples: p.tests.filter(t => t.sample).map(t => ({ input: t.input, output: t.output })),
         tests: p.tests.length,

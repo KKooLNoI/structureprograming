@@ -12,11 +12,24 @@ level=easy
 2) isalpha() เช็กว่าเป็นตัวอักษร ไม่ใช่เลข/เครื่องหมาย
 3) แปลงเป็นตัวเล็กด้วย tolower แล้วเช็กว่าเป็น a e i o u ไหม ถ้าใช่นับสระ ไม่ใช่นับพยัญชนะ
 === ref
-#include <stdio.h>
 #include <ctype.h>
-int main(void){char s[300];fgets(s,sizeof s,stdin);int v=0,c=0;
- for(int i=0;s[i];i++){if(!isalpha((unsigned char)s[i]))continue;char l=tolower(s[i]);if(l=='a'||l=='e'||l=='i'||l=='o'||l=='u')v++;else c++;}
- printf("%d %d\n",v,c);return 0;}
+#include <stdio.h>
+int main(void) {
+    char s[300];
+    fgets(s, sizeof s, stdin);
+    int v = 0, c = 0;
+    for (int i = 0; s[i]; i++) {
+        if (!isalpha((unsigned char)s[i]))
+            continue;
+        char l = tolower(s[i]);
+        if (l == 'a' || l == 'e' || l == 'i' || l == 'o' || l == 'u')
+            v++;
+        else
+            c++;
+    }
+    printf("%d %d\n", v, c);
+    return 0;
+}
 === sample
 Hello World
 ---
@@ -45,10 +58,19 @@ level=easy
 2) for i = 0 ถึง n/2-1 เทียบ s[i] กับ s[n-1-i] (ใช้ tolower เพื่อไม่สนตัวพิมพ์)
 3) ถ้ามีคู่ใดไม่เท่ากัน → NO ถ้าผ่านหมด → YES
 === ref
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>
-int main(void){char s[300];scanf("%299s",s);int n=strlen(s),ok=1;for(int i=0;i<n/2;i++)if(tolower(s[i])!=tolower(s[n-1-i]))ok=0;puts(ok?"YES":"NO");return 0;}
+int main(void) {
+    char s[300];
+    scanf("%299s", s);
+    int n = strlen(s), ok = 1;
+    for (int i = 0; i < n / 2; i++)
+        if (tolower(s[i]) != tolower(s[n - 1 - i]))
+            ok = 0;
+    puts(ok ? "YES" : "NO");
+    return 0;
+}
 === sample
 Level
 ---
@@ -81,7 +103,19 @@ level=easy
 ใช้ตัวแปร in = กำลังอยู่ในคำหรือไม่ เจอตัวอักษรที่ไม่ใช่ช่องว่างขณะ in==0 คือเริ่มคำใหม่
 === ref
 #include <stdio.h>
-int main(void){char s[400];fgets(s,sizeof s,stdin);int w=0,in=0;for(int i=0;s[i];i++){int sp=s[i]==' '||s[i]=='\n'||s[i]=='\t'||s[i]=='\r';if(!sp&&!in)w++;in=!sp;}printf("%d\n",w);return 0;}
+int main(void) {
+    char s[400];
+    fgets(s, sizeof s, stdin);
+    int w = 0, in = 0;
+    for (int i = 0; s[i]; i++) {
+        int sp = s[i] == ' ' || s[i] == '\n' || s[i] == '\t' || s[i] == '\r';
+        if (!sp && !in)
+            w++;
+        in = !sp;
+    }
+    printf("%d\n", w);
+    return 0;
+}
 === sample
 I love C programming
 ---
@@ -109,8 +143,23 @@ level=medium
 ลบ 'a' หรือ 'A' ได้ตำแหน่ง 0-25 บวก k แล้ว mod 26 บวกกลับ; อย่าลืม k%=26
 === ref
 #include <stdio.h>
-int main(void){int k;char s[300];scanf("%d ",&k);fgets(s,sizeof s,stdin);k%=26;
- for(int i=0;s[i]&&s[i]!='\n';i++){char c=s[i];if(c>='A'&&c<='Z')c='A'+(c-'A'+k)%26;else if(c>='a'&&c<='z')c='a'+(c-'a'+k)%26;putchar(c);}putchar('\n');return 0;}
+int main(void) {
+    int k;
+    char s[300];
+    scanf("%d ", &k);
+    fgets(s, sizeof s, stdin);
+    k %= 26;
+    for (int i = 0; s[i] && s[i] != '\n'; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z')
+            c = 'A' + (c - 'A' + k) % 26;
+        else if (c >= 'a' && c <= 'z')
+            c = 'a' + (c - 'a' + k) % 26;
+        putchar(c);
+    }
+    putchar('\n');
+    return 0;
+}
 === sample
 3
 Hello, World!
@@ -143,10 +192,20 @@ level=medium
 === hint
 ใช้อาร์เรย์นับ 26 ช่อง index = ตัวพิมพ์เล็ก - 'a'
 === ref
-#include <stdio.h>
 #include <ctype.h>
-int main(void){char s[400];fgets(s,sizeof s,stdin);int c[26]={0};for(int i=0;s[i];i++)if(isalpha((unsigned char)s[i]))c[tolower(s[i])-'a']++;
- for(int i=0;i<26;i++)if(c[i])printf("%c %d\n",'a'+i,c[i]);return 0;}
+#include <stdio.h>
+int main(void) {
+    char s[400];
+    fgets(s, sizeof s, stdin);
+    int c[26] = {0};
+    for (int i = 0; s[i]; i++)
+        if (isalpha((unsigned char)s[i]))
+            c[tolower(s[i]) - 'a']++;
+    for (int i = 0; i < 26; i++)
+        if (c[i])
+            printf("%c %d\n", 'a' + i, c[i]);
+    return 0;
+}
 === sample
 Banana
 ---
@@ -177,7 +236,20 @@ level=hard
 === ref
 #include <stdio.h>
 #include <string.h>
-int main(void){char s[1100];scanf("%1099s",s);int n=strlen(s);for(int i=0;i<n;){int j=i;while(j<n&&s[j]==s[i])j++;printf("%c%d",s[i],j-i);i=j;}putchar('\n');return 0;}
+int main(void) {
+    char s[1100];
+    scanf("%1099s", s);
+    int n = strlen(s);
+    for (int i = 0; i < n;) {
+        int j = i;
+        while (j < n && s[j] == s[i])
+            j++;
+        printf("%c%d", s[i], j - i);
+        i = j;
+    }
+    putchar('\n');
+    return 0;
+}
 === sample
 aaabccdddd
 ---
@@ -206,13 +278,25 @@ level=hard
 === hint
 ตัดคำด้วย strtok เก็บตัวชี้ไว้ในอาร์เรย์ แล้ววนพิมพ์จากท้ายมาหน้า พิมพ์ตัวแรกด้วย toupper ที่เหลือ tolower
 === ref
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>
-int main(void){char s[400];fgets(s,sizeof s,stdin);char *w[200];int n=0;
- for(char *p=strtok(s," \t\r\n");p;p=strtok(NULL," \t\r\n"))w[n++]=p;
- for(int i=n-1;i>=0;i--){for(int j=0;w[i][j];j++)putchar(j?tolower((unsigned char)w[i][j]):toupper((unsigned char)w[i][j]));putchar(i?' ':'\n');}
- if(n==0)putchar('\n');return 0;}
+int main(void) {
+    char s[400];
+    fgets(s, sizeof s, stdin);
+    char *w[200];
+    int n = 0;
+    for (char *p = strtok(s, " \t\r\n"); p; p = strtok(NULL, " \t\r\n"))
+        w[n++] = p;
+    for (int i = n - 1; i >= 0; i--) {
+        for (int j = 0; w[i][j]; j++)
+            putchar(j ? tolower((unsigned char)w[i][j]) : toupper((unsigned char)w[i][j]));
+        putchar(i ? ' ' : '\n');
+    }
+    if (n == 0)
+        putchar('\n');
+    return 0;
+}
 === sample
 hello BIG world
 ---
@@ -239,13 +323,36 @@ level=hard
 === hint
 ใช้ธงจริง/เท็จ 5 ตัว วนผ่านสตริงครั้งเดียว ใช้ strchr("!@#$%", c) ตรวจสัญลักษณ์ (ระวัง strchr คืนค่าจริงเมื่อ c เป็น '\0')
 === ref
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>
-int main(void){char s[200];fgets(s,sizeof s,stdin);s[strcspn(s,"\n")]=0;int n=strlen(s),up=0,lo=0,di=0,sy=0,sp=0;
- for(int i=0;i<n;i++){unsigned char c=s[i];if(isupper(c))up=1;if(islower(c))lo=1;if(isdigit(c))di=1;if(strchr("!@#$%",c))sy=1;if(c==' ')sp=1;}
- int bad[6]={n<8,!up,!lo,!di,!sy,sp},any=0;for(int i=0;i<6;i++)if(bad[i]){printf(any?" %d":"%d",i+1);any=1;}
- puts(any?"":"OK");return 0;}
+int main(void) {
+    char s[200];
+    fgets(s, sizeof s, stdin);
+    s[strcspn(s, "\n")] = 0;
+    int n = strlen(s), up = 0, lo = 0, di = 0, sy = 0, sp = 0;
+    for (int i = 0; i < n; i++) {
+        unsigned char c = s[i];
+        if (isupper(c))
+            up = 1;
+        if (islower(c))
+            lo = 1;
+        if (isdigit(c))
+            di = 1;
+        if (strchr("!@#$%", c))
+            sy = 1;
+        if (c == ' ')
+            sp = 1;
+    }
+    int bad[6] = {n < 8, !up, !lo, !di, !sy, sp}, any = 0;
+    for (int i = 0; i < 6; i++)
+        if (bad[i]) {
+            printf(any ? " %d" : "%d", i + 1);
+            any = 1;
+        }
+    puts(any ? "" : "OK");
+    return 0;
+}
 === sample
 Passw0rd!
 ---

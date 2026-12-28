@@ -10,13 +10,45 @@ Input: บรรทัดแรก r c  /  อีก r บรรทัด เป
 ใช้คิว: ใส่ S ระยะ 0 แล้วดึงออกมาขยายไปสี่ทิศที่ยังไม่เคยเยี่ยมและไม่ใช่กำแพง ระยะ +1 ตอบระยะของ E
 === ref
 #include <stdio.h>
-char g[105][105];int d[105][105],qx[10005],qy[10005];
-int main(void){int r,c;scanf("%d %d",&r,&c);int sx=0,sy=0,ex=0,ey=0;
- for(int i=0;i<r;i++){scanf("%s",g[i]);for(int j=0;j<c;j++){d[i][j]=-1;if(g[i][j]=='S'){sx=i;sy=j;}if(g[i][j]=='E'){ex=i;ey=j;}}}
- int h=0,t=0;qx[t]=sx;qy[t++]=sy;d[sx][sy]=0;int dx[]={1,-1,0,0},dy[]={0,0,1,-1};
- while(h<t){int x=qx[h],y=qy[h++];for(int k=0;k<4;k++){int a=x+dx[k],b=y+dy[k];
-  if(a<0||b<0||a>=r||b>=c||g[a][b]=='#'||d[a][b]>=0)continue;d[a][b]=d[x][y]+1;qx[t]=a;qy[t++]=b;}}
- printf("%d\n",d[ex][ey]);return 0;}
+char g[105][105];
+int d[105][105], qx[10005], qy[10005];
+int main(void) {
+    int r, c;
+    scanf("%d %d", &r, &c);
+    int sx = 0, sy = 0, ex = 0, ey = 0;
+    for (int i = 0; i < r; i++) {
+        scanf("%s", g[i]);
+        for (int j = 0; j < c; j++) {
+            d[i][j] = -1;
+            if (g[i][j] == 'S') {
+                sx = i;
+                sy = j;
+            }
+            if (g[i][j] == 'E') {
+                ex = i;
+                ey = j;
+            }
+        }
+    }
+    int h = 0, t = 0;
+    qx[t] = sx;
+    qy[t++] = sy;
+    d[sx][sy] = 0;
+    int dx[] = {1, -1, 0, 0}, dy[] = {0, 0, 1, -1};
+    while (h < t) {
+        int x = qx[h], y = qy[h++];
+        for (int k = 0; k < 4; k++) {
+            int a = x + dx[k], b = y + dy[k];
+            if (a < 0 || b < 0 || a >= r || b >= c || g[a][b] == '#' || d[a][b] >= 0)
+                continue;
+            d[a][b] = d[x][y] + 1;
+            qx[t] = a;
+            qy[t++] = b;
+        }
+    }
+    printf("%d\n", d[ex][ey]);
+    return 0;
+}
 === sample
 3 4
 S.#.
@@ -187,11 +219,31 @@ Input: บรรทัดแรก r c  /  อีก r บรรทัด สต
 พบ 1 ที่ไหน นับเกาะเพิ่ม 1 แล้วเรียก DFS ระบายช่องที่ติดกันให้เป็น 0 ทั้งหมด จะได้ไม่นับซ้ำ
 === ref
 #include <stdio.h>
-char g[55][55];int r,c;
-void dfs(int i,int j){if(i<0||j<0||i>=r||j>=c||g[i][j]!='1')return;g[i][j]='0';dfs(i+1,j);dfs(i-1,j);dfs(i,j+1);dfs(i,j-1);}
-int main(void){scanf("%d %d",&r,&c);for(int i=0;i<r;i++)scanf("%s",g[i]);int n=0;
- for(int i=0;i<r;i++)for(int j=0;j<c;j++)if(g[i][j]=='1'){n++;dfs(i,j);}
- printf("%d\n",n);return 0;}
+char g[55][55];
+int r, c;
+void dfs(int i, int j) {
+    if (i < 0 || j < 0 || i >= r || j >= c || g[i][j] != '1')
+        return;
+    g[i][j] = '0';
+    dfs(i + 1, j);
+    dfs(i - 1, j);
+    dfs(i, j + 1);
+    dfs(i, j - 1);
+}
+int main(void) {
+    scanf("%d %d", &r, &c);
+    for (int i = 0; i < r; i++)
+        scanf("%s", g[i]);
+    int n = 0;
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            if (g[i][j] == '1') {
+                n++;
+                dfs(i, j);
+            }
+    printf("%d\n", n);
+    return 0;
+}
 === sample
 4 5
 11000
@@ -287,12 +339,41 @@ Input: บรรทัดแรก n m  /  อีก m บรรทัด แต
 ให้ทุกคนเป็นหัวหน้าของตัวเองก่อน เจอคู่เพื่อน a b ก็เอาหัวหน้ากลุ่มของทั้งสองมารวมกัน; ตอนท้ายนับจำนวนหัวหน้าและขนาดกลุ่ม
 === ref
 #include <stdio.h>
-int p[100005],sz[100005];
-int f(int x){while(p[x]!=x){p[x]=p[p[x]];x=p[x];}return x;}
-int main(void){int n,m;scanf("%d %d",&n,&m);for(int i=1;i<=n;i++){p[i]=i;sz[i]=1;}
- while(m--){int a,b;scanf("%d %d",&a,&b);a=f(a);b=f(b);if(a!=b){p[a]=b;sz[b]+=sz[a];}}
- int g=0,mx=0;for(int i=1;i<=n;i++)if(f(i)==i){g++;if(sz[i]>mx)mx=sz[i];}
- printf("%d %d\n",g,mx);return 0;}
+int p[100005], sz[100005];
+int f(int x) {
+    while (p[x] != x) {
+        p[x] = p[p[x]];
+        x = p[x];
+    }
+    return x;
+}
+int main(void) {
+    int n, m;
+    scanf("%d %d", &n, &m);
+    for (int i = 1; i <= n; i++) {
+        p[i] = i;
+        sz[i] = 1;
+    }
+    while (m--) {
+        int a, b;
+        scanf("%d %d", &a, &b);
+        a = f(a);
+        b = f(b);
+        if (a != b) {
+            p[a] = b;
+            sz[b] += sz[a];
+        }
+    }
+    int g = 0, mx = 0;
+    for (int i = 1; i <= n; i++)
+        if (f(i) == i) {
+            g++;
+            if (sz[i] > mx)
+                mx = sz[i];
+        }
+    printf("%d %d\n", g, mx);
+    return 0;
+}
 === sample
 6 3
 1 2
@@ -4348,11 +4429,40 @@ Output: หมายเลขวิชาตามลำดับ คั่น�
 นับ "จำนวนวิชาที่ต้องเรียนก่อน" (in-degree) ของแต่ละวิชา เลือกวิชาที่เป็น 0 และหมายเลขน้อยสุด เรียนแล้วลด in-degree ของวิชาที่ตามมา
 === ref
 #include <stdio.h>
-int adj[505][505],deg[505],done[505];
-int main(void){int n,m;scanf("%d %d",&n,&m);while(m--){int a,b;scanf("%d %d",&a,&b);if(!adj[a][b]){adj[a][b]=1;deg[b]++;}}
- int out[505];for(int k=0;k<n;k++){int x=0;for(int i=1;i<=n;i++)if(!done[i]&&deg[i]==0){x=i;break;}
-  if(!x){puts("IMPOSSIBLE");return 0;}done[x]=1;out[k]=x;for(int y=1;y<=n;y++)if(adj[x][y])deg[y]--;}
- for(int k=0;k<n;k++)printf("%d%c",out[k],k+1<n?' ':'\n');return 0;}
+int adj[505][505], deg[505], done[505];
+int main(void) {
+    int n, m;
+    scanf("%d %d", &n, &m);
+    while (m--) {
+        int a, b;
+        scanf("%d %d", &a, &b);
+        if (!adj[a][b]) {
+            adj[a][b] = 1;
+            deg[b]++;
+        }
+    }
+    int out[505];
+    for (int k = 0; k < n; k++) {
+        int x = 0;
+        for (int i = 1; i <= n; i++)
+            if (!done[i] && deg[i] == 0) {
+                x = i;
+                break;
+            }
+        if (!x) {
+            puts("IMPOSSIBLE");
+            return 0;
+        }
+        done[x] = 1;
+        out[k] = x;
+        for (int y = 1; y <= n; y++)
+            if (adj[x][y])
+                deg[y]--;
+    }
+    for (int k = 0; k < n; k++)
+        printf("%d%c", out[k], k + 1 < n ? ' ' : '\n');
+    return 0;
+}
 === sample
 5 4
 1 2
@@ -4603,13 +4713,40 @@ Output: ค่า n ค่าคั่นด้วยช่องว่างใ
 === ref
 #include <stdio.h>
 #define INF 1000000000
-int w[1005][1005],d[1005],vis[1005];
-int main(void){int n,m;scanf("%d %d",&n,&m);for(int i=1;i<=n;i++)for(int j=1;j<=n;j++)w[i][j]=INF;
- while(m--){int a,b,c;scanf("%d %d %d",&a,&b,&c);if(c<w[a][b]){w[a][b]=c;w[b][a]=c;}}
- for(int i=1;i<=n;i++)d[i]=INF;d[1]=0;
- for(int k=0;k<n;k++){int x=0;for(int i=1;i<=n;i++)if(!vis[i]&&(!x||d[i]<d[x]))x=i;if(!x||d[x]==INF)break;vis[x]=1;
-  for(int y=1;y<=n;y++)if(w[x][y]<INF&&d[x]+w[x][y]<d[y])d[y]=d[x]+w[x][y];}
- for(int i=1;i<=n;i++)printf("%d%c",d[i]==INF?-1:d[i],i<n?' ':'\n');return 0;}
+int w[1005][1005], d[1005], vis[1005];
+int main(void) {
+    int n, m;
+    scanf("%d %d", &n, &m);
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= n; j++)
+            w[i][j] = INF;
+    while (m--) {
+        int a, b, c;
+        scanf("%d %d %d", &a, &b, &c);
+        if (c < w[a][b]) {
+            w[a][b] = c;
+            w[b][a] = c;
+        }
+    }
+    for (int i = 1; i <= n; i++)
+        d[i] = INF;
+    d[1] = 0;
+    for (int k = 0; k < n; k++) {
+        int x = 0;
+        for (int i = 1; i <= n; i++)
+            if (!vis[i] && (!x || d[i] < d[x]))
+                x = i;
+        if (!x || d[x] == INF)
+            break;
+        vis[x] = 1;
+        for (int y = 1; y <= n; y++)
+            if (w[x][y] < INF && d[x] + w[x][y] < d[y])
+                d[y] = d[x] + w[x][y];
+    }
+    for (int i = 1; i <= n; i++)
+        printf("%d%c", d[i] == INF ? -1 : d[i], i < n ? ' ' : '\n');
+    return 0;
+}
 === sample
 5 6
 1 2 4

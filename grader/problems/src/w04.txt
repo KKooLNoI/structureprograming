@@ -14,8 +14,18 @@
 2) ในแต่ละแถว: วนพิมพ์ ' ' i ตัว แล้ววนพิมพ์ '*' (n-i) ตัว แล้ว \n
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n);
- for(int i=0;i<n;i++){ for(int j=0;j<i;j++) putchar(' '); for(int j=0;j<n-i;j++) putchar('*'); putchar('\n'); } return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < i; j++)
+            putchar(' ');
+        for (int j = 0; j < n - i; j++)
+            putchar('*');
+        putchar('\n');
+    }
+    return 0;
+}
 === sample
 3
 ---
@@ -55,9 +65,23 @@ int main(void){ int n; scanf("%d",&n);
 2) พิมพ์ "<max> is the greatest" แล้ว "<min> is the lowest"
 === ref
 #include <stdio.h>
-int main(void){ int a[10],mx,mn; for(int i=0;i<10;i++) scanf("%d",&a[i]); mx=mn=a[0];
- for(int i=1;i<10;i++){ if(a[i]>mx)mx=a[i]; if(a[i]<mn)mn=a[i]; }
- if(mx==mn) printf("Equal\n"); else printf("%d is the greatest\n%d is the lowest\n",mx,mn); return 0; }
+int main(void) {
+    int a[10], mx, mn;
+    for (int i = 0; i < 10; i++)
+        scanf("%d", &a[i]);
+    mx = mn = a[0];
+    for (int i = 1; i < 10; i++) {
+        if (a[i] > mx)
+            mx = a[i];
+        if (a[i] < mn)
+            mn = a[i];
+    }
+    if (mx == mn)
+        printf("Equal\n");
+    else
+        printf("%d is the greatest\n%d is the lowest\n", mx, mn);
+    return 0;
+}
 === sample
 10 9 8 7 6 5 4 3 2 1
 ---
@@ -94,7 +118,15 @@ Equal
 2) ใช้ long กันล้นถ้าช่วงกว้าง
 === ref
 #include <stdio.h>
-int main(void){ int a,b; long s=0; scanf("%d %d",&a,&b); for(int i=a;i<=b;i++) s+=i; printf("%ld\n",s); return 0; }
+int main(void) {
+    int a, b;
+    long s = 0;
+    scanf("%d %d", &a, &b);
+    for (int i = a; i <= b; i++)
+        s += i;
+    printf("%ld\n", s);
+    return 0;
+}
 === sample
 2
 9
@@ -129,7 +161,16 @@ int main(void){ int a,b; long s=0; scanf("%d %d",&a,&b); for(int i=a;i<=b;i++) s
 2) for j = 1..n พิมพ์ "j|" ทีละตัว แล้วขึ้นบรรทัดใหม่
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n); for(int i=0;i<n;i++){ for(int j=1;j<=n;j++) printf("%d|",j); printf("\n"); } return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        for (int j = 1; j <= n; j++)
+            printf("%d|", j);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 4
 ---
@@ -164,7 +205,16 @@ int main(void){ int n; scanf("%d",&n); for(int i=0;i<n;i++){ for(int j=1;j<=n;j+
 2) for j = 1..i พิมพ์ "j|"
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= i; j++)
+            printf("%d|", j);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 4
 ---
@@ -200,7 +250,16 @@ int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int j=1;j<=i;j
 2) for j = 1..i พิมพ์ "j|"
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = n; i >= 1; i--) {
+        for (int j = 1; j <= i; j++)
+            printf("%d|", j);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 5
 ---
@@ -240,7 +299,18 @@ int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int j=1;j<=i;j
 2) ต่อด้วย "1|2|...|i|" (for j = 1..i พิมพ์ "j|") แล้ว \n
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int k=0;k<n-i;k++) putchar(' '); for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 1; i <= n; i++) {
+        for (int k = 0; k < n - i; k++)
+            putchar(' ');
+        for (int j = 1; j <= i; j++)
+            printf("%d|", j);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 6
 ---
@@ -282,7 +352,18 @@ int main(void){ int n; scanf("%d",&n); for(int i=1;i<=n;i++){ for(int k=0;k<n-i;
 2) พิมพ์ช่องว่าง (n-i) ตัว แล้วพิมพ์ "j|" สำหรับ j = 1..i
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n); for(int i=n;i>=1;i--){ for(int k=0;k<n-i;k++) putchar(' '); for(int j=1;j<=i;j++) printf("%d|",j); printf("\n"); } return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = n; i >= 1; i--) {
+        for (int k = 0; k < n - i; k++)
+            putchar(' ');
+        for (int j = 1; j <= i; j++)
+            printf("%d|", j);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 7
 ---
@@ -316,7 +397,11 @@ compare=tokens
 1) for (i = 1; i <= 150; i += 2) printf("%d\n", i);
 === ref
 #include <stdio.h>
-int main(void){ for(int i=1;i<=150;i+=2) printf("%d\n",i); return 0; }
+int main(void) {
+    for (int i = 1; i <= 150; i += 2)
+        printf("%d\n", i);
+    return 0;
+}
 === test
 
 ##### 10
@@ -331,7 +416,11 @@ compare=tokens
 1) for (i = 200; i <= 448; i += 2)
 === ref
 #include <stdio.h>
-int main(void){ for(int i=200;i<=448;i+=2) printf("%d\n",i); return 0; }
+int main(void) {
+    for (int i = 200; i <= 448; i += 2)
+        printf("%d\n", i);
+    return 0;
+}
 === test
 
 ##### 11
@@ -348,10 +437,35 @@ int main(void){ for(int i=200;i<=448;i+=2) printf("%d\n",i); return 0; }
 3) อ่านเครื่องหมายด้วย " %c" (เว้นวรรคนำหน้าเพื่อข้ามช่องว่าง)
 === ref
 #include <stdio.h>
-int main(void){ int a,b; char o; scanf("%d %d %c",&a,&b,&o);
- if((o=='/'||o=='%')&&b==0){ printf("cannot divide by zero\n"); return 0; }
- double r=0; switch(o){case '+':r=a+b;break;case '-':r=a-b;break;case '*':r=(double)a*b;break;case '/':r=(double)a/b;break;case '%':r=a%b;break;}
- printf("%.2f\n",r); return 0; }
+int main(void) {
+    int a, b;
+    char o;
+    scanf("%d %d %c", &a, &b, &o);
+    if ((o == '/' || o == '%') && b == 0) {
+        printf("cannot divide by zero\n");
+        return 0;
+    }
+    double r = 0;
+    switch (o) {
+    case '+':
+        r = a + b;
+        break;
+    case '-':
+        r = a - b;
+        break;
+    case '*':
+        r = (double)a * b;
+        break;
+    case '/':
+        r = (double)a / b;
+        break;
+    case '%':
+        r = a % b;
+        break;
+    }
+    printf("%.2f\n", r);
+    return 0;
+}
 === sample
 1
 2
@@ -389,8 +503,18 @@ int main(void){ int a,b; char o; scanf("%d %d %c",&a,&b,&o);
 4) ใช้ long กันล้น
 === ref
 #include <stdio.h>
-int main(void){ long A,B,C,m,y; scanf("%ld %ld %ld %ld",&A,&B,&C,&m);
- if(m>7) y=A*m*m+B*m+C; else if(m==7) y=A*m*m-B*m-C; else y=A*m*m+B*m; printf("%ld\n",y); return 0; }
+int main(void) {
+    long A, B, C, m, y;
+    scanf("%ld %ld %ld %ld", &A, &B, &C, &m);
+    if (m > 7)
+        y = A * m * m + B * m + C;
+    else if (m == 7)
+        y = A * m * m - B * m - C;
+    else
+        y = A * m * m + B * m;
+    printf("%ld\n", y);
+    return 0;
+}
 === sample
 2 4 5 1
 ---
@@ -428,10 +552,20 @@ Yaya, your ideal weight is 60 kg, you are 5 kg underweight.
 3) พิมพ์ตามรูปแบบในโจทย์เป๊ะๆ
 === ref
 #include <stdio.h>
-int main(void){ char n[64],s; int h,w; scanf("%63s %c %d %d",n,&s,&h,&w); int id=h-(s=='M'?105:110); int d=w-id;
- if(d<0) printf("%s, your ideal weight is %d kg, you are %d kg underweight.\n",n,id,-d);
- else if(d>0) printf("%s, your ideal weight is %d kg, you are %d kg overweight.\n",n,id,d);
- else printf("%s, your ideal weight is %d kg, you are normal weight.\n",n,id); return 0; }
+int main(void) {
+    char n[64], s;
+    int h, w;
+    scanf("%63s %c %d %d", n, &s, &h, &w);
+    int id = h - (s == 'M' ? 105 : 110);
+    int d = w - id;
+    if (d < 0)
+        printf("%s, your ideal weight is %d kg, you are %d kg underweight.\n", n, id, -d);
+    else if (d > 0)
+        printf("%s, your ideal weight is %d kg, you are %d kg overweight.\n", n, id, d);
+    else
+        printf("%s, your ideal weight is %d kg, you are normal weight.\n", n, id);
+    return 0;
+}
 === sample
 Yaya
 F
@@ -465,8 +599,21 @@ x = Mid*0.4 + Final*0.5 + HW
 2) ตัดเกรดด้วย if / else if จากสูงไปต่ำ (>=90 A, >=85 B+, ...)
 === ref
 #include <stdio.h>
-int main(void){ double m,f,h; scanf("%lf %lf %lf",&m,&f,&h); double x=m*0.4+f*0.5+h; printf("%.2f\n",x);
- puts(x>=90?"A":x>=85?"B+":x>=80?"B":x>=70?"C+":x>=60?"C":x>=55?"D+":x>=50?"D":"F"); return 0; }
+int main(void) {
+    double m, f, h;
+    scanf("%lf %lf %lf", &m, &f, &h);
+    double x = m * 0.4 + f * 0.5 + h;
+    printf("%.2f\n", x);
+    puts(x >= 90   ? "A"
+         : x >= 85 ? "B+"
+         : x >= 80 ? "B"
+         : x >= 70 ? "C+"
+         : x >= 60 ? "C"
+         : x >= 55 ? "D+"
+         : x >= 50 ? "D"
+                   : "F");
+    return 0;
+}
 === sample
 28
 50
@@ -500,7 +647,15 @@ n! สะสมผลคูณ เริ่มจาก 1
 2) n = 0 ได้ 1 โดยอัตโนมัติ (ไม่เข้าลูป)
 === ref
 #include <stdio.h>
-int main(void){ int n; long f=1; scanf("%d",&n); for(int i=2;i<=n;i++) f*=i; printf("%ld\n",f); return 0; }
+int main(void) {
+    int n;
+    long f = 1;
+    scanf("%d", &n);
+    for (int i = 2; i <= n; i++)
+        f *= i;
+    printf("%ld\n", f);
+    return 0;
+}
 === sample
 3
 ---
@@ -535,11 +690,17 @@ beverage: 1-Coke 15, 2-Est 15, 3-GreenTea 60
 3) วนต่อถ้าได้ Y จบเมื่อได้ N แล้วพิมพ์ sum
 === ref
 #include <stdio.h>
-int main(void){
-  int pr[4][5]={{0},{0,30,40,35,0},{0,17,15,25,10},{0,15,15,60,0}};
-  int t,k,sum=0; char c;
-  do { scanf("%d %d %c",&t,&k,&c); sum+=pr[t][k]; } while(c=='Y'||c=='y');
-  printf("%d\n",sum); return 0; }
+int main(void) {
+    int pr[4][5] = {{0}, {0, 30, 40, 35, 0}, {0, 17, 15, 25, 10}, {0, 15, 15, 60, 0}};
+    int t, k, sum = 0;
+    char c;
+    do {
+        scanf("%d %d %c", &t, &k, &c);
+        sum += pr[t][k];
+    } while (c == 'Y' || c == 'y');
+    printf("%d\n", sum);
+    return 0;
+}
 === sample
 1
 2

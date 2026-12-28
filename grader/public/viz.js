@@ -344,5 +344,5 @@ int main(void) {
 ` },
   ];
 
-  window.VIZ = { mount, EXAMPLES };
+  window.VIZ = { mount, EXAMPLES, hl };
 })();

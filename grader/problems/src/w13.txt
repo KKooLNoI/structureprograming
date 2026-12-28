@@ -18,16 +18,36 @@ require=
 3) T: พิมพ์ arr[t] , N: พิมพ์ t+1 , X: จบ
 === ref
 #include <stdio.h>
-typedef struct { int arr[10]; int t; } ST;
-void push(ST *s,int x){ s->arr[++s->t]=x; }
-int pop(ST *s){ return s->arr[s->t--]; }
-int main(void){ ST s; s.t=-1; char c;
- while(scanf(" %c",&c)==1){ if(c=='X') break;
-  if(c=='U'){ int x; scanf("%d",&x); push(&s,x); }
-  else if(c=='O') printf("%d\n",pop(&s));
-  else if(c=='T') printf("%d\n",s.arr[s.t]);
-  else if(c=='N') printf("%d\n",s.t+1); }
- return 0; }
+typedef struct {
+    int arr[10];
+    int t;
+} ST;
+void push(ST *s, int x) {
+    s->arr[++s->t] = x;
+}
+int pop(ST *s) {
+    return s->arr[s->t--];
+}
+int main(void) {
+    ST s;
+    s.t = -1;
+    char c;
+    while (scanf(" %c", &c) == 1) {
+        if (c == 'X')
+            break;
+        if (c == 'U') {
+            int x;
+            scanf("%d", &x);
+            push(&s, x);
+        } else if (c == 'O')
+            printf("%d\n", pop(&s));
+        else if (c == 'T')
+            printf("%d\n", s.arr[s.t]);
+        else if (c == 'N')
+            printf("%d\n", s.t + 1);
+    }
+    return 0;
+}
 === sample
 U 10
 U 12
@@ -116,9 +136,28 @@ X
 3) เริ่ม best = 1 เปลี่ยนเมื่อ 'น้อยกว่า' เท่านั้น (ไม่ใช่ <=)
 === ref
 #include <stdio.h>
-int main(void){ int d=0,n=0,a,b; for(int i=0;i<4;i++){ scanf("%d %d",&a,&b); d+=a; n+=b; }
-  double c1=d*0.75+n*1.25, t=d+n, c2=300+(t>500?(t-500)*1.5:0), c3=600+(t>1200?(t-1200)*1.25:0);
-  int best=1; double m=c1; if(c2<m){m=c2;best=2;} if(c3<m){m=c3;best=3;} printf("%d\n",best); return 0; }
+int main(void) {
+    int d = 0, n = 0, a, b;
+    for (int i = 0; i < 4; i++) {
+        scanf("%d %d", &a, &b);
+        d += a;
+        n += b;
+    }
+    double c1 = d * 0.75 + n * 1.25, t = d + n, c2 = 300 + (t > 500 ? (t - 500) * 1.5 : 0),
+           c3 = 600 + (t > 1200 ? (t - 1200) * 1.25 : 0);
+    int best = 1;
+    double m = c1;
+    if (c2 < m) {
+        m = c2;
+        best = 2;
+    }
+    if (c3 < m) {
+        m = c3;
+        best = 3;
+    }
+    printf("%d\n", best);
+    return 0;
+}
 === sample
 100 100
 100 100
@@ -170,11 +209,25 @@ compare=float
 2) d = sqrt(dx² + dy² + dz²) ถ้า d > m ให้ m = d
 3) พิมพ์ m ด้วย %.2f
 === ref
-#include <stdio.h>
 #include <math.h>
-int main(void){ int n; double p[100][3]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%lf %lf %lf",&p[i][0],&p[i][1],&p[i][2]);
-  double m=0; for(int i=0;i<n;i++) for(int j=i+1;j<n;j++){ double d=sqrt(pow(p[i][0]-p[j][0],2)+pow(p[i][1]-p[j][1],2)+pow(p[i][2]-p[j][2],2)); if(d>m) m=d; }
-  printf("%.2f\n",m); return 0; }
+#include <stdio.h>
+int main(void) {
+    int n;
+    double p[100][3];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%lf %lf %lf", &p[i][0], &p[i][1], &p[i][2]);
+    double m = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++) {
+            double d = sqrt(pow(p[i][0] - p[j][0], 2) + pow(p[i][1] - p[j][1], 2) +
+                            pow(p[i][2] - p[j][2], 2));
+            if (d > m)
+                m = d;
+        }
+    printf("%.2f\n", m);
+    return 0;
+}
 === sample
 8
 -1 0 3

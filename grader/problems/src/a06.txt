@@ -11,11 +11,31 @@ Input: บรรทัดแรก T  /  อีก T บรรทัด แต�
 === ref
 #include <stdio.h>
 #include <string.h>
-char s[100005],st[100005];
-int main(void){int T;scanf("%d",&T);while(T--){scanf("%s",s);int top=0,ok=1;
- for(int i=0;s[i]&&ok;i++){char c=s[i];if(c=='('||c=='['||c=='{')st[top++]=c;
-  else{if(!top){ok=0;break;}char o=st[--top];if((c==')'&&o!='(')||(c==']'&&o!='[')||(c=='}'&&o!='{'))ok=0;}}
- puts(ok&&!top?"YES":"NO");}return 0;}
+char s[100005], st[100005];
+int main(void) {
+    int T;
+    scanf("%d", &T);
+    while (T--) {
+        scanf("%s", s);
+        int top = 0, ok = 1;
+        for (int i = 0; s[i] && ok; i++) {
+            char c = s[i];
+            if (c == '(' || c == '[' || c == '{')
+                st[top++] = c;
+            else {
+                if (!top) {
+                    ok = 0;
+                    break;
+                }
+                char o = st[--top];
+                if ((c == ')' && o != '(') || (c == ']' && o != '[') || (c == '}' && o != '{'))
+                    ok = 0;
+            }
+        }
+        puts(ok && !top ? "YES" : "NO");
+    }
+    return 0;
+}
 === sample
 3
 {[()]}
@@ -105,9 +125,23 @@ Input: n k      (1 <= n <= 100000, 1 <= k <= 20)
 === ref
 #include <stdio.h>
 int q[2000005];
-int main(void){int n,k;scanf("%d %d",&n,&k);int h=0,t=0;for(int i=1;i<=n;i++)q[t++]=i;
- int sz=n;while(sz>1){for(int i=0;i<k-1;i++){q[t++]=q[h++];}h++;sz--;}
- printf("%d\n",q[h]);return 0;}
+int main(void) {
+    int n, k;
+    scanf("%d %d", &n, &k);
+    int h = 0, t = 0;
+    for (int i = 1; i <= n; i++)
+        q[t++] = i;
+    int sz = n;
+    while (sz > 1) {
+        for (int i = 0; i < k - 1; i++) {
+            q[t++] = q[h++];
+        }
+        h++;
+        sz--;
+    }
+    printf("%d\n", q[h]);
+    return 0;
+}
 === sample
 7 3
 ---
@@ -135,10 +169,24 @@ Output: ค่า n ค่าคั่นด้วยช่องว่างบ
 เก็บ stack ของวันที่ยังรอคำตอบ (ราคาลดหลั่น) เจอราคาใหม่สูงกว่า ให้ pop ทุกวันที่ราคาต่ำกว่าแล้วตอบด้วยราคานี้
 === ref
 #include <stdio.h>
-int a[100005],r[100005],st[100005];
-int main(void){int n;scanf("%d",&n);for(int i=0;i<n;i++){scanf("%d",&a[i]);r[i]=-1;}
- int top=0;for(int i=0;i<n;i++){while(top&&a[st[top-1]]<a[i])r[st[--top]]=a[i];st[top++]=i;}
- for(int i=0;i<n;i++)printf("%d%c",r[i],i+1<n?' ':'\n');return 0;}
+int a[100005], r[100005], st[100005];
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &a[i]);
+        r[i] = -1;
+    }
+    int top = 0;
+    for (int i = 0; i < n; i++) {
+        while (top && a[st[top - 1]] < a[i])
+            r[st[--top]] = a[i];
+        st[top++] = i;
+    }
+    for (int i = 0; i < n; i++)
+        printf("%d%c", r[i], i + 1 < n ? ' ' : '\n');
+    return 0;
+}
 === sample
 4
 4 5 2 25
@@ -174,14 +222,50 @@ Output: n ค่าคั่นด้วยช่องว่างบรรท�
 min-heap ขนาด k เก็บ k ค่าที่ใหญ่สุด ค่าที่ root คือค่าที่น้อยสุดในกลุ่มนั้น = อันดับ k; ค่าใหม่ที่ใหญ่กว่า root ให้แทนที่ root แล้ว sift down
 === ref
 #include <stdio.h>
-int h[100005],sz;
-void up(int i){while(i>0){int p=(i-1)/2;if(h[p]<=h[i])break;int t=h[p];h[p]=h[i];h[i]=t;i=p;}}
-void down(int i){for(;;){int l=2*i+1,r=l+1,m=i;if(l<sz&&h[l]<h[m])m=l;if(r<sz&&h[r]<h[m])m=r;if(m==i)break;int t=h[m];h[m]=h[i];h[i]=t;i=m;}}
-int main(void){int n,k;scanf("%d %d",&n,&k);
- for(int i=0;i<n;i++){int x;scanf("%d",&x);
-  if(sz<k){h[sz]=x;up(sz++);}else if(x>h[0]){h[0]=x;down(0);}
-  printf("%d%c",sz==k?h[0]:-1,i+1<n?' ':'\n');}
- return 0;}
+int h[100005], sz;
+void up(int i) {
+    while (i > 0) {
+        int p = (i - 1) / 2;
+        if (h[p] <= h[i])
+            break;
+        int t = h[p];
+        h[p] = h[i];
+        h[i] = t;
+        i = p;
+    }
+}
+void down(int i) {
+    for (;;) {
+        int l = 2 * i + 1, r = l + 1, m = i;
+        if (l < sz && h[l] < h[m])
+            m = l;
+        if (r < sz && h[r] < h[m])
+            m = r;
+        if (m == i)
+            break;
+        int t = h[m];
+        h[m] = h[i];
+        h[i] = t;
+        i = m;
+    }
+}
+int main(void) {
+    int n, k;
+    scanf("%d %d", &n, &k);
+    for (int i = 0; i < n; i++) {
+        int x;
+        scanf("%d", &x);
+        if (sz < k) {
+            h[sz] = x;
+            up(sz++);
+        } else if (x > h[0]) {
+            h[0] = x;
+            down(0);
+        }
+        printf("%d%c", sz == k ? h[0] : -1, i + 1 < n ? ' ' : '\n');
+    }
+    return 0;
+}
 === sample
 6 3
 4 5 8 2 9 1

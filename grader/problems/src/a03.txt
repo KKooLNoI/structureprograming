@@ -10,9 +10,22 @@ Input: X (1 <= X <= 1000000000)
 เริ่มจากชนิดใหญ่สุดก่อน หยิบให้ได้มากที่สุดแล้วเอาเศษไปทำต่อชนิดถัดไป (ใช้ / และ %)
 === ref
 #include <stdio.h>
-int main(void){long long x;scanf("%lld",&x);int d[]={1000,500,100,50,20,10,5,2,1};long long c[9],t=0;
- for(int i=0;i<9;i++){c[i]=x/d[i];x%=d[i];t+=c[i];}
- printf("%lld\n",t);for(int i=0;i<9;i++)if(c[i])printf("%d %lld\n",d[i],c[i]);return 0;}
+int main(void) {
+    long long x;
+    scanf("%lld", &x);
+    int d[] = {1000, 500, 100, 50, 20, 10, 5, 2, 1};
+    long long c[9], t = 0;
+    for (int i = 0; i < 9; i++) {
+        c[i] = x / d[i];
+        x %= d[i];
+        t += c[i];
+    }
+    printf("%lld\n", t);
+    for (int i = 0; i < 9; i++)
+        if (c[i])
+            printf("%d %lld\n", d[i], c[i]);
+    return 0;
+}
 === sample
 1789
 ---
@@ -49,11 +62,31 @@ Output: จำนวนการประชุมสูงสุด
 เรียงตาม "เวลาจบ" น้อยไปมาก แล้วไล่เลือกการประชุมที่เริ่มไม่ก่อนเวลาจบของอันที่เลือกล่าสุด
 === ref
 #include <stdio.h>
-int s[1005],e[1005];
-int main(void){int n;scanf("%d",&n);for(int i=0;i<n;i++)scanf("%d %d",&s[i],&e[i]);
- for(int i=1;i<n;i++){int a=s[i],b=e[i],j=i-1;while(j>=0&&e[j]>b){s[j+1]=s[j];e[j+1]=e[j];j--;}s[j+1]=a;e[j+1]=b;}
- int last=-1,c=0;for(int i=0;i<n;i++)if(s[i]>=last){c++;last=e[i];}
- printf("%d\n",c);return 0;}
+int s[1005], e[1005];
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d %d", &s[i], &e[i]);
+    for (int i = 1; i < n; i++) {
+        int a = s[i], b = e[i], j = i - 1;
+        while (j >= 0 && e[j] > b) {
+            s[j + 1] = s[j];
+            e[j + 1] = e[j];
+            j--;
+        }
+        s[j + 1] = a;
+        e[j + 1] = b;
+    }
+    int last = -1, c = 0;
+    for (int i = 0; i < n; i++)
+        if (s[i] >= last) {
+            c++;
+            last = e[i];
+        }
+    printf("%d\n", c);
+    return 0;
+}
 === sample
 11
 1 4
@@ -621,10 +654,30 @@ Output: แรงรวมน้อยที่สุด (ถ้า n=1 คื�
 === ref
 #include <stdio.h>
 long long a[1005];
-int main(void){int n;scanf("%d",&n);for(int i=0;i<n;i++)scanf("%lld",&a[i]);long long cost=0;
- while(n>1){int x=0;for(int i=1;i<n;i++)if(a[i]<a[x])x=i;long long u=a[x];a[x]=a[--n];
-  int y=0;for(int i=1;i<n;i++)if(a[i]<a[y])y=i;long long v=a[y];cost+=u+v;a[y]=u+v;}
- printf("%lld\n",cost);return 0;}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%lld", &a[i]);
+    long long cost = 0;
+    while (n > 1) {
+        int x = 0;
+        for (int i = 1; i < n; i++)
+            if (a[i] < a[x])
+                x = i;
+        long long u = a[x];
+        a[x] = a[--n];
+        int y = 0;
+        for (int i = 1; i < n; i++)
+            if (a[i] < a[y])
+                y = i;
+        long long v = a[y];
+        cost += u + v;
+        a[y] = u + v;
+    }
+    printf("%lld\n", cost);
+    return 0;
+}
 === sample
 4
 4 3 2 6
@@ -656,9 +709,28 @@ Output: ผลรวมเวลารอน้อยที่สุด
 ทำงานสั้นก่อน: เรียงเวลาจากน้อยไปมาก แล้วเวลารอของงานที่ i = ผลรวมของงานก่อนหน้า
 === ref
 #include <stdio.h>
-int main(void){int n;scanf("%d",&n);int a[1005];for(int i=0;i<n;i++)scanf("%d",&a[i]);
- for(int i=1;i<n;i++){int k=a[i],j=i-1;while(j>=0&&a[j]>k){a[j+1]=a[j];j--;}a[j+1]=k;}
- long long w=0,s=0;for(int i=0;i<n;i++){w+=s;s+=a[i];}printf("%lld\n",w);return 0;}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    int a[1005];
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    for (int i = 1; i < n; i++) {
+        int k = a[i], j = i - 1;
+        while (j >= 0 && a[j] > k) {
+            a[j + 1] = a[j];
+            j--;
+        }
+        a[j + 1] = k;
+    }
+    long long w = 0, s = 0;
+    for (int i = 0; i < n; i++) {
+        w += s;
+        s += a[i];
+    }
+    printf("%lld\n", w);
+    return 0;
+}
 === sample
 4
 6 8 7 3

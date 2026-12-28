@@ -256,6 +256,7 @@ async function openProblem(id) {
       <div class="stmt">${esc(p.statement)}</div>
       ${p.samples.map((s, i) => `<div class="samples"><div><b>ตัวอย่าง Input ${i + 1}</b><pre>${esc(s.input)}</pre></div><div><b>Output</b><pre>${esc(s.output)}</pre></div></div>`).join('')}
       ${p.hint ? `<details class="tip"><summary>💡 ขอคำใบ้</summary><div>${esc(p.hint)}</div></details>` : ''}
+      ${p.solution ? `<details class="sol"><summary>🔑 ดูเฉลยโค้ด<small>แนะนำให้ลองเขียนเองก่อนเปิดดู</small></summary><div class="solbody"><div class="solbar"><button class="ghost" type="button" id="solCopy">📋 คัดลอกเฉลย</button>${judgeOn ? '<button class="ghost" type="button" id="solLoad">⬇ ใส่ลงช่องเขียนโค้ด</button>' : ''}<button class="ghost" type="button" id="solViz">👁 ดูเฉลยทำงานทีละขั้น</button></div><pre>${p.solution.split('\n').map(l => window.VIZ && VIZ.hl ? VIZ.hl(l) : esc(l)).join('\n')}</pre></div></details>` : ''}
     </div>
     <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}">วาง output เทียบ</button><button id="vizBtn" class="tab vzt" title="จำลองการทำงานของโค้ดในช่องเขียนโค้ด ทีละขั้น">👁 ดูโค้ดทำงานทีละขั้น</button></div>
     <div class="card" id="paneOut" ${judgeOn ? 'hidden' : ''}>${pasteHtml(current)}</div>
@@ -274,6 +275,12 @@ async function openProblem(id) {
   $('#tabOut').addEventListener('click', () => setTab(true));
   $('#vizBtn').addEventListener('click', () => { const c = $('#code').value; openVizModal(p.title, c, (p.samples[0] || { input: '' }).input); });
   if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
+  if ($('#solCopy')) $('#solCopy').addEventListener('click', e => {
+    if (navigator.clipboard) navigator.clipboard.writeText(p.solution);
+    e.target.textContent = '✓ คัดลอกแล้ว';
+    setTimeout(() => { e.target.textContent = '📋 คัดลอกเฉลย'; }, 1200);
+  });
+  if ($('#solViz')) $('#solViz').addEventListener('click', () => openVizModal(p.title + ' (เฉลย)', p.solution, (p.samples[0] || { input: '' }).input));
   bindPaste(current);
   if (window.Acct && judgeOn) Acct.problemPanel($('#ppanel'), p.id);
   code.value = saved != null && saved !== TEMPLATE ? saved : starterFor(p);
@@ -316,6 +323,13 @@ async function openProblem(id) {
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => load(e.dataTransfer.files[0]));
   $('#reset').addEventListener('click', () => { code.value = starterFor(p); changed(); $('#fname').textContent = ''; });
+  if ($('#solLoad')) $('#solLoad').addEventListener('click', () => {
+    setTab(false);
+    code.value = p.solution + '\n';
+    changed();
+    $('#fname').textContent = '';
+    code.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   $('#submit').addEventListener('click', submit);
   $('#main').scrollTop = 0;
 }

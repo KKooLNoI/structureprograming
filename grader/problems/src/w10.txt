@@ -9,7 +9,15 @@
 2) พิมพ์ %.2f
 === ref
 #include <stdio.h>
-int main(void){ double p; int n; scanf("%lf %d",&p,&n); for(int i=0;i<n;i++) p*=1.05; printf("%.2f\n",p); return 0; }
+int main(void) {
+    double p;
+    int n;
+    scanf("%lf %d", &p, &n);
+    for (int i = 0; i < n; i++)
+        p *= 1.05;
+    printf("%.2f\n", p);
+    return 0;
+}
 === sample
 1000
 30
@@ -37,7 +45,15 @@ int main(void){ double p; int n; scanf("%lf %d",&p,&n); for(int i=0;i<n;i++) p*=
 2) พิมพ์ %.2f
 === ref
 #include <stdio.h>
-int main(void){ double x; int y; scanf("%lf %d",&x,&y); for(int i=2564;i<y;i++) x*=0.9; printf("%.2f\n",x); return 0; }
+int main(void) {
+    double x;
+    int y;
+    scanf("%lf %d", &x, &y);
+    for (int i = 2564; i < y; i++)
+        x *= 0.9;
+    printf("%.2f\n", x);
+    return 0;
+}
 === sample
 100000
 2569
@@ -65,8 +81,15 @@ Fibonacci กระต่าย
 2) Recursive: คืน f(n-1) + f(n-2)
 === ref
 #include <stdio.h>
-long long f(int n){ return n<=2?1:f(n-1)+f(n-2); }
-int main(void){ int n; scanf("%d",&n); printf("%lld\n",f(n)); return 0; }
+long long f(int n) {
+    return n <= 2 ? 1 : f(n - 1) + f(n - 2);
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%lld\n", f(n));
+    return 0;
+}
 === sample
 5
 ---
@@ -95,8 +118,15 @@ s(n) = n + s(n-1) จนถึงฐานที่ n = 0
 2) คืน n + s(n-1)
 === ref
 #include <stdio.h>
-long s(int n){ return n<=0?0:n+s(n-1); }
-int main(void){ int n; scanf("%d",&n); printf("%ld\n",s(n)); return 0; }
+long s(int n) {
+    return n <= 0 ? 0 : n + s(n - 1);
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%ld\n", s(n));
+    return 0;
+}
 === sample
 5
 ---
@@ -127,8 +157,15 @@ n! = n × (n-1)! และ 1! = 1 ห้ามใช้ for/while ต้อง�
 2) printf("%d! = %ld\n", n, f(n));
 === ref
 #include <stdio.h>
-long f(int n){ return n<=1?1:n*f(n-1); }
-int main(void){ int n; scanf("%d",&n); printf("%d! = %ld\n",n,f(n)); return 0; }
+long f(int n) {
+    return n <= 1 ? 1 : n * f(n - 1);
+}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    printf("%d! = %ld\n", n, f(n));
+    return 0;
+}
 === sample
 3
 ---

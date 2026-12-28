@@ -13,9 +13,26 @@ level=easy
 3) ระวังช่องว่างท้ายบรรทัด: ตัวสุดท้ายตามด้วย \n
 === ref
 #include <stdio.h>
-int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(int j=0;j<c;j++)scanf("%d",&m[i][j]);
- for(int i=0;i<r;i++){int s=0;for(int j=0;j<c;j++)s+=m[i][j];printf("%d%c",s,i+1<r?' ':'\n');}
- for(int j=0;j<c;j++){int s=0;for(int i=0;i<r;i++)s+=m[i][j];printf("%d%c",s,j+1<c?' ':'\n');}return 0;}
+int main(void) {
+    int r, c, m[25][25];
+    scanf("%d %d", &r, &c);
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            scanf("%d", &m[i][j]);
+    for (int i = 0; i < r; i++) {
+        int s = 0;
+        for (int j = 0; j < c; j++)
+            s += m[i][j];
+        printf("%d%c", s, i + 1 < r ? ' ' : '\n');
+    }
+    for (int j = 0; j < c; j++) {
+        int s = 0;
+        for (int i = 0; i < r; i++)
+            s += m[i][j];
+        printf("%d%c", s, j + 1 < c ? ' ' : '\n');
+    }
+    return 0;
+}
 === sample
 2 3
 1 2 3
@@ -80,8 +97,20 @@ level=easy
 3) n เป็นคี่ ค่ากลางนับทั้งสองเส้นอยู่แล้วโดยธรรมชาติ
 === ref
 #include <stdio.h>
-int main(void){int n,m[25][25];scanf("%d",&n);for(int i=0;i<n;i++)for(int j=0;j<n;j++)scanf("%d",&m[i][j]);
- int a=0,b=0;for(int i=0;i<n;i++){a+=m[i][i];b+=m[i][n-1-i];}printf("%d %d\n",a,b);return 0;}
+int main(void) {
+    int n, m[25][25];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &m[i][j]);
+    int a = 0, b = 0;
+    for (int i = 0; i < n; i++) {
+        a += m[i][i];
+        b += m[i][n - 1 - i];
+    }
+    printf("%d %d\n", a, b);
+    return 0;
+}
 === sample
 3
 1 2 3
@@ -151,8 +180,23 @@ level=easy
 3) พิมพ์ตำแหน่งเริ่มนับที่ 1 (i+1, j+1)
 === ref
 #include <stdio.h>
-int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);int bv=0,bi=0,bj=0,f=1;for(int i=0;i<r;i++)for(int j=0;j<c;j++){scanf("%d",&m[i][j]);if(f||m[i][j]>bv){bv=m[i][j];bi=i+1;bj=j+1;f=0;}}
- printf("%d %d %d\n",bv,bi,bj);return 0;}
+int main(void) {
+    int r, c, m[25][25];
+    scanf("%d %d", &r, &c);
+    int bv = 0, bi = 0, bj = 0, f = 1;
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++) {
+            scanf("%d", &m[i][j]);
+            if (f || m[i][j] > bv) {
+                bv = m[i][j];
+                bi = i + 1;
+                bj = j + 1;
+                f = 0;
+            }
+        }
+    printf("%d %d %d\n", bv, bi, bj);
+    return 0;
+}
 === sample
 2 3
 1 9 3
@@ -208,8 +252,17 @@ level=medium
 2) พิมพ์ด้วย j เป็นลูปนอก (c แถว) และ i เป็นลูปใน (r ตัว) พิมพ์ m[i][j]
 === ref
 #include <stdio.h>
-int main(void){int r,c,m[25][25];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(int j=0;j<c;j++)scanf("%d",&m[i][j]);
- for(int j=0;j<c;j++)for(int i=0;i<r;i++)printf("%d%c",m[i][j],i+1<r?' ':'\n');return 0;}
+int main(void) {
+    int r, c, m[25][25];
+    scanf("%d %d", &r, &c);
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            scanf("%d", &m[i][j]);
+    for (int j = 0; j < c; j++)
+        for (int i = 0; i < r; i++)
+            printf("%d%c", m[i][j], i + 1 < r ? ' ' : '\n');
+    return 0;
+}
 === sample
 2 3
 1 2 3
@@ -274,9 +327,25 @@ C[i][j] = ผลรวมของ A[i][k] * B[k][j] เมื่อ k = 0..m-1
 3) ใช้ long long กันล้น
 === ref
 #include <stdio.h>
-int main(void){int n,m,p;long long A[20][20],B[20][20];scanf("%d %d %d",&n,&m,&p);
- for(int i=0;i<n;i++)for(int j=0;j<m;j++)scanf("%lld",&A[i][j]);for(int i=0;i<m;i++)for(int j=0;j<p;j++)scanf("%lld",&B[i][j]);
- for(int i=0;i<n;i++)for(int j=0;j<p;j++){long long s=0;for(int k=0;k<m;k++)s+=A[i][k]*B[k][j];printf("%lld%c",s,j+1<p?' ':'\n');}return 0;}
+int main(void) {
+    int n, m, p;
+    long long A[20][20], B[20][20];
+    scanf("%d %d %d", &n, &m, &p);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++)
+            scanf("%lld", &A[i][j]);
+    for (int i = 0; i < m; i++)
+        for (int j = 0; j < p; j++)
+            scanf("%lld", &B[i][j]);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < p; j++) {
+            long long s = 0;
+            for (int k = 0; k < m; k++)
+                s += A[i][k] * B[k][j];
+            printf("%lld%c", s, j + 1 < p ? ' ' : '\n');
+        }
+    return 0;
+}
 === sample
 2 2 2
 1 2
@@ -358,9 +427,31 @@ level=medium
 ลูปซ้อนสองชั้นเพื่อเดินตามช่อง และลูปซ้อนอีก 2 ชั้น (-1..1) เพื่อนับรอบข้าง อย่าลืมเช็กขอบกระดานก่อนเข้าถึง g[x][y]
 === ref
 #include <stdio.h>
-int main(void){int r,c;char g[35][40];scanf("%d %d",&r,&c);for(int i=0;i<r;i++)scanf("%39s",g[i]);
- for(int i=0;i<r;i++){for(int j=0;j<c;j++){if(g[i][j]=='*'){putchar('*');continue;}int k=0;
-  for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){int x=i+a,y=j+b;if((a||b)&&x>=0&&x<r&&y>=0&&y<c&&g[x][y]=='*')k++;}putchar('0'+k);}putchar('\n');}return 0;}
+int main(void) {
+    int r, c;
+    char g[35][40];
+    scanf("%d %d", &r, &c);
+    for (int i = 0; i < r; i++)
+        scanf("%39s", g[i]);
+    for (int i = 0; i < r; i++) {
+        for (int j = 0; j < c; j++) {
+            if (g[i][j] == '*') {
+                putchar('*');
+                continue;
+            }
+            int k = 0;
+            for (int a = -1; a <= 1; a++)
+                for (int b = -1; b <= 1; b++) {
+                    int x = i + a, y = j + b;
+                    if ((a || b) && x >= 0 && x < r && y >= 0 && y < c && g[x][y] == '*')
+                        k++;
+                }
+            putchar('0' + k);
+        }
+        putchar('\n');
+    }
+    return 0;
+}
 === sample
 3 3
 *..
@@ -448,10 +539,33 @@ level=hard
 3) เส้นทแยง d1 (m[i][i]) และ d2 (m[i][n-1-i]) ต้องเท่ากับ s ด้วย
 === ref
 #include <stdio.h>
-int main(void){int n,m[25][25];scanf("%d",&n);for(int i=0;i<n;i++)for(int j=0;j<n;j++)scanf("%d",&m[i][j]);
- long long s=0;for(int j=0;j<n;j++)s+=m[0][j];int ok=1;long long d1=0,d2=0;
- for(int i=0;i<n;i++){long long r=0,c=0;for(int j=0;j<n;j++){r+=m[i][j];c+=m[j][i];}if(r!=s||c!=s)ok=0;d1+=m[i][i];d2+=m[i][n-1-i];}
- if(d1!=s||d2!=s)ok=0;puts(ok?"MAGIC":"NOT MAGIC");return 0;}
+int main(void) {
+    int n, m[25][25];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &m[i][j]);
+    long long s = 0;
+    for (int j = 0; j < n; j++)
+        s += m[0][j];
+    int ok = 1;
+    long long d1 = 0, d2 = 0;
+    for (int i = 0; i < n; i++) {
+        long long r = 0, c = 0;
+        for (int j = 0; j < n; j++) {
+            r += m[i][j];
+            c += m[j][i];
+        }
+        if (r != s || c != s)
+            ok = 0;
+        d1 += m[i][i];
+        d2 += m[i][n - 1 - i];
+    }
+    if (d1 != s || d2 != s)
+        ok = 0;
+    puts(ok ? "MAGIC" : "NOT MAGIC");
+    return 0;
+}
 === sample
 3
 2 7 6
@@ -509,11 +623,35 @@ level=hard
 เก็บขอบเขต top bottom left right แล้วเดินทีละด้าน หดขอบเขตทุกครั้ง ระวังกรณีเหลือแถว/คอลัมน์เดียว (เช็ก top<=bottom และ left<=right ก่อนเดินด้านล่าง/ซ้าย)
 === ref
 #include <stdio.h>
-int main(void){int r,c,m[25][25],o[500],k=0;scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(int j=0;j<c;j++)scanf("%d",&m[i][j]);
- int t=0,b=r-1,l=0,rt=c-1;
- while(t<=b&&l<=rt){for(int j=l;j<=rt;j++)o[k++]=m[t][j];t++;for(int i=t;i<=b;i++)o[k++]=m[i][rt];rt--;
-  if(t<=b){for(int j=rt;j>=l;j--)o[k++]=m[b][j];b--;}if(l<=rt){for(int i=b;i>=t;i--)o[k++]=m[i][l];l++;}}
- for(int i=0;i<k;i++)printf("%d%c",o[i],i+1<k?' ':'\n');return 0;}
+int main(void) {
+    int r, c, m[25][25], o[500], k = 0;
+    scanf("%d %d", &r, &c);
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            scanf("%d", &m[i][j]);
+    int t = 0, b = r - 1, l = 0, rt = c - 1;
+    while (t <= b && l <= rt) {
+        for (int j = l; j <= rt; j++)
+            o[k++] = m[t][j];
+        t++;
+        for (int i = t; i <= b; i++)
+            o[k++] = m[i][rt];
+        rt--;
+        if (t <= b) {
+            for (int j = rt; j >= l; j--)
+                o[k++] = m[b][j];
+            b--;
+        }
+        if (l <= rt) {
+            for (int i = b; i >= t; i--)
+                o[k++] = m[i][l];
+            l++;
+        }
+    }
+    for (int i = 0; i < k; i++)
+        printf("%d%c", o[i], i + 1 < k ? ' ' : '\n');
+    return 0;
+}
 === sample
 3 3
 1 2 3
@@ -589,11 +727,42 @@ level=hard
 เขียนฟังก์ชัน chk(int v[9]) ตรวจว่าเป็น 1-9 ไม่ซ้ำ (อาร์เรย์ seen) แล้วใช้กับแถว คอลัมน์ และบล็อก (p,q) ที่รวมค่า g[3p+a][3q+b]
 === ref
 #include <stdio.h>
-int chk(int *v){int s[10]={0};for(int i=0;i<9;i++){if(v[i]<1||v[i]>9||s[v[i]])return 0;s[v[i]]=1;}return 1;}
-int main(void){int g[9][9];for(int i=0;i<9;i++)for(int j=0;j<9;j++)scanf("%d",&g[i][j]);int ok=1;
- for(int i=0;i<9;i++){int r[9],c[9];for(int j=0;j<9;j++){r[j]=g[i][j];c[j]=g[j][i];}if(!chk(r)||!chk(c))ok=0;}
- for(int p=0;p<3;p++)for(int q=0;q<3;q++){int b[9],k=0;for(int a=0;a<3;a++)for(int d=0;d<3;d++)b[k++]=g[3*p+a][3*q+d];if(!chk(b))ok=0;}
- puts(ok?"VALID":"INVALID");return 0;}
+int chk(int *v) {
+    int s[10] = {0};
+    for (int i = 0; i < 9; i++) {
+        if (v[i] < 1 || v[i] > 9 || s[v[i]])
+            return 0;
+        s[v[i]] = 1;
+    }
+    return 1;
+}
+int main(void) {
+    int g[9][9];
+    for (int i = 0; i < 9; i++)
+        for (int j = 0; j < 9; j++)
+            scanf("%d", &g[i][j]);
+    int ok = 1;
+    for (int i = 0; i < 9; i++) {
+        int r[9], c[9];
+        for (int j = 0; j < 9; j++) {
+            r[j] = g[i][j];
+            c[j] = g[j][i];
+        }
+        if (!chk(r) || !chk(c))
+            ok = 0;
+    }
+    for (int p = 0; p < 3; p++)
+        for (int q = 0; q < 3; q++) {
+            int b[9], k = 0;
+            for (int a = 0; a < 3; a++)
+                for (int d = 0; d < 3; d++)
+                    b[k++] = g[3 * p + a][3 * q + d];
+            if (!chk(b))
+                ok = 0;
+        }
+    puts(ok ? "VALID" : "INVALID");
+    return 0;
+}
 === sample
 5 3 4 6 7 8 9 1 2
 6 7 2 1 9 5 3 4 8

@@ -9,7 +9,20 @@
 2) เฉลี่ย = sum / cnt พิมพ์ %.2f
 === ref
 #include <stdio.h>
-int main(void){ char n[64]; int s; long t=0; int c=0; while(scanf("%63s %d",n,&s)==2){ if(s==-1) break; t+=s; c++; } printf("%.2f\n",(double)t/c); return 0; }
+int main(void) {
+    char n[64];
+    int s;
+    long t = 0;
+    int c = 0;
+    while (scanf("%63s %d", n, &s) == 2) {
+        if (s == -1)
+            break;
+        t += s;
+        c++;
+    }
+    printf("%.2f\n", (double)t / c);
+    return 0;
+}
 === sample
 Apichit 11
 man 9
@@ -55,7 +68,18 @@ r 1
 2) เฉลี่ย = รวม / n พิมพ์ %.2f
 === ref
 #include <stdio.h>
-int main(void){ int n,s; char a[64],b[64]; long t=0; scanf("%d",&n); for(int i=0;i<n;i++){ scanf("%63s %63s %d",a,b,&s); t+=s; } printf("%.2f\n",(double)t/n); return 0; }
+int main(void) {
+    int n, s;
+    char a[64], b[64];
+    long t = 0;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%63s %63s %d", a, b, &s);
+        t += s;
+    }
+    printf("%.2f\n", (double)t / n);
+    return 0;
+}
 === sample
 3
 Apichit computer 11
@@ -100,9 +124,22 @@ SD ของตัวอย่าง = sqrt( Σ(xi - mean)² / (n-1) )
 2) รอบสองบวก (xi - mean)² ทุกตัว
 3) หารด้วย n-1 แล้ว sqrt (ต้อง math.h)
 === ref
-#include <stdio.h>
 #include <math.h>
-int main(void){ int n; double a[1000],m=0,s=0; scanf("%d",&n); for(int i=0;i<n;i++){scanf("%lf",&a[i]); m+=a[i];} m/=n; for(int i=0;i<n;i++) s+=(a[i]-m)*(a[i]-m); printf("%.2f\n",sqrt(s/(n-1))); return 0; }
+#include <stdio.h>
+int main(void) {
+    int n;
+    double a[1000], m = 0, s = 0;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%lf", &a[i]);
+        m += a[i];
+    }
+    m /= n;
+    for (int i = 0; i < n; i++)
+        s += (a[i] - m) * (a[i] - m);
+    printf("%.2f\n", sqrt(s / (n - 1)));
+    return 0;
+}
 === sample
 5
 160 178 169 177 168
@@ -141,10 +178,24 @@ Z-score = (x - mean) / SD ใช้ sample SD (หาร n-1) ทุกตัว
 1) หา mean และ SD ก่อนเหมือนข้อ SD
 2) วนพิมพ์ (a[i] - mean) / SD ตามรูปแบบทศนิยมที่โจทย์กำหนด
 === ref
-#include <stdio.h>
 #include <math.h>
-int main(void){ int n; double a[1000],m=0,s=0; scanf("%d",&n); for(int i=0;i<n;i++){scanf("%lf",&a[i]); m+=a[i];} m/=n; for(int i=0;i<n;i++) s+=(a[i]-m)*(a[i]-m); s=sqrt(s/(n-1));
- for(int i=0;i<n;i++) printf("%.2f\n",(a[i]-m)/s+0.0); return 0; }
+#include <stdio.h>
+int main(void) {
+    int n;
+    double a[1000], m = 0, s = 0;
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++) {
+        scanf("%lf", &a[i]);
+        m += a[i];
+    }
+    m /= n;
+    for (int i = 0; i < n; i++)
+        s += (a[i] - m) * (a[i] - m);
+    s = sqrt(s / (n - 1));
+    for (int i = 0; i < n; i++)
+        printf("%.2f\n", (a[i] - m) / s + 0.0);
+    return 0;
+}
 === sample
 3
 10 12 8
@@ -180,8 +231,25 @@ Mode (ถ้าซ้ำเท่ากัน เอาค่ามาก)
 3) พิมพ์ best
 === ref
 #include <stdio.h>
-int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]); int best=0,bc=0;
- for(int i=0;i<n;i++){ int c=0; for(int j=0;j<n;j++) if(a[j]==a[i]) c++; if(c>bc||(c==bc&&a[i]>best)){bc=c;best=a[i];} } printf("%d\n",best); return 0; }
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    int best = 0, bc = 0;
+    for (int i = 0; i < n; i++) {
+        int c = 0;
+        for (int j = 0; j < n; j++)
+            if (a[j] == a[i])
+                c++;
+        if (c > bc || (c == bc && a[i] > best)) {
+            bc = c;
+            best = a[i];
+        }
+    }
+    printf("%d\n", best);
+    return 0;
+}
 === sample
 4
 2 2 1 1
@@ -215,9 +283,23 @@ bubble sort: เทียบคู่ติดกันแล้วสลับ 
 3) พิมพ์ในบรรทัดเดียว คั่นด้วยช่องว่าง
 === ref
 #include <stdio.h>
-int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]);
- for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(a[j]>a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t;}
- for(int i=0;i<n;i++) printf(i?" %d":"%d",a[i]); printf("\n"); return 0; }
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (a[j] > a[j + 1]) {
+                int t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+            }
+    for (int i = 0; i < n; i++)
+        printf(i ? " %d" : "%d", a[i]);
+    printf("\n");
+    return 0;
+}
 === sample
 4
 36 45 12 20
@@ -250,9 +332,22 @@ int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&
 2) bubble sort โดยสลับเมื่อ a[j] < a[j+1]
 === ref
 #include <stdio.h>
-int main(void){ int a[1000],n=0,x; while(scanf("%d",&x)==1&&x!=0) a[n++]=x;
- for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(a[j]<a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t;}
- for(int i=0;i<n;i++) printf(i?" %d":"%d",a[i]); printf("\n"); return 0; }
+int main(void) {
+    int a[1000], n = 0, x;
+    while (scanf("%d", &x) == 1 && x != 0)
+        a[n++] = x;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (a[j] < a[j + 1]) {
+                int t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+            }
+    for (int i = 0; i < n; i++)
+        printf(i ? " %d" : "%d", a[i]);
+    printf("\n");
+    return 0;
+}
 === sample
 36 45 12 20 0
 ---
@@ -280,9 +375,27 @@ int main(void){ int a[1000],n=0,x; while(scanf("%d",&x)==1&&x!=0) a[n++]=x;
 3) พิมพ์ทีละคู่
 === ref
 #include <stdio.h>
-int main(void){ int n,a[100]; char s[100][64]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d %63s",&a[i],s[i]);
- for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(a[j]>a[j+1]){int t=a[j];a[j]=a[j+1];a[j+1]=t; char b[64]; sprintf(b,"%s",s[j]); sprintf(s[j],"%s",s[j+1]); sprintf(s[j+1],"%s",b);}
- for(int i=0;i<n;i++) printf("%d %s\n",a[i],s[i]); return 0; }
+int main(void) {
+    int n, a[100];
+    char s[100][64];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d %63s", &a[i], s[i]);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (a[j] > a[j + 1]) {
+                int t = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = t;
+                char b[64];
+                sprintf(b, "%s", s[j]);
+                sprintf(s[j], "%s", s[j + 1]);
+                sprintf(s[j + 1], "%s", b);
+            }
+    for (int i = 0; i < n; i++)
+        printf("%d %s\n", a[i], s[i]);
+    return 0;
+}
 === sample
 4
 36 man
@@ -331,9 +444,30 @@ int main(void){ int n,a[100]; char s[100][64]; scanf("%d",&n); for(int i=0;i<n;i
 3) พิมพ์บรรทัดละคู่
 === ref
 #include <stdio.h>
-int main(void){ int n=0,a[100],x; char s[100][64],t[64]; while(scanf("%d",&x)==1&&x!=0){ scanf("%63s",t); a[n]=x; sprintf(s[n],"%s",t); n++; }
- for(int i=0;i<n;i++) for(int j=0;j<n-1-i;j++) if(a[j]<a[j+1]){int q=a[j];a[j]=a[j+1];a[j+1]=q; char b[64]; sprintf(b,"%s",s[j]); sprintf(s[j],"%s",s[j+1]); sprintf(s[j+1],"%s",b);}
- for(int i=0;i<n;i++) printf("%d %s\n",a[i],s[i]); return 0; }
+int main(void) {
+    int n = 0, a[100], x;
+    char s[100][64], t[64];
+    while (scanf("%d", &x) == 1 && x != 0) {
+        scanf("%63s", t);
+        a[n] = x;
+        sprintf(s[n], "%s", t);
+        n++;
+    }
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (a[j] < a[j + 1]) {
+                int q = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = q;
+                char b[64];
+                sprintf(b, "%s", s[j]);
+                sprintf(s[j], "%s", s[j + 1]);
+                sprintf(s[j + 1], "%s", b);
+            }
+    for (int i = 0; i < n; i++)
+        printf("%d %s\n", a[i], s[i]);
+    return 0;
+}
 === sample
 36 man
 45 ohm
@@ -380,11 +514,28 @@ output: หมายเลขจุดสองจุดที่ใกล้ก
 2) d = sqrt((xi-xj)² + (yi-yj)²) (หรือ hypot) ถ้า d < best ให้จำ i, j
 3) พิมพ์ "i+1 j+1 ระยะ" (หมายเลขน้อยก่อน, ระยะ %.2f)
 === ref
-#include <stdio.h>
 #include <math.h>
-int main(void){ int n; double x[200],y[200]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%lf %lf",&x[i],&y[i]);
- double best=1e18; int bi=0,bj=1; for(int i=0;i<n;i++) for(int j=i+1;j<n;j++){ double d=hypot(x[i]-x[j],y[i]-y[j]); if(d<best){best=d;bi=i;bj=j;} }
- printf("%d %d %.2f\n",bi+1,bj+1,best); return 0; }
+#include <stdio.h>
+int main(void) {
+    int n;
+    double x[200], y[200];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%lf %lf", &x[i], &y[i]);
+    double best = 1e18;
+    int bi = 0, bj = 1;
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++) {
+            double d = hypot(x[i] - x[j], y[i] - y[j]);
+            if (d < best) {
+                best = d;
+                bi = i;
+                bj = j;
+            }
+        }
+    printf("%d %d %.2f\n", bi + 1, bj + 1, best);
+    return 0;
+}
 === sample
 8
 -1 3
@@ -436,8 +587,19 @@ Matrix Transpose
 2) for i, for j พิมพ์ a[j][i] คั่นช่องว่าง ขึ้นบรรทัดใหม่เมื่อจบแถว
 === ref
 #include <stdio.h>
-int main(void){ int n,a[50][50]; scanf("%d",&n); for(int i=0;i<n;i++) for(int j=0;j<n;j++) scanf("%d",&a[i][j]);
- for(int i=0;i<n;i++){ for(int j=0;j<n;j++) printf(j?" %d":"%d",a[j][i]); printf("\n"); } return 0; }
+int main(void) {
+    int n, a[50][50];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &a[i][j]);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++)
+            printf(j ? " %d" : "%d", a[j][i]);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 4
 1 5 3 7
@@ -485,8 +647,22 @@ Matrix Addition
 2) พิมพ์ผลบวกแต่ละช่อง
 === ref
 #include <stdio.h>
-int main(void){ int n,a[50][50],b[50][50]; scanf("%d",&n); for(int i=0;i<n;i++) for(int j=0;j<n;j++) scanf("%d",&a[i][j]); for(int i=0;i<n;i++) for(int j=0;j<n;j++) scanf("%d",&b[i][j]);
- for(int i=0;i<n;i++){ for(int j=0;j<n;j++) printf(j?" %d":"%d",a[i][j]+b[i][j]); printf("\n"); } return 0; }
+int main(void) {
+    int n, a[50][50], b[50][50];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &a[i][j]);
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            scanf("%d", &b[i][j]);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++)
+            printf(j ? " %d" : "%d", a[i][j] + b[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 4
 1 5 3 7

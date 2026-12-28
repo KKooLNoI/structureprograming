@@ -11,8 +11,15 @@ require=cylinder
 2) main รับ r h เรียกฟังก์ชัน แล้วพิมพ์ %.2f
 === ref
 #include <stdio.h>
-double cylinder(int r,int h){ return 3.14*r*r*h; }
-int main(void){ int r,h; scanf("%d %d",&r,&h); printf("%.2f\n",cylinder(r,h)); return 0; }
+double cylinder(int r, int h) {
+    return 3.14 * r * r * h;
+}
+int main(void) {
+    int r, h;
+    scanf("%d %d", &r, &h);
+    printf("%.2f\n", cylinder(r, h));
+    return 0;
+}
 === sample
 2 5
 ---
@@ -41,8 +48,15 @@ velocity(s, t) = s / t ระวังหารจำนวนเต็ม ต�
 2) พิมพ์ %.2f
 === ref
 #include <stdio.h>
-double velocity(int s,int t){ return (double)s/t; }
-int main(void){ int s,t; scanf("%d %d",&s,&t); printf("%.2f\n",velocity(s,t)); return 0; }
+double velocity(int s, int t) {
+    return (double)s / t;
+}
+int main(void) {
+    int s, t;
+    scanf("%d %d", &s, &t);
+    printf("%.2f\n", velocity(s, t));
+    return 0;
+}
 === sample
 100 8
 ---
@@ -74,8 +88,19 @@ compare=float
 3) x > 0 → x - 2
 === ref
 #include <stdio.h>
-int fx(int x){ if(x<0) return x*x+2*x+3; if(x==0) return 0; return x-2; }
-int main(void){ int x; scanf("%d",&x); printf("%d\n",fx(x)); return 0; }
+int fx(int x) {
+    if (x < 0)
+        return x * x + 2 * x + 3;
+    if (x == 0)
+        return 0;
+    return x - 2;
+}
+int main(void) {
+    int x;
+    scanf("%d", &x);
+    printf("%d\n", fx(x));
+    return 0;
+}
 === sample
 -3
 ---
@@ -103,10 +128,17 @@ require=Distance
 1) ฟังก์ชัน Distance รับพิกัด 6 ตัว คืน double
 2) ต้อง #include <math.h> พิมพ์ %.2f
 === ref
-#include <stdio.h>
 #include <math.h>
-double Distance(int a,int b,int c,int d,int e,int f){ return sqrt((double)(a-d)*(a-d)+(b-e)*(b-e)+(c-f)*(c-f)); }
-int main(void){ int a,b,c,d,e,f; scanf("%d %d %d %d %d %d",&a,&b,&c,&d,&e,&f); printf("%.2f\n",Distance(a,b,c,d,e,f)); return 0; }
+#include <stdio.h>
+double Distance(int a, int b, int c, int d, int e, int f) {
+    return sqrt((double)(a - d) * (a - d) + (b - e) * (b - e) + (c - f) * (c - f));
+}
+int main(void) {
+    int a, b, c, d, e, f;
+    scanf("%d %d %d %d %d %d", &a, &b, &c, &d, &e, &f);
+    printf("%.2f\n", Distance(a, b, c, d, e, f));
+    return 0;
+}
 === sample
 0 0 0 1 2 2
 ---
@@ -136,10 +168,34 @@ require=minArray,maxArray,sumArray
 3) main เรียกทั้ง 3 พิมพ์ ต่ำสุด สูงสุด ผลรวม บรรทัดละค่า
 === ref
 #include <stdio.h>
-int minArray(int A[],int n){ int m=A[0]; for(int i=1;i<n;i++) if(A[i]<m) m=A[i]; return m; }
-int maxArray(int A[],int n){ int m=A[0]; for(int i=1;i<n;i++) if(A[i]>m) m=A[i]; return m; }
-int sumArray(int A[],int n){ int s=0; for(int i=0;i<n;i++) s+=A[i]; return s; }
-int main(void){ int n,a[1000]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]); printf("%d\n%d\n%d\n",minArray(a,n),maxArray(a,n),sumArray(a,n)); return 0; }
+int minArray(int A[], int n) {
+    int m = A[0];
+    for (int i = 1; i < n; i++)
+        if (A[i] < m)
+            m = A[i];
+    return m;
+}
+int maxArray(int A[], int n) {
+    int m = A[0];
+    for (int i = 1; i < n; i++)
+        if (A[i] > m)
+            m = A[i];
+    return m;
+}
+int sumArray(int A[], int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++)
+        s += A[i];
+    return s;
+}
+int main(void) {
+    int n, a[1000];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    printf("%d\n%d\n%d\n", minArray(a, n), maxArray(a, n), sumArray(a, n));
+    return 0;
+}
 === sample
 5
 3 21 14 8 10
@@ -182,8 +238,24 @@ compare=float
 3) คืนค่า double พิมพ์ %.2f (ระวัง t เป็น int แต่ต้องได้ผลเป็นทศนิยม)
 === ref
 #include <stdio.h>
-double temperature(int m,int t){ switch(m){ case 1: return 1.80*t+32; case 2: return (t-32)/1.80; case 3: return t-273; default: return t+273; } }
-int main(void){ int m,t; scanf("%d %d",&m,&t); printf("%.2f\n",temperature(m,t)); return 0; }
+double temperature(int m, int t) {
+    switch (m) {
+    case 1:
+        return 1.80 * t + 32;
+    case 2:
+        return (t - 32) / 1.80;
+    case 3:
+        return t - 273;
+    default:
+        return t + 273;
+    }
+}
+int main(void) {
+    int m, t;
+    scanf("%d %d", &m, &t);
+    printf("%.2f\n", temperature(m, t));
+    return 0;
+}
 === sample
 1
 100
@@ -228,8 +300,27 @@ int main(void){ int m,t; scanf("%d %d",&m,&t); printf("%.2f\n",temperature(m,t))
 3) วน while จนเมนู = 4
 === ref
 #include <stdio.h>
-int bank(int *b,int m){ int x; if(m==1) printf("%d\n",*b); else if(m==2){ scanf("%d",&x); *b-=x; printf("%d\n",*b);} else if(m==3){ scanf("%d",&x); *b+=x; printf("%d\n",*b);} return m; }
-int main(void){ int b=0,m; while(scanf("%d",&m)==1 && m!=4) bank(&b,m); return 0; }
+int bank(int *b, int m) {
+    int x;
+    if (m == 1)
+        printf("%d\n", *b);
+    else if (m == 2) {
+        scanf("%d", &x);
+        *b -= x;
+        printf("%d\n", *b);
+    } else if (m == 3) {
+        scanf("%d", &x);
+        *b += x;
+        printf("%d\n", *b);
+    }
+    return m;
+}
+int main(void) {
+    int b = 0, m;
+    while (scanf("%d", &m) == 1 && m != 4)
+        bank(&b, m);
+    return 0;
+}
 === sample
 3
 500

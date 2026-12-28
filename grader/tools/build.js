@@ -62,6 +62,7 @@ async function main() {
     fs.mkdirSync(dir);
     const c = await compile(ref || '', dir);
     if (!ref || !c.ok) { errors.push(`${id}: ref.c คอมไพล์ไม่ผ่าน\n${c.log}`); continue; }
+    p.solution = ref;
     const cases = [];
     for (const s of all('sample')) {
       const i = s.search(/^---\s*$/m);

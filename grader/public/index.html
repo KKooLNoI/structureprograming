@@ -101,11 +101,19 @@ details.case summary::-webkit-details-marker{display:none}
 .phead{display:flex;gap:10px;align-items:center;margin-bottom:6px}.phead .pres{flex:1}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pexp{margin-top:8px}
-/* hint box */
+/* hint & solution box */
 details.tip{margin:12px 0 0;border:1px dashed color-mix(in srgb,var(--warn) 55%,transparent);border-radius:11px;background:var(--warnbg);color:var(--warn)}
 details.tip summary{cursor:pointer;padding:8px 13px;font-weight:600;list-style:none}
 details.tip summary::-webkit-details-marker{display:none}
 details.tip div{padding:0 13px 11px;color:var(--ink);white-space:pre-line;line-height:1.65}
+details.sol{margin:10px 0 0;border:1px dashed color-mix(in srgb,var(--ok) 55%,transparent);border-radius:11px;background:var(--okbg);color:var(--ok)}
+details.sol summary{cursor:pointer;padding:8px 13px;font-weight:600;list-style:none;display:flex;align-items:center;gap:6px}
+details.sol summary::-webkit-details-marker{display:none}
+details.sol summary small{font-weight:400;font-size:12px;opacity:.8;margin-left:auto}
+details.sol .solbody{padding:0 13px 13px;color:var(--ink)}
+details.sol .solbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+details.sol .solbar button{font-size:12.5px;padding:5px 11px;border-radius:8px;background:var(--panel)}
+details.sol pre{max-height:420px;background:var(--panel);border:1px solid var(--line)}
 /* hero + roadmap */
 .hero{border-radius:18px;padding:26px 28px;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand2));margin-bottom:20px;box-shadow:var(--shadow)}
 .hero h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}.hero p{margin:0;opacity:.92}

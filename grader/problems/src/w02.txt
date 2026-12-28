@@ -9,7 +9,12 @@
 2) printf("%d\n", a+b+c);
 === ref
 #include <stdio.h>
-int main(void){ int a,b,c; scanf("%d %d %d",&a,&b,&c); printf("%d\n",a+b+c); return 0; }
+int main(void) {
+    int a, b, c;
+    scanf("%d %d %d", &a, &b, &c);
+    printf("%d\n", a + b + c);
+    return 0;
+}
 === sample
 3
 4
@@ -53,7 +58,12 @@ int main(void){ int a,b,c; scanf("%d %d %d",&a,&b,&c); printf("%d\n",a+b+c); ret
 1) พิมพ์ผลหารบรรทัดแรก เศษบรรทัดที่สอง
 === ref
 #include <stdio.h>
-int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n%d\n",a/b,a%b); return 0; }
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d\n%d\n", a / b, a % b);
+    return 0;
+}
 === sample
 3
 4
@@ -96,7 +106,12 @@ int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n%d\n",a/b,a%b); retur
 2) พิมพ์ด้วย %.2f
 === ref
 #include <stdio.h>
-int main(void){ double p; scanf("%lf",&p); printf("%.2f\n",p*0.95); return 0; }
+int main(void) {
+    double p;
+    scanf("%lf", &p);
+    printf("%.2f\n", p * 0.95);
+    return 0;
+}
 === sample
 100
 ---
@@ -127,7 +142,12 @@ scanf("%s") อ่านทีละคำจนเจอช่องว่า�
 2) printf("%s%s%s\n", a, b, c); (ไม่มีช่องว่างคั่น)
 === ref
 #include <stdio.h>
-int main(void){ char a[100],b[100],c[100]; scanf("%99s %99s %99s",a,b,c); printf("%s%s%s\n",a,b,c); return 0; }
+int main(void) {
+    char a[100], b[100], c[100];
+    scanf("%99s %99s %99s", a, b, c);
+    printf("%s%s%s\n", a, b, c);
+    return 0;
+}
 === sample
 Hello
 World
@@ -156,7 +176,15 @@ z
 2) พิมพ์ %.1f
 === ref
 #include <stdio.h>
-int main(void){ int s=0,x; for(int i=0;i<5;i++){scanf("%d",&x); s+=x;} printf("%.1f\n",s/5.0); return 0; }
+int main(void) {
+    int s = 0, x;
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &x);
+        s += x;
+    }
+    printf("%.1f\n", s / 5.0);
+    return 0;
+}
 === sample
 1
 2
@@ -189,7 +217,12 @@ int main(void){ int s=0,x; for(int i=0;i<5;i++){scanf("%d",&x); s+=x;} printf("%
 2) พิมพ์ a*a + b*b + c*c ด้วย %.2f
 === ref
 #include <stdio.h>
-int main(void){ double a,b,c; scanf("%lf %lf %lf",&a,&b,&c); printf("%.2f\n",a*a+b*b+c*c); return 0; }
+int main(void) {
+    double a, b, c;
+    scanf("%lf %lf %lf", &a, &b, &c);
+    printf("%.2f\n", a * a + b * b + c * c);
+    return 0;
+}
 === sample
 1.5 2.5 3.5
 ---
@@ -217,7 +250,12 @@ x ยกกำลัง 2 ก็คือ x*x
 1) อ่านเป็น double พิมพ์ %.2f
 === ref
 #include <stdio.h>
-int main(void){ double a; scanf("%lf",&a); printf("%.2f\n",a*a); return 0; }
+int main(void) {
+    double a;
+    scanf("%lf", &a);
+    printf("%.2f\n", a * a);
+    return 0;
+}
 === sample
 1.5
 ---
@@ -248,7 +286,12 @@ int main(void){ double a; scanf("%lf",&a); printf("%.2f\n",a*a); return 0; }
 2) พิมพ์ a/b ด้วย %.2f
 === ref
 #include <stdio.h>
-int main(void){ double a,b; scanf("%lf %lf",&a,&b); printf("%.2f\n",a/b); return 0; }
+int main(void) {
+    double a, b;
+    scanf("%lf %lf", &a, &b);
+    printf("%.2f\n", a / b);
+    return 0;
+}
 === sample
 7 2
 ---
@@ -278,7 +321,12 @@ Fahrenheit เป็น Celsius
 1) เขียนเป็น 5.0/9.0 หรือคูณก่อนแล้วหาร
 === ref
 #include <stdio.h>
-int main(void){ double f; scanf("%lf",&f); printf("%.2f\n",(f-32)*5.0/9.0); return 0; }
+int main(void) {
+    double f;
+    scanf("%lf", &f);
+    printf("%.2f\n", (f - 32) * 5.0 / 9.0);
+    return 0;
+}
 === sample
 212
 ---
@@ -308,7 +356,12 @@ Celsius เป็น Fahrenheit
 1) อ่าน C เป็น double พิมพ์ %.2f
 === ref
 #include <stdio.h>
-int main(void){ double c; scanf("%lf",&c); printf("%.2f\n",1.8*c+32); return 0; }
+int main(void) {
+    double c;
+    scanf("%lf", &c);
+    printf("%.2f\n", 1.8 * c + 32);
+    return 0;
+}
 === sample
 100
 ---
@@ -338,7 +391,12 @@ AND คือ & , OR คือ | , XOR คือ ^ (ทำทีละบิต)
 1) พิมพ์ผลของ a&b, a|b, a^b บรรทัดละค่า
 === ref
 #include <stdio.h>
-int main(void){ int a,b; scanf("%d %d",&a,&b); printf("%d\n%d\n%d\n",a&b,a|b,a^b); return 0; }
+int main(void) {
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("%d\n%d\n%d\n", a & b, a | b, a ^ b);
+    return 0;
+}
 === sample
 13
 21
@@ -373,7 +431,12 @@ shift ซ้าย x << n (คูณ 2^n) , shift ขวา x >> n (หาร 2^
 2) ถ้า n < 0 → x >> (-n)
 === ref
 #include <stdio.h>
-int main(void){ int x,n; scanf("%d %d",&x,&n); printf("%d\n", n>=0 ? x<<n : x>>(-n)); return 0; }
+int main(void) {
+    int x, n;
+    scanf("%d %d", &x, &n);
+    printf("%d\n", n >= 0 ? x << n : x >> (-n));
+    return 0;
+}
 === sample
 10
 3
@@ -410,7 +473,14 @@ int main(void){ int x,n; scanf("%d %d",&x,&n); printf("%d\n", n>=0 ? x<<n : x>>(
 2) พิมพ์ 5*(F-32)/9 ด้วย %.2f (ระวัง 5/9 เป็นจำนวนเต็ม)
 === ref
 #include <stdio.h>
-int main(void){ double f; for(int i=0;i<3;i++){ scanf("%lf",&f); printf("%.2f\n",5*(f-32)/9);} return 0; }
+int main(void) {
+    double f;
+    for (int i = 0; i < 3; i++) {
+        scanf("%lf", &f);
+        printf("%.2f\n", 5 * (f - 32) / 9);
+    }
+    return 0;
+}
 === sample
 15
 32
@@ -440,7 +510,12 @@ Median ของข้อมูล 4 ค่า
 1) พิมพ์ (x2 + x3) / 2 ด้วย %.1f
 === ref
 #include <stdio.h>
-int main(void){ double a,b,c,d; scanf("%lf %lf %lf %lf",&a,&b,&c,&d); printf("%.1f\n",(b+c)/2); return 0; }
+int main(void) {
+    double a, b, c, d;
+    scanf("%lf %lf %lf %lf", &a, &b, &c, &d);
+    printf("%.1f\n", (b + c) / 2);
+    return 0;
+}
 === sample
 1
 2
@@ -472,7 +547,12 @@ int main(void){ double a,b,c,d; scanf("%lf %lf %lf %lf",&a,&b,&c,&d); printf("%.
 2) พิมพ์ %.1f
 === ref
 #include <stdio.h>
-int main(void){ double h,r; scanf("%lf %lf",&h,&r); printf("%.1f\n",3.1416*h*r*r); return 0; }
+int main(void) {
+    double h, r;
+    scanf("%lf %lf", &h, &r);
+    printf("%.1f\n", 3.1416 * h * r * r);
+    return 0;
+}
 === sample
 3.0
 4.0
@@ -507,7 +587,12 @@ length = area / width แล้วพิมพ์ในรูปแบบที�
 2) printf("Area = %.2f , width = %.2f and length = %.2f\n", ...) ระวังช่องว่างและเครื่องหมาย ,
 === ref
 #include <stdio.h>
-int main(void){ double a,w; scanf("%lf %lf",&a,&w); printf("Area = %.2f , width = %.2f and length = %.2f\n",a,w,a/w); return 0; }
+int main(void) {
+    double a, w;
+    scanf("%lf %lf", &a, &w);
+    printf("Area = %.2f , width = %.2f and length = %.2f\n", a, w, a / w);
+    return 0;
+}
 === sample
 5
 17

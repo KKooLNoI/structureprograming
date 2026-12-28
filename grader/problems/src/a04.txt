@@ -10,7 +10,18 @@ Input: n (1 <= n <= 100000)
 ให้ f[0]=1, f[1]=1 และ f[i]=f[i-1]+f[i-2] (mod 1000000007) ใช้แค่ตัวแปรสองตัวก็พอ
 === ref
 #include <stdio.h>
-int main(void){int n;scanf("%d",&n);long long a=1,b=1,M=1000000007;for(int i=0;i<n;i++){long long c=(a+b)%M;a=b;b=c;}printf("%lld\n",a%M);return 0;}
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    long long a = 1, b = 1, M = 1000000007;
+    for (int i = 0; i < n; i++) {
+        long long c = (a + b) % M;
+        a = b;
+        b = c;
+    }
+    printf("%lld\n", a % M);
+    return 0;
+}
 === sample
 5
 ---
@@ -38,10 +49,23 @@ Input: บรรทัดแรก k  /  บรรทัดที่สอง �
 d[i] = จำนวนเหรียญน้อยสุดที่ทอน i ได้ = 1 + min(d[i - เหรียญ]) ของทุกเหรียญที่ไม่เกิน i  เริ่มที่ d[0]=0
 === ref
 #include <stdio.h>
-int c[25],d[10005];
-int main(void){int k,x;scanf("%d",&k);for(int i=0;i<k;i++)scanf("%d",&c[i]);scanf("%d",&x);
- d[0]=0;for(int i=1;i<=x;i++){d[i]=1000000000;for(int j=0;j<k;j++)if(c[j]<=i&&d[i-c[j]]+1<d[i])d[i]=d[i-c[j]]+1;}
- printf("%d\n",d[x]>=1000000000?-1:d[x]);return 0;}
+int c[25], d[10005];
+int main(void) {
+    int k, x;
+    scanf("%d", &k);
+    for (int i = 0; i < k; i++)
+        scanf("%d", &c[i]);
+    scanf("%d", &x);
+    d[0] = 0;
+    for (int i = 1; i <= x; i++) {
+        d[i] = 1000000000;
+        for (int j = 0; j < k; j++)
+            if (c[j] <= i && d[i - c[j]] + 1 < d[i])
+                d[i] = d[i - c[j]] + 1;
+    }
+    printf("%d\n", d[x] >= 1000000000 ? -1 : d[x]);
+    return 0;
+}
 === sample
 3
 1 3 4
@@ -85,9 +109,19 @@ d[j] = คุณค่าสูงสุดเมื่อน้ำหนัก�
 === ref
 #include <stdio.h>
 int d[1005];
-int main(void){int n,W;scanf("%d %d",&n,&W);
- for(int i=0;i<n;i++){int w,v;scanf("%d %d",&w,&v);for(int j=W;j>=w;j--)if(d[j-w]+v>d[j])d[j]=d[j-w]+v;}
- printf("%d\n",d[W]);return 0;}
+int main(void) {
+    int n, W;
+    scanf("%d %d", &n, &W);
+    for (int i = 0; i < n; i++) {
+        int w, v;
+        scanf("%d %d", &w, &v);
+        for (int j = W; j >= w; j--)
+            if (d[j - w] + v > d[j])
+                d[j] = d[j - w] + v;
+    }
+    printf("%d\n", d[W]);
+    return 0;
+}
 === sample
 4 7
 1 1
@@ -292,11 +326,19 @@ d[i][j] = LCS ของ A ตัวแรก i ตัว กับ B ตัว�
 === ref
 #include <stdio.h>
 #include <string.h>
-char a[1005],b[1005];int d[1005][1005];
-int main(void){scanf("%s %s",a,b);int n=strlen(a),m=strlen(b);
- for(int i=1;i<=n;i++)for(int j=1;j<=m;j++)
-  d[i][j]=a[i-1]==b[j-1]?d[i-1][j-1]+1:(d[i-1][j]>d[i][j-1]?d[i-1][j]:d[i][j-1]);
- printf("%d\n",d[n][m]);return 0;}
+char a[1005], b[1005];
+int d[1005][1005];
+int main(void) {
+    scanf("%s %s", a, b);
+    int n = strlen(a), m = strlen(b);
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            d[i][j] = a[i - 1] == b[j - 1]
+                          ? d[i - 1][j - 1] + 1
+                          : (d[i - 1][j] > d[i][j - 1] ? d[i - 1][j] : d[i][j - 1]);
+    printf("%d\n", d[n][m]);
+    return 0;
+}
 === sample
 ABCBDAB
 BDCABA
@@ -331,9 +373,25 @@ Input: บรรทัดแรก r c  /  อีก r บรรทัด แต
 === ref
 #include <stdio.h>
 int g[105][105];
-int main(void){int r,c;scanf("%d %d",&r,&c);for(int i=0;i<r;i++)for(int j=0;j<c;j++)scanf("%d",&g[i][j]);
- for(int i=0;i<r;i++)for(int j=0;j<c;j++){int b=-1;if(i&&g[i-1][j]>b)b=g[i-1][j];if(j&&g[i][j-1]>b)b=g[i][j-1];if(b>=0)g[i][j]+=b;}
- printf("%d\n",g[r-1][c-1]);return 0;}
+int main(void) {
+    int r, c;
+    scanf("%d %d", &r, &c);
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            scanf("%d", &g[i][j]);
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++) {
+            int b = -1;
+            if (i && g[i - 1][j] > b)
+                b = g[i - 1][j];
+            if (j && g[i][j - 1] > b)
+                b = g[i][j - 1];
+            if (b >= 0)
+                g[i][j] += b;
+        }
+    printf("%d\n", g[r - 1][c - 1]);
+    return 0;
+}
 === sample
 3 3
 1 3 1

@@ -12,7 +12,24 @@ output: แต่ละ test case แสดงจำนวนต้นไม้�
 3) ทำซ้ำสำหรับแต่ละ test case
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n); while(n--){ int t,h[1000]; scanf("%d",&t); for(int i=0;i<t;i++) scanf("%d",&h[i]); int mx=0,c=0; for(int i=t-1;i>=0;i--) if(h[i]>mx){mx=h[i];c++;} printf("%d\n",c); } return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    while (n--) {
+        int t, h[1000];
+        scanf("%d", &t);
+        for (int i = 0; i < t; i++)
+            scanf("%d", &h[i]);
+        int mx = 0, c = 0;
+        for (int i = t - 1; i >= 0; i--)
+            if (h[i] > mx) {
+                mx = h[i];
+                c++;
+            }
+        printf("%d\n", c);
+    }
+    return 0;
+}
 === sample
 3
 12 1 2 3 4 5 6 7 8 9 10 11 12
@@ -55,7 +72,17 @@ compare=float
 3) พิมพ์ s ด้วย %.2f
 === ref
 #include <stdio.h>
-int main(void){ double x,t=1,s=0; int n; scanf("%lf %d",&x,&n); for(int i=0;i<=n;i++){ s+=t; t*=x; } printf("%.2f\n",s); return 0; }
+int main(void) {
+    double x, t = 1, s = 0;
+    int n;
+    scanf("%lf %d", &x, &n);
+    for (int i = 0; i <= n; i++) {
+        s += t;
+        t *= x;
+    }
+    printf("%.2f\n", s);
+    return 0;
+}
 === sample
 10 3
 ---
@@ -83,8 +110,20 @@ Recurrence ak = k^2 a(k-1) - a(k-2) + 3^k
 3) ใช้ long long แล้วพิมพ์ a[0..n] ในบรรทัดเดียว
 === ref
 #include <stdio.h>
-int main(void){ int n; long long a[40]; scanf("%d %lld %lld",&n,&a[0],&a[1]); long long p=3; for(int k=2;k<=n;k++){ p*=3; a[k]=(long long)k*k*a[k-1]-a[k-2]+p; }
- for(int i=0;i<=n;i++) printf(i?" %lld":"%lld",a[i]); printf("\n"); return 0; }
+int main(void) {
+    int n;
+    long long a[40];
+    scanf("%d %lld %lld", &n, &a[0], &a[1]);
+    long long p = 3;
+    for (int k = 2; k <= n; k++) {
+        p *= 3;
+        a[k] = (long long)k * k * a[k - 1] - a[k - 2] + p;
+    }
+    for (int i = 0; i <= n; i++)
+        printf(i ? " %lld" : "%lld", a[i]);
+    printf("\n");
+    return 0;
+}
 === sample
 3 3 7
 ---
@@ -111,8 +150,20 @@ P[i][j] = a[i] * b[j] ลูปซ้อนสองชั้นก็ได้�
 2) for i, for j พิมพ์ a[i]*b[j] คั่นช่องว่าง ขึ้นบรรทัดใหม่ทุกแถว
 === ref
 #include <stdio.h>
-int main(void){ int n,a[10],b[10]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%d",&a[i]); for(int i=0;i<n;i++) scanf("%d",&b[i]);
- for(int i=0;i<n;i++){ for(int j=0;j<n;j++) printf(j?" %d":"%d",a[i]*b[j]); printf("\n"); } return 0; }
+int main(void) {
+    int n, a[10], b[10];
+    scanf("%d", &n);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+    for (int i = 0; i < n; i++)
+        scanf("%d", &b[i]);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++)
+            printf(j ? " %d" : "%d", a[i] * b[j]);
+        printf("\n");
+    }
+    return 0;
+}
 === sample
 2
 2 7
@@ -166,13 +217,29 @@ int main(void){ int n,a[10],b[10]; scanf("%d",&n); for(int i=0;i<n;i++) scanf("%
 === ref
 #include <stdio.h>
 #include <stdlib.h>
-int main(void){ int h,w,a[60][60]; scanf("%d %d",&h,&w); for(int i=0;i<h;i++) for(int j=0;j<w;j++) scanf("%d",&a[i][j]);
-  int best=-1,br=0,bc=0;
-  for(int i=0;i<h;i++) for(int j=0;j<w;j++){
-    if(j+1<w && abs(a[i][j]-a[i][j+1])<=10 && a[i][j]+a[i][j+1]>best){best=a[i][j]+a[i][j+1];br=i;bc=j;}
-    if(i+1<h && abs(a[i][j]-a[i+1][j])<=10 && a[i][j]+a[i+1][j]>best){best=a[i][j]+a[i+1][j];br=i;bc=j;}
-  }
-  printf("%d %d\n",br+1,bc+1); return 0; }
+int main(void) {
+    int h, w, a[60][60];
+    scanf("%d %d", &h, &w);
+    for (int i = 0; i < h; i++)
+        for (int j = 0; j < w; j++)
+            scanf("%d", &a[i][j]);
+    int best = -1, br = 0, bc = 0;
+    for (int i = 0; i < h; i++)
+        for (int j = 0; j < w; j++) {
+            if (j + 1 < w && abs(a[i][j] - a[i][j + 1]) <= 10 && a[i][j] + a[i][j + 1] > best) {
+                best = a[i][j] + a[i][j + 1];
+                br = i;
+                bc = j;
+            }
+            if (i + 1 < h && abs(a[i][j] - a[i + 1][j]) <= 10 && a[i][j] + a[i + 1][j] > best) {
+                best = a[i][j] + a[i + 1][j];
+                br = i;
+                bc = j;
+            }
+        }
+    printf("%d %d\n", br + 1, bc + 1);
+    return 0;
+}
 === sample
 4 5
 5 1 2 10 4
@@ -218,11 +285,25 @@ int main(void){ int h,w,a[60][60]; scanf("%d %d",&h,&w); for(int i=0;i<h;i++) fo
 3) พิมพ์ค่านั้น
 === ref
 #include <stdio.h>
-int main(void){ int r,c,a[60][60]; scanf("%d %d",&r,&c); for(int i=0;i<r;i++) for(int j=0;j<c;j++) scanf("%d",&a[i][j]);
-  int best=-2147483647; for(int zi=0;zi<2;zi++) for(int zj=0;zj<2;zj++){ int s=0;
-    for(int i=zi*r/2;i<(zi+1)*r/2;i++) for(int j=zj*c/2;j<(zj+1)*c/2;j++) s+=a[i][j];
-    if(s>best) best=s; }
-  printf("%d\n",best); return 0; }
+int main(void) {
+    int r, c, a[60][60];
+    scanf("%d %d", &r, &c);
+    for (int i = 0; i < r; i++)
+        for (int j = 0; j < c; j++)
+            scanf("%d", &a[i][j]);
+    int best = -2147483647;
+    for (int zi = 0; zi < 2; zi++)
+        for (int zj = 0; zj < 2; zj++) {
+            int s = 0;
+            for (int i = zi * r / 2; i < (zi + 1) * r / 2; i++)
+                for (int j = zj * c / 2; j < (zj + 1) * c / 2; j++)
+                    s += a[i][j];
+            if (s > best)
+                best = s;
+        }
+    printf("%d\n", best);
+    return 0;
+}
 === sample
 2 4
 1 2 3 4
@@ -267,9 +348,21 @@ int main(void){ int r,c,a[60][60]; scanf("%d %d",&r,&c); for(int i=0;i<r;i++) fo
 3) s += x*y ใช้ long
 === ref
 #include <stdio.h>
-int main(void){ int n; scanf("%d",&n); long x=3,y=1,s=0;
-  for(int i=1;i<=n;i++){ if(i>1){ long nx=x+y, ny=x-y; x=nx; y=ny; } s+=x*y; }
-  printf("%ld\n",s); return 0; }
+int main(void) {
+    int n;
+    scanf("%d", &n);
+    long x = 3, y = 1, s = 0;
+    for (int i = 1; i <= n; i++) {
+        if (i > 1) {
+            long nx = x + y, ny = x - y;
+            x = nx;
+            y = ny;
+        }
+        s += x * y;
+    }
+    printf("%ld\n", s);
+    return 0;
+}
 === sample
 3
 ---
