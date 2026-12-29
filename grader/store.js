@@ -10,11 +10,26 @@ const SCHEMA = 'cgrader';
 const noNul = s => s.replace(/\u0000/g, '');
 const cleanJson = v => JSON.stringify(v, (k, x) => typeof x === 'string' ? noNul(x) : x);
 
-// ค่าที่คัดลอกมาอาจติดคำสั่ง psql, เครื่องหมายคำพูด หรือชื่อตัวแปรมาด้วย จึงดึงเฉพาะส่วนที่เป็นลิงก์
+// ค่าที่คัดลอกมาอาจติดคำสั่ง psql, เครื่องหมายคำพูด, ชื่อตัวแปร หรือถูกตัดบรรทัด จึงดึงเฉพาะส่วนที่เป็นลิงก์
 function cleanUrl(v) {
-  const s = String(v || '').trim();
-  const m = /postgres(?:ql)?:\/\/[^\s'"]+/.exec(s);
-  return m ? m[0] : s;
+  const s = String(v || '').replace(/[\u200b-\u200d\ufeff]/g, '').trim();
+  const m = /postgres(?:ql)?:\/\/[^'"`<>]+/i.exec(s);
+  if (m) return m[0].replace(/\s+/g, '');
+  const bare = /[\w.-]+:[^\s'"@]+@[\w.-]+(?::\d+)?\/[^\s'"]+/.exec(s); // ลืมส่วน postgresql://
+  return bare ? 'postgresql://' + bare[0] : s;
+}
+
+// บอกว่าค่าผิดแบบไหนเมื่อต่อไม่ได้ (คืนแค่ประเภท ไม่มีส่วนใดของลิงก์)
+function urlHint(url) {
+  if (!url) return undefined;
+  if (!/^postgres(ql)?:\/\//i.test(url)) return 'NOT_A_LINK';
+  if (/\*{3}|xxxx|YOUR[-_]|ชื่อ|รหัส/i.test(url)) return 'PLACEHOLDER';
+  let host;
+  try { host = new URL(url).hostname; } catch (e) { return 'BAD_LINK'; }
+  if (/^db\..+\.supabase\.co$/.test(host)) return 'SUPABASE_DIRECT';
+  if (/\.neon\.tech$/.test(host)) return 'NEON_HOST';
+  if (/\.supabase\.com$/.test(host)) return 'SUPABASE_POOLER';
+  return host.includes('.') ? 'OTHER_HOST' : 'HOST_INCOMPLETE';
 }
 
 // ---------------------------------------------------------------- Postgres
@@ -136,7 +151,7 @@ function fileStore(file) {
 
 function open() {
   const url = cleanUrl(process.env.DATABASE_URL);
-  if (url) return pgStore(url);
+  if (url) return Object.assign(pgStore(url), { hint: urlHint(url) });
   return fileStore(process.env.STORE_FILE || path.join(__dirname, 'data', 'store.json'));
 }
 module.exports = { open, MAX_CODE };

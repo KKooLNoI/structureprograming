@@ -92,7 +92,7 @@ http.createServer(async (req, res) => {
       // persistent = ต่อฐานข้อมูลถาวรได้จริง (ไม่ใช่แค่ตั้ง DATABASE_URL), dbError = รหัสข้อผิดพลาดเท่านั้น ไม่มีรายละเอียดการเชื่อมต่อ
       let persistent = store.kind === 'postgres', dbError;
       if (persistent) try { await store.init(); } catch (e) { persistent = false; dbError = e.code || 'ERROR'; }
-      return json(res, 200, { accounts: true, persistent, dbError });
+      return json(res, 200, { accounts: true, persistent, dbError, dbHint: dbError ? store.hint : undefined });
     }
     if (req.method === 'POST' && (url.pathname === '/api/register' || url.pathname === '/api/login')) {
       if (authLimited(clientIp(req))) return json(res, 429, { error: 'ลองถี่เกินไป รอสักครู่แล้วลองใหม่' });
