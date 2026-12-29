@@ -88,7 +88,12 @@ http.createServer(async (req, res) => {
     cors(req, res);
     if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     if (url.pathname === '/healthz') return json(res, 200, { ok: true });
-    if (req.method === 'GET' && url.pathname === '/api/config') return json(res, 200, { accounts: true, persistent: store.kind === 'postgres' });
+    if (req.method === 'GET' && url.pathname === '/api/config') {
+      // persistent = ต่อฐานข้อมูลถาวรได้จริง (ไม่ใช่แค่ตั้ง DATABASE_URL), dbError = รหัสข้อผิดพลาดเท่านั้น ไม่มีรายละเอียดการเชื่อมต่อ
+      let persistent = store.kind === 'postgres', dbError;
+      if (persistent) try { await store.init(); } catch (e) { persistent = false; dbError = e.code || 'ERROR'; }
+      return json(res, 200, { accounts: true, persistent, dbError });
+    }
     if (req.method === 'POST' && (url.pathname === '/api/register' || url.pathname === '/api/login')) {
       if (authLimited(clientIp(req))) return json(res, 429, { error: 'ลองถี่เกินไป รอสักครู่แล้วลองใหม่' });
       let d; try { d = JSON.parse(await body(req, 5000)); } catch (e) { return json(res, 400, { error: 'ข้อมูลไม่ถูกต้อง' }); }
