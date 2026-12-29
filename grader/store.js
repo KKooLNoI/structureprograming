@@ -10,6 +10,13 @@ const SCHEMA = 'cgrader';
 const noNul = s => s.replace(/\u0000/g, '');
 const cleanJson = v => JSON.stringify(v, (k, x) => typeof x === 'string' ? noNul(x) : x);
 
+// ค่าที่คัดลอกมาอาจติดคำสั่ง psql, เครื่องหมายคำพูด หรือชื่อตัวแปรมาด้วย จึงดึงเฉพาะส่วนที่เป็นลิงก์
+function cleanUrl(v) {
+  const s = String(v || '').trim();
+  const m = /postgres(?:ql)?:\/\/[^\s'"]+/.exec(s);
+  return m ? m[0] : s;
+}
+
 // ---------------------------------------------------------------- Postgres
 function pgStore(url) {
   const { Pool } = require('pg');
@@ -128,7 +135,8 @@ function fileStore(file) {
 }
 
 function open() {
-  if (process.env.DATABASE_URL) return pgStore(process.env.DATABASE_URL);
+  const url = cleanUrl(process.env.DATABASE_URL);
+  if (url) return pgStore(url);
   return fileStore(process.env.STORE_FILE || path.join(__dirname, 'data', 'store.json'));
 }
 module.exports = { open, MAX_CODE };
