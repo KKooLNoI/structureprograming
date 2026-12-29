@@ -11,18 +11,14 @@ let progress = store.get('progress', {});
 let course = store.get('course', 'c');
 const closed = new Set(store.get('closed2', []));
 const TEMPLATE = '#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n';
-// โค้ดตั้งต้นของแต่ละข้อ: โครง main + คำใบ้/ขั้นตอนคิด (logic) เป็นคอมเมนต์ ให้ผู้เรียนเติมโค้ดเอง
-function starterFor(p) {
+// คำใบ้อยู่ที่ปุ่ม "ขอคำใบ้" ด้านบนเท่านั้น ช่องเขียนโค้ดมีแค่โครง main
+// ลบคอมเมนต์แนะนำที่เคยเติมให้อัตโนมัติออกจากโค้ดที่บันทึกไว้ (ลบเฉพาะข้อความที่ตรงกับที่ระบบเคยสร้าง)
+function dropOldHint(code, p) {
   const ls = String(p.hint || '').split('\n').map(x => x.trim()).filter(Boolean);
-  let c = '#include <stdio.h>\n\n';
-  for (const f of p.require || []) c += `// ต้องมีฟังก์ชัน ${f} ในโค้ดนี้\n`;
-  c += 'int main(void) {\n';
-  if (ls.length) {
-    c += '    // 💡 แนวคิด: ' + ls[0] + '\n';
-    for (const l of ls.slice(1)) c += '    //    ' + l + '\n';
-    c += '\n    // เขียนโค้ดของคุณต่อจากบรรทัดนี้\n';
-  }
-  return c + '    \n    return 0;\n}\n';
+  for (const f of p.require || []) code = code.replace(`// ต้องมีฟังก์ชัน ${f} ในโค้ดนี้\n`, '');
+  if (!ls.length) return code;
+  const block = '    // 💡 แนวคิด: ' + ls[0] + '\n' + ls.slice(1).map(l => '    //    ' + l + '\n').join('');
+  return code.replace(block + '\n    // เขียนโค้ดของคุณต่อจากบรรทัดนี้\n', '').replace(block, '').replace('    // เขียนโค้ดของคุณต่อจากบรรทัดนี้\n', '');
 }
 const API = (window.API_BASE || '').replace(/\/$/, '');
 async function api(path, opt) {
@@ -292,7 +288,7 @@ async function openProblem(id) {
   if ($('#solViz')) $('#solViz').addEventListener('click', () => openVizModal(p.title + ' (เฉลย)', p.solution, (p.samples[0] || { input: '' }).input));
   if (!useFiles) bindPaste(current);
   if (window.Acct && judgeOn) Acct.problemPanel($('#ppanel'), p.id);
-  code.value = saved != null && saved !== TEMPLATE ? saved : starterFor(p);
+  code.value = saved != null ? dropOldHint(saved, p) : TEMPLATE;
   const gutter = $('#gutter');
   const lines = () => { const n = code.value.split('\n').length; gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n'); };
   const changed = () => { localStorage.setItem('code:' + id, code.value); lines(); };
@@ -324,7 +320,7 @@ async function openProblem(id) {
     const r = new FileReader();
     r.onload = () => {
       $('#file').value = ''; // ให้เลือกไฟล์เดิมซ้ำได้ถ้ากดยกเลิก
-      if (!confirmReplace(code.value, r.result, starterFor(p), p.solution)) return;
+      if (!confirmReplace(code.value, r.result, TEMPLATE, p.solution)) return;
       code.value = r.result; changed(); $('#fname').textContent = f.name;
     };
     r.readAsText(f);
@@ -336,12 +332,12 @@ async function openProblem(id) {
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => load(e.dataTransfer.files[0]));
   $('#reset').addEventListener('click', () => {
-    if (!confirmReplace(code.value, starterFor(p), p.solution)) return;
-    code.value = starterFor(p); localStorage.removeItem('code:' + id); lines(); $('#fname').textContent = '';
+    if (!confirmReplace(code.value, TEMPLATE, p.solution)) return;
+    code.value = TEMPLATE; localStorage.removeItem('code:' + id); lines(); $('#fname').textContent = '';
   });
   if ($('#solLoad')) $('#solLoad').addEventListener('click', () => {
     setTab(false);
-    if (!confirmReplace(code.value, p.solution, starterFor(p))) return;
+    if (!confirmReplace(code.value, p.solution, TEMPLATE)) return;
     code.value = p.solution + '\n';
     changed();
     $('#fname').textContent = '';
