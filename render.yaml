@@ -13,3 +13,6 @@ services:
       # ใส่โดเมน Vercel ของคุณ (ถ้าจะให้หน้าเว็บบน Vercel เรียกตัวตรวจนี้) แล้วกด Save ใน Render dashboard
       - key: ALLOWED_ORIGIN
         sync: false
+      # ใส่ Connection String ของ Neon (หรือ Postgres อื่น) ใน Render dashboard เพื่อเก็บบัญชีและประวัติการส่งถาวร
+      - key: DATABASE_URL
+        sync: false

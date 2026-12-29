@@ -48,7 +48,9 @@ Vercel → Add New Project → เลือก repo → Root Directory = `grader
 ## บัญชีผู้ใช้และประวัติการส่ง
 - สมัคร/เข้าสู่ระบบด้วยชื่อผู้ใช้+รหัสผ่าน (เก็บรหัสผ่านแบบ scrypt) ระบบจะบันทึกทุกครั้งที่ส่งโค้ดตรวจ ความคืบหน้า และ XP/เหรียญ ซิงก์ข้ามเครื่องได้ มีหน้า "ประวัติ" และ "อันดับ"
 - ไม่ตั้งอะไรก็ใช้ได้ แต่เก็บเป็นไฟล์ `data/store.json` ซึ่ง **หายเมื่อ Render deploy ใหม่/หลับ**
-- เก็บถาวร (ฟรี) ใช้ Supabase: ตารางอยู่ใน schema `cgrader` (สร้างไว้แล้วใน project shop18a) แล้วตั้งค่าใน Render → Environment:
-  `DATABASE_URL` = connection string แบบ **Session pooler** ของ Supabase (Project → Connect → Session pooler) ใส่เองใน Render เท่านั้น อย่าแปะในแชทหรือ commit
-- ถ้าฐานข้อมูลยังไม่มีตาราง เซิร์ฟเวอร์จะสร้างจาก `schema.sql` ให้เอง
-- ตารางเปิด RLS ไว้และไม่ให้ anon/authenticated เข้าถึง เซิร์ฟเวอร์เชื่อมต่อตรงด้วย role postgres
+- เก็บถาวร (ฟรี) แนะนำ **Neon** (หรือ Supabase):
+  1. สมัครที่ https://neon.tech → สร้าง Project ใหม่ (เลือก Region `Singapore` จะใกล้ไทยสุด)
+  2. กด **Connect** → คัดลอก **Connection string** (เลือกแบบ **Pooled connection** จะได้ลิงก์ `postgresql://...@...-pooler.../neondb?sslmode=require`)
+  3. ไปที่ Render Dashboard → Service `c-lab-grader` → **Environment** → เพิ่มตัวแปร `DATABASE_URL` = Connection string ที่คัดลอกมา → กด **Save Changes** (อย่าแปะในแชทหรือ commit ลง GitHub)
+  4. ถ้าฐานข้อมูลยังไม่มีตาราง เซิร์ฟเวอร์จะสร้างจาก `schema.sql` ให้อัตโนมัติทันที (สร้าง schema `cgrader` และตารางครบ)
+- ถ้าใช้ Supabase: ใช้ connection string แบบ **Session pooler** (Project → Connect → Session pooler) ใส่ใน `DATABASE_URL` บน Render ได้เช่นเดียวกัน (ตารางเปิด RLS ไว้และไม่ให้ anon/authenticated เข้าถึง เซิร์ฟเวอร์เชื่อมต่อตรงด้วยเจ้าของตาราง)

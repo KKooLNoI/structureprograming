@@ -1,5 +1,5 @@
 'use strict';
-// ที่เก็บข้อมูลผู้ใช้/ประวัติการส่ง: ใช้ Postgres (Supabase) ถ้าตั้ง DATABASE_URL ไม่งั้นใช้ไฟล์ JSON (data/store.json)
+// ที่เก็บข้อมูลผู้ใช้/ประวัติการส่ง: ใช้ Postgres (เช่น Neon / Supabase) ถ้าตั้ง DATABASE_URL ไม่งั้นใช้ไฟล์ JSON (data/store.json)
 // ไฟล์บน Render ฟรีจะหายเมื่อ deploy ใหม่/หลับ จึงควรตั้ง DATABASE_URL เพื่อให้ประวัติอยู่ถาวร
 const fs = require('fs');
 const path = require('path');
@@ -13,8 +13,14 @@ const cleanJson = v => JSON.stringify(v, (k, x) => typeof x === 'string' ? noNul
 // ---------------------------------------------------------------- Postgres
 function pgStore(url) {
   const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: url, max: 4, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
-  // การเชื่อมต่อที่ว่างอยู่อาจถูกฝั่งฐานข้อมูลตัด ถ้าไม่ดัก event นี้เซิร์ฟเวอร์จะล่มทั้งตัว
+  const pool = new Pool({
+    connectionString: url,
+    max: 4,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
+    ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false },
+  });
+  // การเชื่อมต่อที่ว่างอยู่อาจถูกฝั่งฐานข้อมูลตัด (เช่น Neon scale-to-zero) ถ้าไม่ดัก event นี้เซิร์ฟเวอร์จะล่มทั้งตัว
   pool.on('error', e => console.error('การเชื่อมต่อฐานข้อมูลหลุด', e.message));
   const q = (sql, args) => pool.query(sql, args).then(r => r.rows);
   const one = async (sql, args) => (await q(sql, args))[0] || null;
