@@ -314,19 +314,21 @@ async function openProblem(id) {
       e.preventDefault(); code.setSelectionRange(a + 1, a + 1);
     }
   });
-  // พิมพ์ " แล้วได้คู่ "" พร้อมเคอร์เซอร์ตรงกลาง (ใช้ beforeinput จึงทำงานกับแป้นพิมพ์มือถือด้วย และแปลง “ ” เป็น ")
+  // พิมพ์ " หรือ ' แล้วได้คู่พร้อมเคอร์เซอร์ตรงกลาง (ใช้ beforeinput จึงทำงานกับแป้นพิมพ์มือถือด้วย และแปลง “ ” ‘ ’ เป็นแบบตรง)
   code.addEventListener('beforeinput', e => {
     const a = code.selectionStart, b = code.selectionEnd, v = code.value;
-    if (e.inputType === 'deleteContentBackward' && a === b && v[a - 1] === '"' && v[a] === '"' && v[a - 2] !== '\\') {
+    if (e.inputType === 'deleteContentBackward' && a === b && /["']/.test(v[a - 1] || '') && v[a] === v[a - 1] && v[a - 2] !== '\\') {
       e.preventDefault(); code.setRangeText('', a - 1, a + 1, 'end'); changed(); return;
     }
-    if (e.inputType !== 'insertText' || !/^["“”]$/.test(e.data || '')) return;
+    if (e.inputType !== 'insertText' || !/^["'“”‘’]$/.test(e.data || '')) return;
     e.preventDefault();
-    const escaped = /(^|[^\\])(\\\\)*\\$/.test(v.slice(0, a)); // พิมพ์ \" ในข้อความ ไม่ต้องเติมคู่
-    if (a !== b) { code.setRangeText('"' + v.slice(a, b) + '"', a, b); code.setSelectionRange(a + 1, b + 1); }
-    else if (!escaped && v[a] === '"') code.setSelectionRange(a + 1, a + 1); // พิมพ์ปิดทับตัวที่เติมให้
-    else if (escaped || /\w/.test(v[a] || '')) code.setRangeText('"', a, b, 'end');
-    else { code.setRangeText('""', a, b); code.setSelectionRange(a + 1, a + 1); }
+    const q = /["“”]/.test(e.data) ? '"' : "'";
+    const escaped = /(^|[^\\])(\\\\)*\\$/.test(v.slice(0, a)); // พิมพ์ \" หรือ \' ในข้อความ ไม่ต้องเติมคู่
+    const apostrophe = q === "'" && /\w/.test(v[a - 1] || ''); // เช่น don't ในคอมเมนต์
+    if (a !== b) { code.setRangeText(q + v.slice(a, b) + q, a, b); code.setSelectionRange(a + 1, b + 1); }
+    else if (!escaped && v[a] === q) code.setSelectionRange(a + 1, a + 1); // พิมพ์ปิดทับตัวที่เติมให้
+    else if (escaped || apostrophe || /\w/.test(v[a] || '')) code.setRangeText(q, a, b, 'end');
+    else { code.setRangeText(q + q, a, b); code.setSelectionRange(a + 1, a + 1); }
     changed();
   });
   lines();
