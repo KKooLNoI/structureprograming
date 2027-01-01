@@ -370,12 +370,13 @@ async function submit() {
   const btn = $('#submit');
   btn.disabled = true; btn.textContent = 'กำลังตรวจ…';
   try {
-    const r = await api('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problemId: current.id, code: $('#code').value }) });
+    const src = $('#code').value;
+    const r = await api('/api/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ problemId: current.id, code: src }) });
     progress[current.id] = { passed: r.passed, total: r.total, verdict: r.verdict };
     store.set('progress', progress); if (window.Acct) Acct.push();
     if (window.Game) Game.report(current, r.passed === r.total && r.total > 0);
     renderList();
-    $('#result').innerHTML = renderResult(r);
+    $('#result').innerHTML = renderResult(r, src);
     if (window.Acct && judgeOn) setTimeout(() => Acct.problemPanel($('#ppanel'), current.id), 600);
     $('#result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (e) {
@@ -383,9 +384,22 @@ async function submit() {
   } finally { btn.disabled = false; btn.textContent = 'ส่งตรวจ'; }
 }
 
-function renderResult(r) {
+// เวลารันรวมจากทุก test case และ Big O ที่ประมาณจากโครงสร้างโค้ด
+function perfHtml(r, src) {
+  if (!r.tests.length) return '';
+  const ms = r.tests.map(t => t.ms);
+  let h = `<div class="perf"><div>⏱ เวลารัน: นานสุด <b>${Math.max(...ms)} ms</b> · รวม ${ms.reduce((a, b) => a + b, 0)} ms (${ms.length} test)</div>`;
+  try {
+    const o = BIGO.analyze(src);
+    h += `<div>📈 Big O ของโค้ดคุณ (ประมาณ): <b>${esc(o.big)}</b></div><ul>${o.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul><small>ประมาณจากลูปและ recursion ในโค้ด ไม่ได้วัดจากเวลารัน จึงอาจคลาดเคลื่อนได้ (n = ขนาดข้อมูลนำเข้า)</small>`;
+  } catch (e) { h += '<div>📈 Big O: วิเคราะห์โค้ดรูปแบบนี้อัตโนมัติไม่ได้</div>'; }
+  return h + '</div>';
+}
+
+function renderResult(r, src) {
   const cls = r.verdict === 'AC' ? 'AC' : r.verdict === 'RULE' ? 'RULE' : 'bad';
   let h = `<div class="card"><div class="verdict ${cls}">${esc(NAMES[r.verdict] || r.verdict)}<span class="score">${r.passed}/${r.total}</span></div>`;
+  h += perfHtml(r, src);
   if (r.static.length) h += `<div class="warnbox">${r.static.map(esc).join('<br>')}</div>`;
   if (r.compile && r.compile.log.trim()) h += `<div style="margin-top:10px"><b style="font-size:12px;color:var(--mute)">${r.compile.ok ? 'คำเตือนจากคอมไพเลอร์' : 'ข้อผิดพลาดจากคอมไพเลอร์'}</b><pre>${esc(r.compile.log)}</pre></div>`;
   if (r.tests.length) {
