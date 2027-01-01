@@ -268,7 +268,7 @@ async function openProblem(id) {
     <div class="card" id="paneCode" ${judgeOn ? '' : 'hidden'}>
       <div class="drop" id="drop">ลากไฟล์ <b>.c</b> มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
       <input type="file" id="file" accept=".c,text/plain" hidden>
-      <div class="editor"><pre class="gutter" id="gutter">1</pre><textarea id="code" spellcheck="false" wrap="off" placeholder="เขียนหรือวางโค้ด C ที่นี่ แล้วกด ส่งตรวจ (Ctrl+Enter)"></textarea></div>
+      <div class="editor"><pre class="gutter" id="gutter">1</pre><textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" placeholder="เขียนหรือวางโค้ด C ที่นี่ แล้วกด ส่งตรวจ (Ctrl+Enter)"></textarea></div>
       <div class="row"><button class="go" id="submit">ส่งตรวจ</button><button class="ghost" id="reset">ล้างโค้ด</button><span class="fname" id="fname"></span></div>
     </div>
     <div id="result"></div>
@@ -313,6 +313,21 @@ async function openProblem(id) {
     } else if ((e.key === ')' || e.key === ']' || e.key === '}') && a === b && v[a] === e.key) {
       e.preventDefault(); code.setSelectionRange(a + 1, a + 1);
     }
+  });
+  // พิมพ์ " แล้วได้คู่ "" พร้อมเคอร์เซอร์ตรงกลาง (ใช้ beforeinput จึงทำงานกับแป้นพิมพ์มือถือด้วย และแปลง “ ” เป็น ")
+  code.addEventListener('beforeinput', e => {
+    const a = code.selectionStart, b = code.selectionEnd, v = code.value;
+    if (e.inputType === 'deleteContentBackward' && a === b && v[a - 1] === '"' && v[a] === '"' && v[a - 2] !== '\\') {
+      e.preventDefault(); code.setRangeText('', a - 1, a + 1, 'end'); changed(); return;
+    }
+    if (e.inputType !== 'insertText' || !/^["“”]$/.test(e.data || '')) return;
+    e.preventDefault();
+    const escaped = /(^|[^\\])(\\\\)*\\$/.test(v.slice(0, a)); // พิมพ์ \" ในข้อความ ไม่ต้องเติมคู่
+    if (a !== b) { code.setRangeText('"' + v.slice(a, b) + '"', a, b); code.setSelectionRange(a + 1, b + 1); }
+    else if (!escaped && v[a] === '"') code.setSelectionRange(a + 1, a + 1); // พิมพ์ปิดทับตัวที่เติมให้
+    else if (escaped || /\w/.test(v[a] || '')) code.setRangeText('"', a, b, 'end');
+    else { code.setRangeText('""', a, b); code.setSelectionRange(a + 1, a + 1); }
+    changed();
   });
   lines();
   const load = f => {
