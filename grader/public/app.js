@@ -261,7 +261,7 @@ async function openProblem(id) {
       <div class="stmt">${esc(p.statement)}</div>
       ${p.samples.map((s, i) => `<div class="samples"><div><b>ตัวอย่าง Input ${i + 1}</b>${useFiles && !s.input.trim() ? '' : `<pre>${esc(s.input)}</pre>`}${Object.entries(s.files || {}).map(([n, c]) => `<b>ไฟล์ ${esc(n)}</b><pre>${esc(c)}</pre>`).join('')}</div><div><b>Output</b><pre>${esc(s.output)}</pre></div></div>`).join('')}
       ${p.hint ? `<details class="tip"><summary>💡 ขอคำใบ้</summary><div>${esc(p.hint)}</div></details>` : ''}
-      ${p.solution ? `<details class="sol"><summary>🔑 ดูเฉลยโค้ด<small>แนะนำให้ลองเขียนเองก่อนเปิดดู</small></summary><div class="solbody"><div class="solbar"><button class="ghost" type="button" id="solCopy">📋 คัดลอกเฉลย</button>${judgeOn ? '<button class="ghost" type="button" id="solLoad">⬇ ใส่ลงช่องเขียนโค้ด</button>' : ''}${useFiles ? '' : '<button class="ghost" type="button" id="solViz">👁 ดูเฉลยทำงานทีละขั้น</button>'}</div><pre>${p.solution.split('\n').map(l => window.VIZ && VIZ.hl ? VIZ.hl(l) : esc(l)).join('\n')}</pre></div></details>` : ''}
+      ${p.solution ? `<details class="sol"><summary>🔑 ดูเฉลยโค้ด<small>เปิดก่อนทำผ่าน จะไม่ได้ XP ข้อนี้</small></summary><div class="solbody"><div class="solbar"><button class="ghost" type="button" id="solCopy">📋 คัดลอกเฉลย</button>${judgeOn ? '<button class="ghost" type="button" id="solLoad">⬇ ใส่ลงช่องเขียนโค้ด</button>' : ''}${useFiles ? '' : '<button class="ghost" type="button" id="solViz">👁 ดูเฉลยทำงานทีละขั้น</button>'}</div><pre>${p.solution.split('\n').map(l => window.VIZ && VIZ.hl ? VIZ.hl(l) : esc(l)).join('\n')}</pre></div></details>` : ''}
     </div>
     <div class="tabs">${judgeOn ? '<button id="tabCode" class="tab on">ส่งโค้ดให้ตรวจ</button>' : ''}<button id="tabOut" class="tab ${judgeOn ? '' : 'on'}" ${useFiles && judgeOn ? 'hidden' : ''}>วาง output เทียบ</button>${useFiles ? '' : '<button id="vizBtn" class="tab vzt" title="จำลองการทำงานของโค้ดในช่องเขียนโค้ด ทีละขั้น">👁 ดูโค้ดทำงานทีละขั้น</button>'}</div>
     <div class="card" id="paneOut" ${judgeOn ? 'hidden' : ''}>${useFiles ? '<div class="hint">ข้อนี้อ่าน/เขียนไฟล์ ต้องใช้โหมดส่งโค้ดให้ตรวจ (ต้องเชื่อมต่อเซิร์ฟเวอร์ตรวจได้)</div>' : pasteHtml(current)}</div>
@@ -280,6 +280,12 @@ async function openProblem(id) {
   $('#tabOut').addEventListener('click', () => setTab(true));
   if ($('#vizBtn')) $('#vizBtn').addEventListener('click', () => { const c = $('#code').value; openVizModal(p.title, c, (p.samples[0] || { input: '' }).input); });
   if ($('#tabCode')) $('#tabCode').addEventListener('click', () => setTab(false));
+  const sol = $('details.sol summary');
+  if (sol) sol.addEventListener('click', e => {
+    if (sol.parentElement.open || !window.Game || Game.canPeekFree(id) || (progress[id] && progress[id].verdict === 'AC')) return;
+    if (confirm('ถ้าเปิดเฉลยตอนนี้ ข้อนี้จะไม่ได้ XP และไม่นับในอันดับ ต้องการเปิดไหม')) Game.peek(id);
+    else e.preventDefault();
+  });
   if ($('#solCopy')) $('#solCopy').addEventListener('click', e => {
     if (navigator.clipboard) navigator.clipboard.writeText(p.solution);
     e.target.textContent = '✓ คัดลอกแล้ว';

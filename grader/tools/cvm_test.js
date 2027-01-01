@@ -17,5 +17,5 @@ for(const p of data){if(p.outfiles)continue;let code;try{code=ref(p.id);}catch(e
   }
   if(res==='ok')ok++;else{ if(/ยังไม่รองรับ|ไม่พบฟังก์ชัน/.test(res))unsup++;else bad++; (fails[res.slice(0,70)]=fails[res.slice(0,70)]||[]).push(p.id);}
 }
-console.log({ok,unsup,bad,total:data.filter(p=>!p.outfiles).length});
+process.exitCode=bad?1:0;console.log({ok,unsup,bad,total:data.filter(p=>!p.outfiles).length});
 for(const k in fails)console.log(fails[k].length,k,fails[k].slice(0,6).join(','));

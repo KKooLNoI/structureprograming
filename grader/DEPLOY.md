@@ -54,3 +54,10 @@ Vercel → Add New Project → เลือก repo → Root Directory = `grader
   3. ไปที่ Render Dashboard → Service `c-lab-grader` → **Environment** → เพิ่มตัวแปร `DATABASE_URL` = Connection string ที่คัดลอกมา → กด **Save Changes** (อย่าแปะในแชทหรือ commit ลง GitHub)
   4. ถ้าฐานข้อมูลยังไม่มีตาราง เซิร์ฟเวอร์จะสร้างจาก `schema.sql` ให้อัตโนมัติทันที (สร้าง schema `cgrader` และตารางครบ)
 - ถ้าใช้ Supabase: ใช้ connection string แบบ **Session pooler** (Project → Connect → Session pooler) ใส่ใน `DATABASE_URL` บน Render ได้เช่นเดียวกัน (ตารางเปิด RLS ไว้และไม่ให้ anon/authenticated เข้าถึง เซิร์ฟเวอร์เชื่อมต่อตรงด้วยเจ้าของตาราง)
+
+## รหัสเชิญ
+- ตั้ง `INVITE_CODE` ใน Render → Environment: สมัครต้องใส่รหัสนี้ และต้องเข้าสู่ระบบก่อนส่งตรวจ บัญชีเดิมใช้ได้ตามปกติ
+
+## ตรวจอัตโนมัติก่อนขึ้นเว็บ
+- `.github/workflows/ci.yml` รันชุดทดสอบทุกครั้งที่ push
+- ให้ Render รอผลก่อน deploy: Service → Settings → Auto-Deploy → **After CI Checks Pass**

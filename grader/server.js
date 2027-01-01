@@ -58,6 +58,9 @@ const scrypt = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 64,
 const tokenOf = req => { const m = /^Bearer ([A-Za-z0-9_-]{20,80})$/.exec(req.headers.authorization || ''); return m ? m[1] : null; };
 async function userOf(req) { const t = tokenOf(req); return t ? store.userBySession(sha(t)) : null; }
 async function newSession(uid) { const t = crypto.randomBytes(32).toString('base64url'); await store.addSession(sha(t), uid); return t; }
+// ตั้ง INVITE_CODE แล้ว: สมัครต้องใส่รหัสเชิญ และต้องเข้าสู่ระบบก่อนจึงส่งตรวจได้ (ไม่ตั้ง = เปิดให้ทุกคน)
+const INVITE = (process.env.INVITE_CODE || '').trim();
+const inviteOk = v => crypto.timingSafeEqual(Buffer.from(sha(String(v || '').trim())), Buffer.from(sha(INVITE)));
 const authHits = new Map();
 function authLimited(ip) {
   const now = Date.now(), a = (authHits.get(ip) || []).filter(t => now - t < 60000); a.push(now); authHits.set(ip, a);
@@ -92,7 +95,7 @@ http.createServer(async (req, res) => {
       // persistent = ต่อฐานข้อมูลถาวรได้จริง (ไม่ใช่แค่ตั้ง DATABASE_URL), dbError = รหัสข้อผิดพลาดเท่านั้น ไม่มีรายละเอียดการเชื่อมต่อ
       let persistent = store.kind === 'postgres', dbError;
       if (persistent) try { await store.init(); } catch (e) { persistent = false; dbError = e.code || 'ERROR'; }
-      return json(res, 200, { accounts: true, persistent, dbError, dbHint: dbError ? store.hint : undefined });
+      return json(res, 200, { accounts: true, invite: !!INVITE, persistent, dbError, dbHint: dbError ? store.hint : undefined });
     }
     if (req.method === 'POST' && (url.pathname === '/api/register' || url.pathname === '/api/login')) {
       if (authLimited(clientIp(req))) return json(res, 429, { error: 'ลองถี่เกินไป รอสักครู่แล้วลองใหม่' });
@@ -100,6 +103,7 @@ http.createServer(async (req, res) => {
       const username = String(d.username || '').trim().toLowerCase(), pw = String(d.password || '');
       if (!/^[a-z0-9_.-]{3,20}$/.test(username)) return json(res, 400, { error: 'ชื่อผู้ใช้ต้องเป็น a-z 0-9 _ . - ยาว 3-20 ตัว' });
       if (url.pathname === '/api/register') {
+        if (INVITE && !inviteOk(d.invite)) return json(res, 403, { error: 'รหัสเชิญไม่ถูกต้อง' });
         const display = cleanName(d.name) || username;
         if (pw.length < 6 || pw.length > 100) return json(res, 400, { error: 'รหัสผ่านต้องยาว 6-100 ตัวอักษร' });
         const salt = crypto.randomBytes(16).toString('hex');
@@ -167,6 +171,7 @@ http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url.pathname === '/api/submit') {
       if (limited(clientIp(req))) return json(res, 429, { error: `ส่งถี่เกินไป (สูงสุด ${RATE_PER_MIN} ครั้งต่อนาที) รอสักครู่แล้วลองใหม่` });
+      if (INVITE && !(await userOf(req))) return json(res, 401, { error: 'กรุณาเข้าสู่ระบบก่อนส่งตรวจ' });
       let data;
       try { data = JSON.parse(await body(req)); } catch (e) { return json(res, 400, { error: 'ข้อมูลไม่ถูกต้อง' }); }
       const p = byId(data.problemId);

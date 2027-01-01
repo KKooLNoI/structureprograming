@@ -87,13 +87,13 @@ function pgStore(url) {
     // ตารางอันดับ: จำนวนข้อที่ผ่าน (AC อย่างน้อย 1 ครั้ง) + XP จาก state
     async board() {
       const rows = await q(`select u.id,u.display_name,u.username,
-          (select count(distinct problem_id) from ${SCHEMA}.submissions s where s.user_id=u.id and s.verdict='AC') as solved,
+          (select count(distinct problem_id) from ${SCHEMA}.submissions s where s.user_id=u.id and s.verdict='AC' and not coalesce(st.game->'peeked','{}'::jsonb) ? s.problem_id) as solved,
           coalesce((st.game->>'xp')::int,0) as xp, (select max(created_at) from ${SCHEMA}.submissions s where s.user_id=u.id) as last
         from ${SCHEMA}.users u left join ${SCHEMA}.user_state st on st.user_id=u.id order by solved desc, xp desc, u.id limit 200`);
       return rows.map(r => ({ id: Number(r.id), name: r.display_name, username: r.username, solved: Number(r.solved), xp: r.xp, last: r.last }));
     },
     async solvers(problemId) {
-      const rows = await q(`select u.display_name,u.username,min(s.created_at) as at,count(*) as tries from ${SCHEMA}.submissions s join ${SCHEMA}.users u on u.id=s.user_id where s.problem_id=$1 and s.verdict='AC' group by u.id order by at limit 100`, [problemId]);
+      const rows = await q(`select u.display_name,u.username,min(s.created_at) as at,count(*) as tries from ${SCHEMA}.submissions s join ${SCHEMA}.users u on u.id=s.user_id left join ${SCHEMA}.user_state st on st.user_id=u.id where s.problem_id=$1 and s.verdict='AC' and not coalesce(st.game->'peeked','{}'::jsonb) ? s.problem_id group by u.id order by at limit 100`, [problemId]);
       return rows.map(r => ({ name: r.display_name, username: r.username, at: r.at }));
     },
   };
@@ -138,12 +138,14 @@ function fileStore(file) {
     async board() {
       return db.users.map(u => {
         const mine = db.subs.filter(s => s.uid === u.id);
-        return { id: u.id, name: u.display_name, username: u.username, solved: new Set(mine.filter(s => s.verdict === 'AC').map(s => s.problemId)).size, xp: (db.state[u.id] && db.state[u.id].game && db.state[u.id].game.xp) || 0, last: mine.length ? mine[mine.length - 1].at : null };
+        const peeked = (db.state[u.id] && db.state[u.id].game && db.state[u.id].game.peeked) || {};
+        return { id: u.id, name: u.display_name, username: u.username, solved: new Set(mine.filter(s => s.verdict === 'AC' && !peeked[s.problemId]).map(s => s.problemId)).size, xp: (db.state[u.id] && db.state[u.id].game && db.state[u.id].game.xp) || 0, last: mine.length ? mine[mine.length - 1].at : null };
       }).sort((a, b) => b.solved - a.solved || b.xp - a.xp || a.id - b.id).slice(0, 200);
     },
     async solvers(problemId) {
       const first = new Map();
-      for (const s of db.subs) if (s.problemId === problemId && s.verdict === 'AC' && !first.has(s.uid)) first.set(s.uid, s.at);
+      const peeked = uid => { const g = db.state[uid] && db.state[uid].game; return g && g.peeked && g.peeked[problemId]; };
+      for (const s of db.subs) if (s.problemId === problemId && s.verdict === 'AC' && !first.has(s.uid) && !peeked(s.uid)) first.set(s.uid, s.at);
       return [...first].map(([uid, at]) => { const u = db.users.find(x => x.id === uid); return { name: u.display_name, username: u.username, at }; }).slice(0, 100);
     },
   };

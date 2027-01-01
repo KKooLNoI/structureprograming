@@ -5,7 +5,7 @@
   const API = (window.API_BASE || '').replace(/\/$/, '');
   const KEY = 'auth:v1';
   let auth = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } })();
-  let deps = null, btn = null, timer = null, persistent = true, online = false;
+  let deps = null, btn = null, timer = null, persistent = true, online = false, needInvite = false;
 
   async function call(path, opt = {}) {
     const h = Object.assign({}, opt.headers || {});
@@ -62,6 +62,7 @@
       <form class="acform"><label>ชื่อผู้ใช้ <small>(a-z 0-9 _ . - ยาว 3-20 ตัว)</small><input name="username" autocomplete="username" required maxlength="20"></label>
       ${reg ? '<label>ชื่อที่แสดง <small>(เช่น ชื่อเล่น/ชื่อจริง ใครๆ ก็เห็นในอันดับ)</small><input name="name" maxlength="30"></label>' : ''}
       <label>รหัสผ่าน <small>(อย่างน้อย 6 ตัว)</small><input name="password" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" required minlength="6" maxlength="100"></label>
+      ${reg && needInvite ? '<label>รหัสเชิญ <small>(ขอจากเจ้าของเว็บ)</small><input name="invite" required maxlength="100" autocapitalize="off" autocorrect="off"></label>' : ''}
       <div class="acerr" role="alert"></div>
       <button class="go" type="submit">${reg ? 'สมัครและเข้าสู่ระบบ' : 'เข้าสู่ระบบ'}</button></form>
       <p class="gsub">${reg ? 'มีบัญชีแล้ว? <a href="#" data-sw="login">เข้าสู่ระบบ</a>' : 'ยังไม่มีบัญชี? <a href="#" data-sw="register">สมัครสมาชิก</a>'}</p>
@@ -71,7 +72,7 @@
     f.addEventListener('submit', async e => {
       e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; m.querySelector('.acerr').textContent = '';
       try {
-        const r = await call(reg ? '/api/register' : '/api/login', { method: 'POST', body: JSON.stringify({ username: f.username.value, password: f.password.value, name: reg ? f.name.value : undefined }) });
+        const r = await call(reg ? '/api/register' : '/api/login', { method: 'POST', body: JSON.stringify({ username: f.username.value, password: f.password.value, name: reg ? f.name.value : undefined, invite: reg && needInvite ? f.invite.value : undefined }) });
         setAuth({ token: r.token, user: r.user }); m.remove(); await pull();
         toast(`<b>👋 สวัสดี ${esc(r.user.name)}</b><br>ซิงก์ข้อมูลเรียบร้อย`);
       } catch (err) { m.querySelector('.acerr').textContent = err.message; b.disabled = false; }
@@ -168,7 +169,7 @@
       btn = document.createElement('button'); btn.id = 'acct'; btn.addEventListener('click', () => auth ? menu() : loginDialog());
       const st = document.getElementById('stat'); st.parentNode.insertBefore(btn, st.previousSibling && st.previousSibling.id === 'gm' ? st.previousSibling : st);
       renderBtn();
-      try { const c = await fetch(API + '/api/config', { cache: 'no-store' }).then(r => r.json()); online = !!c.accounts; persistent = !!c.persistent; } catch (e) { online = false; }
+      try { const c = await fetch(API + '/api/config', { cache: 'no-store' }).then(r => r.json()); online = !!c.accounts; persistent = !!c.persistent; needInvite = !!c.invite; } catch (e) { online = false; }
       if (!online) { btn.hidden = true; return; }
       if (auth) { try { const me = await call('/api/me'); auth.user = me.user; setAuth(auth); await pull(); } catch (e) { /* ยังออนไลน์ไม่ได้/ token หมดอายุ */ } }
     },

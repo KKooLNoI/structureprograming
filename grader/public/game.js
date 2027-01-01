@@ -11,7 +11,7 @@
   const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 
   let S = load(), P = [], getProg = () => ({});
-  function load() { try { return Object.assign({ xp: 0, solved: {}, attempts: {}, streak: 0, best: 0, last: null, badges: {}, viz: 0, quest: { date: '', n: 0, done: false } }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { xp: 0, solved: {}, attempts: {}, streak: 0, best: 0, last: null, badges: {}, viz: 0, quest: { date: '', n: 0, done: false } }; } }
+  function load() { try { return Object.assign({ xp: 0, solved: {}, attempts: {}, peeked: {}, streak: 0, best: 0, last: null, badges: {}, viz: 0, quest: { date: '', n: 0, done: false } }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { xp: 0, solved: {}, attempts: {}, streak: 0, best: 0, last: null, badges: {}, viz: 0, quest: { date: '', n: 0, done: false } }; } }
   const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); if (window.Acct) Acct.push(); };
   const probOf = id => P.find(p => p.id === id);
   const count = f => Object.keys(S.solved).filter(id => { const p = probOf(id); return p && f(p); }).length;
@@ -91,7 +91,7 @@
       const st = document.getElementById('stat'); st.parentNode.insertBefore(btn, st);
       // ให้ XP ย้อนหลังสำหรับข้อที่เคยผ่านแล้ว (ไม่แสดงเอฟเฟกต์)
       const pr = getProg(); let any = false;
-      for (const id in pr) if (pr[id] && pr[id].total && pr[id].passed === pr[id].total && !S.solved[id]) {
+      for (const id in pr) if (pr[id] && pr[id].total && pr[id].passed === pr[id].total && !S.solved[id] && !S.peeked[id]) {
         const p = probOf(id); if (!p) continue; const xp = XP[p.level] || XP.none; S.solved[id] = { xp, date: today(), first: false, retro: true }; S.xp += xp; any = true;
       }
       if (any) { checkBadges(true); save(); }
@@ -102,6 +102,7 @@
       S.attempts[p.id] = (S.attempts[p.id] || 0) + 1;
       if (!ok) { save(); return; }
       if (S.solved[p.id]) { save(); return; }
+      if (S.peeked[p.id]) { save(); toast('<b>✅ ผ่านแล้ว</b><br>ข้อนี้เปิดเฉลยก่อนทำผ่าน จึงไม่ได้ XP', 'ok'); return; }
       const first = S.attempts[p.id] === 1, base = XP[p.level] || XP.none, gain = base + (first ? 5 : 0);
       S.solved[p.id] = { xp: gain, date: today(), first }; touchDay();
       const t = today(); if (S.quest.date !== t) S.quest = { date: t, n: 0, done: false };
@@ -110,11 +111,15 @@
       if (!S.quest.done && S.quest.n >= 2) { S.quest.done = true; addXp(20); setTimeout(() => toast('<b>🎯 ภารกิจวันนี้สำเร็จ! +20 XP</b>', 'badge'), 900); }
       checkBadges(); save(); renderBtn();
     },
+    // เปิดเฉลยก่อนทำผ่าน: ข้อนั้นไม่ได้ XP และไม่นับในอันดับ
+    canPeekFree: id => !!(S.solved[id] || S.peeked[id]),
+    peek(id) { if (!S.solved[id] && !S.peeked[id]) { S.peeked[id] = true; save(); } },
     onViz() { S.viz++; if (checkBadges().length || S.viz % 5 === 0) { renderBtn(); } save(); },
     // รวมข้อมูลเกมจากเซิร์ฟเวอร์ (ซิงก์ข้ามเครื่อง): เอาค่าที่มากกว่า / union
     merge(r) {
       if (!r || typeof r !== 'object') return;
       for (const id in (r.solved || {})) if (!S.solved[id]) S.solved[id] = r.solved[id];
+      for (const id in (r.peeked || {})) if (!S.solved[id]) S.peeked[id] = true;
       for (const id in (r.badges || {})) if (!S.badges[id]) S.badges[id] = r.badges[id];
       for (const id in (r.attempts || {})) S.attempts[id] = Math.max(S.attempts[id] || 0, r.attempts[id]);
       S.xp = Math.max(S.xp, r.xp || 0); S.viz = Math.max(S.viz, r.viz || 0); S.best = Math.max(S.best, r.best || 0);

@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: grader
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build โจทย์ทุกข้อ (เฉลยต้องตรงตัวอย่าง)
+        run: node tools/build.js --strict
+      - run: node tools/cvm_test.js
+      - run: python3 tools/applied_src.py --verify
+      - run: node tools/bigo_test.js
+      - name: API (ไฟล์)
+        run: node tools/api_test.js
+      - name: API (Postgres)
+        run: node tools/api_test.js
+        env:
+          TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres
+      - name: Docker image
+        run: docker build -t grader .

@@ -7,6 +7,8 @@ services:
     dockerfilePath: ./grader/Dockerfile
     dockerContext: ./grader
     healthCheckPath: /healthz
+    # ขึ้นเว็บเฉพาะเมื่อชุดทดสอบใน GitHub Actions ผ่าน
+    autoDeployTrigger: checksPass
     envVars:
       - key: RATE_PER_MIN
         value: "20"
@@ -15,4 +17,7 @@ services:
         sync: false
       # ใส่ Connection String ของ Neon (หรือ Postgres อื่น) ใน Render dashboard เพื่อเก็บบัญชีและประวัติการส่งถาวร
       - key: DATABASE_URL
+        sync: false
+      # รหัสเชิญสำหรับสมัครสมาชิก (ตั้งแล้วต้องเข้าสู่ระบบก่อนส่งตรวจ) ปล่อยว่าง = เปิดให้ทุกคน
+      - key: INVITE_CODE
         sync: false
