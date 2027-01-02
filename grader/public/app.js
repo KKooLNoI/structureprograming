@@ -33,7 +33,7 @@ const isP = p => p.course === 'applied';
 const isA = p => p.course === 'algo';
 const isX = p => p.course === 'exam';
 const courseOf = p => isP(p) ? 'applied' : isA(p) ? 'algo' : isX(p) ? 'exam' : 'c';
-const COURSES = { c: 'C Lab', applied: 'ประยุกต์ C', algo: 'Algorithm', exam: 'สอบ for' };
+const COURSES = { c: 'C Lab', applied: 'ประยุกต์ C', algo: 'Algorithm', exam: 'สอบ lab' };
 const LV = { easy: 'ง่าย', medium: 'กลาง', hard: 'ยาก' };
 const lvBadge = p => p.level ? `<span class="lv ${p.level}">${LV[p.level] || p.level}</span>` : '';
 let level = store.get('level', 'all');
@@ -75,7 +75,7 @@ function appliedGroups(q) {
 function examGroups(q) {
   return [[1, 'ข้อ 1–9 (เคยทำแล้ว)'], [2, 'ข้อ 10–29 (โจทย์ใหม่)']].map(([w, title]) => ({
     key: 'x' + w, title, icon: '', color: null, lesson: null,
-    items: problems.filter(p => isX(p) && p.week === w && (!q || `สอบ for ${p.no} ${p.title} ${p.id}`.toLowerCase().includes(q))) })).filter(g => g.items.length);
+    items: problems.filter(p => isX(p) && p.week === w && (!q || `สอบ lab ${p.no} ${p.title} ${p.id}`.toLowerCase().includes(q))) })).filter(g => g.items.length);
 }
 function algoGroups(q) {
   return algo.modules.map(m => {
@@ -161,7 +161,7 @@ function renderHome() {
     <div class="track"><h4>ความคืบหน้า</h4><div class="d">เก็บในเบราว์เซอร์นี้</div>
       <div class="flow"><div class="mcard" style="--c:var(--brand)" data-course="c"><div class="h">💻 C Lab</div><div class="s">โจทย์ Structured Programming Week 1–15</div><div class="bar"><i style="width:${cAll ? Math.round(100 * cDone / cAll) : 0}%"></i></div><div class="pc"><span></span><span>${cDone}/${cAll} ข้อ</span></div></div>
       <div class="mcard" style="--c:#0d9488" data-course="applied"><div class="h">🧩 ประยุกต์ C</div><div class="s">โจทย์ประยุกต์ ${applied.length} หัวข้อ · แบ่งระดับ ง่าย / กลาง / ยาก</div><div class="bar"><i style="width:${pAll ? Math.round(100 * pDone / pAll) : 0}%"></i></div><div class="pc"><span></span><span>${pDone}/${pAll} ข้อ</span></div></div>
-      <div class="mcard" style="--c:#dc2626" data-course="exam"><div class="h">📝 สอบ for</div><div class="s">ชุดฝึกก่อนสอบปฏิบัติ 29 ข้อ · ตรวจแบบห้องสอบ</div><div class="bar"><i style="width:${xAll ? Math.round(100 * xDone / xAll) : 0}%"></i></div><div class="pc"><span></span><span>${xDone}/${xAll} ข้อ</span></div></div>
+      <div class="mcard" style="--c:#dc2626" data-course="exam"><div class="h">📝 สอบ lab</div><div class="s">ชุดฝึกก่อนสอบปฏิบัติ 29 ข้อ · ตรวจแบบห้องสอบ</div><div class="bar"><i style="width:${xAll ? Math.round(100 * xDone / xAll) : 0}%"></i></div><div class="pc"><span></span><span>${xDone}/${xAll} ข้อ</span></div></div>
       <div class="mcard" style="--c:var(--brand2)" data-course="algo"><div class="h">🧠 Algorithm</div><div class="s">โจทย์ประยุกต์ ${algo.modules.length} โมดูล · ${algo.tracks.length} สายการเรียน</div><div class="bar"><i style="width:${aAll ? Math.round(100 * aDone / aAll) : 0}%"></i></div><div class="pc"><span></span><span>${aDone}/${aAll} ข้อ</span></div></div></div></div>
     <div class="sec">โมดูล Algorithm ทั้งหมด</div><div class="flow">${algo.modules.map(mcard).join('')}</div></div>`;
   bindMain();
