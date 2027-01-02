@@ -31,8 +31,9 @@ async function api(path, opt) {
 const isC = p => (p.course || 'c') === 'c';
 const isP = p => p.course === 'applied';
 const isA = p => p.course === 'algo';
-const courseOf = p => isP(p) ? 'applied' : isA(p) ? 'algo' : 'c';
-const COURSES = { c: 'C Lab', applied: 'ประยุกต์ C', algo: 'Algorithm' };
+const isX = p => p.course === 'exam';
+const courseOf = p => isP(p) ? 'applied' : isA(p) ? 'algo' : isX(p) ? 'exam' : 'c';
+const COURSES = { c: 'C Lab', applied: 'ประยุกต์ C', algo: 'Algorithm', exam: 'สอบ for' };
 const LV = { easy: 'ง่าย', medium: 'กลาง', hard: 'ยาก' };
 const lvBadge = p => p.level ? `<span class="lv ${p.level}">${LV[p.level] || p.level}</span>` : '';
 let level = store.get('level', 'all');
@@ -71,6 +72,11 @@ function appliedGroups(q) {
     return { key: t.id, title: t.title, icon: t.icon, color: t.color, items, lesson: null };
   }).filter(g => g.items.length);
 }
+function examGroups(q) {
+  return [[1, 'ข้อ 1–9 (เคยทำแล้ว)'], [2, 'ข้อ 10–29 (โจทย์ใหม่)']].map(([w, title]) => ({
+    key: 'x' + w, title, icon: '', color: null, lesson: null,
+    items: problems.filter(p => isX(p) && p.week === w && (!q || `สอบ for ${p.no} ${p.title} ${p.id}`.toLowerCase().includes(q))) })).filter(g => g.items.length);
+}
 function algoGroups(q) {
   return algo.modules.map(m => {
     const items = modProblems(m).filter(p => !q || `${m.title} ${p.title} ${p.no} ${p.id}`.toLowerCase().includes(q));
@@ -82,7 +88,7 @@ function renderList() {
   const q = $('#q').value.trim().toLowerCase();
   $('.lvf').hidden = course !== 'applied';
   $$('.lvf button').forEach(b => b.classList.toggle('on', b.dataset.lv === level));
-  const groups = course === 'c' ? weekGroups(q) : course === 'applied' ? appliedGroups(q) : algoGroups(q);
+  const groups = course === 'c' ? weekGroups(q) : course === 'applied' ? appliedGroups(q) : course === 'exam' ? examGroups(q) : algoGroups(q);
   $('#list').innerHTML = groups.map(g => {
     const n = g.items.filter(done).length, isClosed = !q && closed.has(g.key);
     const ic = g.icon ? `<span class="ic" style="background:color-mix(in srgb,${g.color} 16%,transparent)">${g.icon}</span>` : '';
@@ -145,6 +151,7 @@ function mcard(m) {
 function renderHome() {
   const nt = nextTodo(), cDone = problems.filter(p => isC(p) && done(p)).length, cAll = problems.filter(isC).length;
   const aDone = problems.filter(p => isA(p) && done(p)).length, aAll = problems.filter(isA).length;
+  const xDone = problems.filter(p => isX(p) && done(p)).length, xAll = problems.filter(isX).length;
   const pDone = problems.filter(p => isP(p) && done(p)).length, pAll = problems.filter(isP).length;
   $('#main').innerHTML = `<div class="page">
     <div class="hero"><h1>Grader — C Lab & Algorithm</h1>
@@ -154,6 +161,7 @@ function renderHome() {
     <div class="track"><h4>ความคืบหน้า</h4><div class="d">เก็บในเบราว์เซอร์นี้</div>
       <div class="flow"><div class="mcard" style="--c:var(--brand)" data-course="c"><div class="h">💻 C Lab</div><div class="s">โจทย์ Structured Programming Week 1–15</div><div class="bar"><i style="width:${cAll ? Math.round(100 * cDone / cAll) : 0}%"></i></div><div class="pc"><span></span><span>${cDone}/${cAll} ข้อ</span></div></div>
       <div class="mcard" style="--c:#0d9488" data-course="applied"><div class="h">🧩 ประยุกต์ C</div><div class="s">โจทย์ประยุกต์ ${applied.length} หัวข้อ · แบ่งระดับ ง่าย / กลาง / ยาก</div><div class="bar"><i style="width:${pAll ? Math.round(100 * pDone / pAll) : 0}%"></i></div><div class="pc"><span></span><span>${pDone}/${pAll} ข้อ</span></div></div>
+      <div class="mcard" style="--c:#dc2626" data-course="exam"><div class="h">📝 สอบ for</div><div class="s">ชุดฝึกก่อนสอบปฏิบัติ 29 ข้อ · ตรวจแบบห้องสอบ</div><div class="bar"><i style="width:${xAll ? Math.round(100 * xDone / xAll) : 0}%"></i></div><div class="pc"><span></span><span>${xDone}/${xAll} ข้อ</span></div></div>
       <div class="mcard" style="--c:var(--brand2)" data-course="algo"><div class="h">🧠 Algorithm</div><div class="s">โจทย์ประยุกต์ ${algo.modules.length} โมดูล · ${algo.tracks.length} สายการเรียน</div><div class="bar"><i style="width:${aAll ? Math.round(100 * aDone / aAll) : 0}%"></i></div><div class="pc"><span></span><span>${aDone}/${aAll} ข้อ</span></div></div></div></div>
     <div class="sec">โมดูล Algorithm ทั้งหมด</div><div class="flow">${algo.modules.map(mcard).join('')}</div></div>`;
   bindMain();
@@ -412,7 +420,7 @@ function renderResult(r, src) {
     h += '<div class="cases">' + r.tests.map(t => {
       const open = t.verdict !== 'AC' && !r._opened ? (r._opened = true, 'open') : '';
       return `<details class="case" ${open}><summary><span class="tag ${t.verdict}">${t.verdict}</span><span>Test ${t.n}${t.sample ? ' (ตัวอย่าง)' : ''}</span><span style="margin-left:auto;color:var(--mute);font-size:12px">${t.ms} ms</span></summary>
-        <div class="cmp"><div><b>Input</b><pre>${esc(t.input)}${Object.entries(t.files || {}).map(([n, c]) => `\n--- ไฟล์ ${esc(n)} ---\n${esc(c)}`).join('')}</pre></div><div><b>Expected</b><pre>${esc(t.expected)}</pre></div><div><b>ผลของคุณ</b><pre>${esc(t.actual)}${t.signal ? '\n[' + esc(t.signal) + ']' : ''}${t.stderr ? '\n' + esc(t.stderr) : ''}</pre></div></div></details>`;
+        <div class="cmp"><div><b>Input</b><pre>${esc(t.input)}${Object.entries(t.files || {}).map(([n, c]) => `\n--- ไฟล์ ${esc(n)} ---\n${esc(c)}`).join('')}</pre></div><div><b>Expected</b><pre>${esc(t.expected)}</pre></div><div><b>ผลของคุณ</b>${t.verdict === 'WA' && same(t.expected, t.actual) ? '<div class="warnbox">ข้อความถูกแล้ว ต่างแค่ช่องว่างท้ายบรรทัด หรือการขึ้นบรรทัดท้าย</div>' : ''}<pre>${esc(t.actual)}${t.signal ? '\n[' + esc(t.signal) + ']' : ''}${t.stderr ? '\n' + esc(t.stderr) : ''}</pre></div></div></details>`;
     }).join('') + '</div>';
   }
   return h + '</div>';
@@ -431,6 +439,8 @@ function same(exp, act, mode) {
     });
   }
   if (mode === 'tokens') { const a = toks(exp), b = toks(act); return a.length === b.length && a.every((t, i) => t === b[i]); }
+  // exact = แบบห้องสอบ: ช่องว่างท้ายบรรทัดและการขึ้นบรรทัดท้ายต้องตรง
+  if (mode === 'exact') return exp.replace(/\r\n?/g, '\n') === act.replace(/\r\n?/g, '\n');
   return normLines(exp) === normLines(act);
 }
 

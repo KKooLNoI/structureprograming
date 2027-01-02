@@ -36,7 +36,7 @@ async function main() {
   // ไฟล์ละ 1 week: problems/src/w04.txt แบ่งข้อด้วยบรรทัด "##### <เลขข้อ>"
   const files = [];
   for (const f of fs.readdirSync(SRC).sort()) {
-    if (!/^[wap]\d+\.txt$/.test(f)) continue;
+    if (!/^[wapx]\d+\.txt$/.test(f)) continue;
     const wd = f.slice(0, -4);
     let cur = null;
     for (const line of fs.readFileSync(path.join(SRC, f), 'utf8').replace(/\r\n/g, '\n').split('\n')) {
@@ -49,7 +49,7 @@ async function main() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-'));
   for (const { wd, no, lines } of files) {
     const week = parseInt(wd.slice(1), 10);
-    const course = wd[0] === 'a' ? 'algo' : wd[0] === 'p' ? 'applied' : 'c'; // aNN = โมดูลวิชา Algorithm, wNN = week ของวิชา C
+    const course = wd[0] === 'a' ? 'algo' : wd[0] === 'p' ? 'applied' : wd[0] === 'x' ? 'exam' : 'c'; // xNN = ชุดฝึกสอบ // aNN = โมดูลวิชา Algorithm, wNN = week ของวิชา C
     const id = `${wd}-${no}`;
     const secs = parse(lines);
     const get = n => (secs.find(s => s.name === n) || {}).text;
@@ -92,7 +92,7 @@ async function main() {
     problems.push(p);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
-  const ORD = { c: 0, applied: 1, algo: 2 };
+  const ORD = { c: 0, applied: 1, algo: 2, exam: 3 };
   problems.sort((a, b) => ORD[a.course] - ORD[b.course] || a.week - b.week || String(a.no).localeCompare(String(b.no), undefined, { numeric: true }));
   fs.writeFileSync(OUT, JSON.stringify(problems));
   // ไฟล์สำหรับหน้าเว็บ (โหมดวาง output ตรวจในเบราว์เซอร์ ไม่ต้องมีเซิร์ฟเวอร์) — มีเฉลย output ของทุก test case
@@ -105,7 +105,7 @@ async function main() {
   } catch (e) { console.error('algo-course.json:', e.message); }
   try { fs.copyFileSync(path.join(SRC, 'applied-topics.json'), path.join(__dirname, '..', 'public', 'applied.json')); } catch (e) { console.error('applied-topics.json:', e.message); }
   const weeks = {};
-  problems.forEach(p => { const k = (p.course === 'algo' ? 'A' : p.course === 'applied' ? 'P' : 'W') + p.week; weeks[k] = (weeks[k] || 0) + 1; });
+  problems.forEach(p => { const k = (p.course === 'algo' ? 'A' : p.course === 'applied' ? 'P' : p.course === 'exam' ? 'X' : 'W') + p.week; weeks[k] = (weeks[k] || 0) + 1; });
   console.log(`built ${problems.length} problems:`, Object.entries(weeks).map(([w, n]) => `${w}=${n}`).join(' '));
   if (errors.length) {
     console.error(`\n${errors.length} ปัญหา:\n` + errors.join('\n\n'));

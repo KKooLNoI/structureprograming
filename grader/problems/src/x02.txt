@@ -1,0 +1,1086 @@
+##### 10
+=== title
+สามเหลี่ยมกลับหัวชิดขวา
+=== statement
+รับ n พิมพ์สามเหลี่ยมกลับหัวชิดขวา แถวที่ i มีช่องว่าง i−1 ช่องแล้วตามด้วยดาว n−i+1 ดวง
+
+Input: n · Output: n บรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+แถวที่ i: ช่องว่าง i-1 ตัว ดาว n-i+1 ดวง
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        for (j = 1; j < i; j++) { printf(" "); }
+        for (j = 1; j <= n - i + 1; j++) { printf("*"); }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+4
+---
+****
+ ***
+  **
+   *
+=== sample
+1
+---
+*
+=== test
+7
+##### 11
+=== title
+สี่เหลี่ยมกลวง
+=== statement
+รับความกว้าง w และความสูง h พิมพ์สี่เหลี่ยมที่มีดาวเฉพาะขอบ ข้างในเป็นช่องว่าง
+
+Input: w h · Output: h บรรทัด บรรทัดละ w ตัวอักษร
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+พิมพ์ดาวเมื่ออยู่แถวแรก แถวสุดท้าย คอลัมน์แรก หรือคอลัมน์สุดท้าย
+=== ref
+#include <stdio.h>
+
+int main() {
+    int w = 0, h = 0, i = 0, j = 0;
+    scanf("%d %d", &w, &h);
+    for (i = 1; i <= h; i++) {
+        for (j = 1; j <= w; j++) {
+            if (i == 1 || i == h || j == 1 || j == w) {
+                printf("*");
+            } else {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+5 3
+---
+*****
+*   *
+*****
+=== sample
+4 1
+---
+****
+=== sample
+1 3
+---
+*
+*
+*
+=== test
+2 2
+=== test
+6 5
+##### 12
+=== title
+เลขกระโดดทีละ k
+=== statement
+รับ a b k (a ≤ b, k > 0) พิมพ์ a, a+k, a+2k, … ที่ไม่เกิน b คั่นด้วยช่องว่าง 1 ช่อง (ไม่มีช่องว่างท้ายบรรทัด) แล้วพิมพ์ผลรวม
+
+Input: a b k · Output: บรรทัดตัวเลข แล้ว Sum = s
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+พิมพ์ช่องว่างก่อนตัวเลขทุกตัว ยกเว้นตัวแรก
+=== ref
+#include <stdio.h>
+
+int main() {
+    int a = 0, b = 0, k = 0, i = 0, sum = 0;
+    scanf("%d %d %d", &a, &b, &k);
+    for (i = a; i <= b; i = i + k) {
+        if (i != a) { printf(" "); }
+        printf("%d", i);
+        sum = sum + i;
+    }
+    printf("\n");
+    printf("Sum = %d\n", sum);
+    return 0;
+}
+=== sample
+1 20 3
+---
+1 4 7 10 13 16 19
+Sum = 70
+=== sample
+5 5 2
+---
+5
+Sum = 5
+=== sample
+10 12 5
+---
+10
+Sum = 10
+=== test
+0 10 5
+=== test
+-5 5 4
+##### 13
+=== title
+Bad Minton (เขียนตามคำบอก)
+=== statement
+รับ n พิมพ์ 1 ถึง n บรรทัดละตัว แต่ถ้าหาร 3 และ 5 ลงตัวทั้งคู่ให้พิมพ์ Badminton ถ้าหาร 3 ลงตัวให้พิมพ์ Bad ถ้าหาร 5 ลงตัวให้พิมพ์ Minton
+
+Input: n · Output: n บรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+เช็คหารลงตัวทั้ง 3 และ 5 ก่อนเงื่อนไขอื่น
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        if (i % 3 == 0 && i % 5 == 0) {
+            printf("Badminton\n");
+        } else if (i % 3 == 0) {
+            printf("Bad\n");
+        } else if (i % 5 == 0) {
+            printf("Minton\n");
+        } else {
+            printf("%d\n", i);
+        }
+    }
+    return 0;
+}
+=== sample
+15
+---
+1
+2
+Bad
+4
+Minton
+Bad
+7
+8
+Bad
+Minton
+11
+Bad
+13
+14
+Badminton
+=== sample
+1
+---
+1
+=== test
+30
+##### 14
+=== title
+นับเลขคู่ เลขคี่ (รู้จำนวนก่อน)
+=== statement
+รับ n แล้วรับจำนวนเต็ม n ตัว (มีค่าติดลบได้) นับจำนวนเลขคู่และเลขคี่ พร้อมผลรวมของแต่ละกลุ่ม ระวัง: ใน C -5 % 2 ได้ -1
+
+Input: n ตามด้วยตัวเลข n ตัว · Output: 2 บรรทัดตามตัวอย่าง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ใช้ x % 2 == 0 แยกเลขคู่ เพราะเลขคี่ติดลบได้เศษ -1
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, x = 0, ce = 0, co = 0, se = 0, so = 0;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        scanf("%d", &x);
+        if (x % 2 == 0) {          /* ใช้ == 0 เพราะ -5 % 2 ได้ -1 ไม่ใช่ 1 */
+            ce++;
+            se = se + x;
+        } else {
+            co++;
+            so = so + x;
+        }
+    }
+    printf("Even = %d, Sum = %d\n", ce, se);
+    printf("Odd = %d, Sum = %d\n", co, so);
+    return 0;
+}
+=== sample
+6
+4 7 -2 0 9 -5
+---
+Even = 3, Sum = 2
+Odd = 3, Sum = 11
+=== sample
+1
+3
+---
+Even = 0, Sum = 0
+Odd = 1, Sum = 3
+=== test
+4
+-1 -3 -4 0
+##### 15
+=== title
+สามเหลี่ยมตัวเลขเรียงต่อ (Floyd)
+=== statement
+รับ n พิมพ์สามเหลี่ยม n แถว แถวที่ i มีตัวเลข i ตัว ตัวเลขนับต่อกันไปเรื่อยๆ เริ่มจาก 1 คั่นด้วยช่องว่าง
+
+Input: n · Output: n บรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ใช้ตัวแปรนับตัวเลขตัวเดียวที่ไม่รีเซ็ตเมื่อขึ้นแถวใหม่
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0, num = 1;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        for (j = 1; j <= i; j++) {
+            if (j > 1) { printf(" "); }
+            printf("%d", num);
+            num++;
+        }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+4
+---
+1
+2 3
+4 5 6
+7 8 9 10
+=== sample
+1
+---
+1
+=== test
+6
+##### 16
+=== title
+พีระมิดกลาง (ดาวเพิ่มทีละ 2)
+=== statement
+รับ n พิมพ์พีระมิดสูง n แถว แถวที่ i มีช่องว่าง n−i ช่องแล้วดาว 2i−1 ดวง
+
+Input: n · Output: n บรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ช่องว่าง n-i ตัว ดาว 2i-1 ดวง
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        for (j = 1; j <= n - i; j++) { printf(" "); }
+        for (j = 1; j <= 2 * i - 1; j++) { printf("*"); }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+3
+---
+  *
+ ***
+*****
+=== sample
+1
+---
+*
+=== test
+6
+##### 17
+=== title
+หัวลูกศรกระโดดทีละ k
+=== statement
+รับ n และ k พิมพ์หัวลูกศรชี้ขวาสูง 2n−1 แถว จำนวนดาวเริ่มที่ 1 แล้วเพิ่มทีละ k จนถึงแถวที่ n จากนั้นลดลงทีละ k กลับมาที่ 1
+
+Input: n k · Output: 2n−1 บรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+หาเลขแถวเสมือน: ขาขึ้น i ขาลง 2n-i แล้วดาว 1+(row-1)*k
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, k = 0, i = 0, j = 0, row = 0;
+    scanf("%d %d", &n, &k);
+    for (i = 1; i <= 2 * n - 1; i++) {
+        row = (i <= n) ? i : 2 * n - i;      /* ขาขึ้น 1..n แล้วขาลง n-1..1 */
+        for (j = 1; j <= 1 + (row - 1) * k; j++) { printf("*"); }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+3 2
+---
+*
+***
+*****
+***
+*
+=== sample
+4 1
+---
+*
+**
+***
+****
+***
+**
+*
+=== sample
+1 3
+---
+*
+=== test
+5 3
+=== test
+2 4
+##### 18
+=== title
+แยกหลักตัวเลข (รับจนเจอ −1)
+=== statement
+รับจำนวนเต็มไม่ติดลบไปเรื่อยๆ จนเจอ −1 แต่ละตัวพิมพ์จำนวนหลัก ผลรวมหลัก และเลขกลับหลัก (120 กลับเป็น 21) ระวังเคส 0 ต้องได้ 1 หลัก ถ้าตัวแรกเป็น −1 ให้พิมพ์ No data
+
+Input: ตัวเลขปิดท้ายด้วย -1 · Output: บรรทัดละตัวตามตัวอย่าง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ใช้ %10 ดึงหลักท้าย และ /10 ตัดออก ระวังเคส 0 และรีเซ็ตตัวแปรทุกตัวก่อนเริ่มตัวใหม่
+=== ref
+#include <stdio.h>
+
+int main() {
+    int x = 0, t = 0, digits = 0, sum = 0, rev = 0, count = 0;
+    while (1) {
+        scanf("%d", &x);
+        if (x == -1) { break; }
+        digits = 0;
+        sum = 0;
+        rev = 0;
+        if (x == 0) {
+            digits = 1;
+        }
+        for (t = x; t > 0; t = t / 10) {
+            digits++;
+            sum = sum + t % 10;
+            rev = rev * 10 + t % 10;
+        }
+        printf("%d -> Digits = %d, Sum = %d, Reverse = %d\n", x, digits, sum, rev);
+        count++;
+    }
+    if (count == 0) { printf("No data\n"); }
+    return 0;
+}
+=== sample
+1234 120 0 -1
+---
+1234 -> Digits = 4, Sum = 10, Reverse = 4321
+120 -> Digits = 3, Sum = 3, Reverse = 21
+0 -> Digits = 1, Sum = 0, Reverse = 0
+=== sample
+-1
+---
+No data
+=== test
+100000 7 -1
+=== test
+909 -1
+##### 19
+=== title
+ตรวจจำนวนเฉพาะหลายตัว
+=== statement
+รับ n แล้วรับจำนวนเต็ม n ตัว (≥ 0) บอกว่าแต่ละตัวเป็นจำนวนเฉพาะหรือไม่ แล้วนับจำนวนเฉพาะ จำไว้ว่า 0 และ 1 ไม่ใช่จำนวนเฉพาะ
+
+Input: n ตามด้วยตัวเลข n ตัว · Output: x is prime หรือ x is not prime ทีละตัว แล้ว Prime count = k
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+เริ่มถือว่าเป็นจำนวนเฉพาะ แล้วหักล้างเมื่อ x<2 หรือหารลงตัว
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, x = 0, d = 0, isPrime = 0, count = 0;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        scanf("%d", &x);
+        isPrime = 1;
+        if (x < 2) { isPrime = 0; }          /* 0 และ 1 ไม่ใช่จำนวนเฉพาะ */
+        for (d = 2; d * d <= x; d++) {
+            if (x % d == 0) { isPrime = 0; break; }
+        }
+        if (isPrime == 1) {
+            printf("%d is prime\n", x);
+            count++;
+        } else {
+            printf("%d is not prime\n", x);
+        }
+    }
+    printf("Prime count = %d\n", count);
+    return 0;
+}
+=== sample
+5
+1 2 9 17 0
+---
+1 is not prime
+2 is prime
+9 is not prime
+17 is prime
+0 is not prime
+Prime count = 2
+=== sample
+3
+97 91 4
+---
+97 is prime
+91 is not prime
+4 is not prime
+Prime count = 1
+=== test
+4
+3 25 49 2
+##### 20
+=== title
+จำนวนสมบูรณ์
+=== statement
+จำนวนสมบูรณ์คือจำนวนที่เท่ากับผลรวมตัวหารที่น้อยกว่าตัวมันเอง เช่น 6 = 1+2+3 รับ n พิมพ์จำนวนสมบูรณ์ตั้งแต่ 1 ถึง n คั่นด้วยช่องว่าง แล้วพิมพ์จำนวนที่พบ ถ้าไม่มีให้พิมพ์ None
+
+Input: n · Output: ตามตัวอย่าง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+บวกตัวหารทุกตัวที่น้อยกว่า i แล้วเทียบกับ i
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, d = 0, s = 0, count = 0;
+    scanf("%d", &n);
+    for (i = 2; i <= n; i++) {
+        s = 0;
+        for (d = 1; d < i; d++) {
+            if (i % d == 0) { s = s + d; }
+        }
+        if (s == i) {
+            if (count > 0) { printf(" "); }
+            printf("%d", i);
+            count++;
+        }
+    }
+    if (count == 0) {
+        printf("None\n");
+    } else {
+        printf("\nTotal = %d\n", count);
+    }
+    return 0;
+}
+=== sample
+500
+---
+6 28 496
+Total = 3
+=== sample
+5
+---
+None
+=== test
+6
+=== test
+10000
+##### 21
+=== title
+Fibonacci ดัดแปลง
+=== statement
+รับ a b n พจน์ที่ 1 คือ a พจน์ที่ 2 คือ b พจน์ถัดไป = พจน์ก่อนหน้า + 2 × พจน์ก่อนหน้านั้น พิมพ์ n พจน์แรกคั่นด้วยช่องว่าง แล้วพิมพ์ผลรวม
+
+Input: a b n · Output: บรรทัดพจน์ แล้ว Sum = s
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+เก็บสองพจน์ล่าสุดไว้ใน a, b แล้วเลื่อนไปทีละพจน์
+=== ref
+#include <stdio.h>
+
+int main() {
+    int a = 0, b = 0, n = 0, i = 0, t = 0, sum = 0;
+    scanf("%d %d %d", &a, &b, &n);
+    for (i = 1; i <= n; i++) {
+        if (i == 1) {
+            t = a;
+        } else if (i == 2) {
+            t = b;
+        } else {
+            t = b + 2 * a;        /* พจน์ใหม่ = ตัวก่อน + 2 x ตัวก่อนหน้านั้น */
+            a = b;
+            b = t;
+        }
+        if (i > 1) { printf(" "); }
+        printf("%d", t);
+        sum = sum + t;
+    }
+    printf("\nSum = %d\n", sum);
+    return 0;
+}
+=== sample
+1 1 6
+---
+1 1 3 5 11 21
+Sum = 42
+=== sample
+4 7 1
+---
+4
+Sum = 4
+=== sample
+2 3 2
+---
+2 3
+Sum = 5
+=== test
+1 2 10
+=== test
+3 1 5
+##### 22
+=== title
+ค.ร.น. ของ n จำนวน
+=== statement
+รับ n แล้วรับจำนวนเต็มบวก n ตัว (แต่ละตัวไม่เกิน 100, n ไม่เกิน 6) พิมพ์ ค.ร.น. ของทั้งหมด ใช้ ค.ร.น.(a,b) = a × b / ห.ร.ม.(a,b)
+
+Input: n ตามด้วยตัวเลข n ตัว · Output: LCM = x
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+lcm = lcm / gcd(lcm, x) * x (หารก่อนคูณ)
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, x = 0, a = 0, b = 0, t = 0;
+    long long lcm = 1;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        scanf("%d", &x);
+        a = (int)lcm;
+        b = x;
+        while (b != 0) {            /* หา ห.ร.ม. ของ lcm กับ x */
+            t = a % b;
+            a = b;
+            b = t;
+        }
+        lcm = lcm / a * x;          /* ค.ร.น. = a x b / ห.ร.ม. (หารก่อนคูณกันล้น) */
+    }
+    printf("LCM = %lld\n", lcm);
+    return 0;
+}
+=== sample
+3
+4 6 10
+---
+LCM = 60
+=== sample
+1
+7
+---
+LCM = 7
+=== sample
+4
+8 9 10 12
+---
+LCM = 360
+=== test
+2
+100 99
+=== test
+3
+5 5 5
+##### 23
+=== title
+ค่าเฉลี่ยและ SD (รับจนเจอ 0)
+=== statement
+รับจำนวนเต็มจนเจอ 0 พิมพ์จำนวนตัว ค่าเฉลี่ย และ SD ตามสูตร SD = √((Σx² − n·x̄²) / (n − 1)) ทศนิยม 2 ตำแหน่ง ถ้ามีตัวเดียวให้พิมพ์ SD = N/A ถ้าตัวแรกเป็น 0 ให้พิมพ์ No data (ใช้ sqrt จาก math.h)
+
+Input: ตัวเลขปิดท้ายด้วย 0 · Output: Count, Mean, SD
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+สะสมทั้ง Σx และ Σx² ในลูปเดียว แล้วคำนวณหลังจบลูป
+=== ref
+#include <stdio.h>
+#include <math.h>
+
+int main() {
+    int x = 0, n = 0;
+    double sum = 0, sumsq = 0, mean = 0, sd = 0;
+    while (1) {
+        scanf("%d", &x);
+        if (x == 0) { break; }
+        sum = sum + x;
+        sumsq = sumsq + x * x;
+        n++;
+    }
+    if (n == 0) {
+        printf("No data\n");
+    } else {
+        mean = sum / n;
+        printf("Count = %d\n", n);
+        printf("Mean = %.2f\n", mean);
+        if (n == 1) {
+            printf("SD = N/A\n");
+        } else {
+            sd = sqrt((sumsq - n * mean * mean) / (n - 1));
+            printf("SD = %.2f\n", sd);
+        }
+    }
+    return 0;
+}
+=== sample
+2 4 4 5 10 0
+---
+Count = 5
+Mean = 5.00
+SD = 3.00
+=== sample
+3 8 0
+---
+Count = 2
+Mean = 5.50
+SD = 3.54
+=== sample
+7 0
+---
+Count = 1
+Mean = 7.00
+SD = N/A
+=== sample
+0
+---
+No data
+=== test
+-4 -8 6 0
+=== test
+1 1 1 0
+##### 24
+=== title
+ภาษีขั้นบันได
+=== statement
+รับจำนวนคน n แล้วรับรายได้ของแต่ละคน คิดภาษีแบบขั้นบันได: ส่วนที่ไม่เกิน 150,000 ยกเว้น · ส่วน 150,001–300,000 คิด 5% · ส่วน 300,001–500,000 คิด 10% · ส่วนที่เกิน 500,000 คิด 20% (รายได้ 150,000 พอดีเสีย 0) พิมพ์ภาษีแต่ละคนและยอดรวม
+
+Input: n ตามด้วยรายได้ n ตัว · Output: Person i: x.xx แล้ว Total = x.xx
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+คิดภาษีเฉพาะส่วนที่เกินขั้นก่อนหน้า แล้วบวกภาษีเต็มของขั้นล่าง
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0;
+    double income = 0, tax = 0, total = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        scanf("%lf", &income);
+        if (income <= 150000) {
+            tax = 0;
+        } else if (income <= 300000) {
+            tax = (income - 150000) * 0.05;
+        } else if (income <= 500000) {
+            tax = 150000 * 0.05 + (income - 300000) * 0.10;
+        } else {
+            tax = 150000 * 0.05 + 200000 * 0.10 + (income - 500000) * 0.20;
+        }
+        printf("Person %d: %.2f\n", i, tax);
+        total = total + tax;
+    }
+    printf("Total = %.2f\n", total);
+    return 0;
+}
+=== sample
+4
+150000 200000 300000 600000
+---
+Person 1: 0.00
+Person 2: 2500.00
+Person 3: 7500.00
+Person 4: 47500.00
+Total = 57500.00
+=== sample
+2
+150001 500000
+---
+Person 1: 0.05
+Person 2: 27500.00
+Total = 27500.05
+=== test
+3
+0 300001 500001
+=== test
+1
+1000000
+##### 25
+=== title
+ค่าจอดรถ (รับจนเจอ 0)
+=== statement
+รับจำนวนนาทีที่จอดของรถแต่ละคันจนเจอ 0 ปัดเศษขึ้นเป็นชั่วโมง (61 นาที = 2 ชม.) ชั่วโมงแรกฟรี ชั่วโมงที่ 2–4 ชั่วโมงละ 20 บาท ตั้งแต่ชั่วโมงที่ 5 ชั่วโมงละ 50 บาท พิมพ์ผลแต่ละคัน จำนวนรถ และยอดรวม ถ้าตัวแรกเป็น 0 ให้พิมพ์ No car
+
+Input: นาทีปิดท้ายด้วย 0 · Output: ตามตัวอย่าง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ปัดขึ้นเป็นชั่วโมงด้วย (m+59)/60 หรือ ceil(m/60.0)
+=== ref
+#include <stdio.h>
+#include <math.h>
+
+int main() {
+    int m = 0, h = 0, fee = 0, cars = 0, total = 0;
+    while (1) {
+        scanf("%d", &m);
+        if (m == 0) { break; }
+        h = (int)ceil(m / 60.0);      /* ปัดเศษชั่วโมงขึ้น */
+        if (h <= 1) {
+            fee = 0;
+        } else if (h <= 4) {
+            fee = (h - 1) * 20;
+        } else {
+            fee = 3 * 20 + (h - 4) * 50;
+        }
+        cars++;
+        printf("Car %d: %d hours, %d baht\n", cars, h, fee);
+        total = total + fee;
+    }
+    if (cars == 0) {
+        printf("No car\n");
+    } else {
+        printf("Cars = %d\n", cars);
+        printf("Total = %d baht\n", total);
+    }
+    return 0;
+}
+=== sample
+45 61 240 241 0
+---
+Car 1: 1 hours, 0 baht
+Car 2: 2 hours, 20 baht
+Car 3: 4 hours, 60 baht
+Car 4: 5 hours, 110 baht
+Cars = 4
+Total = 190 baht
+=== sample
+0
+---
+No car
+=== sample
+60 600 0
+---
+Car 1: 1 hours, 0 baht
+Car 2: 10 hours, 360 baht
+Cars = 2
+Total = 360 baht
+=== test
+1 59 300 0
+=== test
+121 0
+##### 26
+=== title
+ตัว X
+=== statement
+รับ n พิมพ์ตัว X ขนาด n×n ด้วยดาวบนเส้นทแยงทั้งสองเส้น ห้ามมีช่องว่างท้ายบรรทัด (พิมพ์ถึงดาวตัวขวาสุดของแถวแล้วขึ้นบรรทัดใหม่)
+
+Input: n · Output: n บรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ดาวอยู่เมื่อ j == i หรือ j == n+1-i และหยุดพิมพ์ที่ดาวตัวขวาสุด
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0, last = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        last = (i > n + 1 - i) ? i : n + 1 - i;   /* ดาวตัวขวาสุดของแถวนี้ */
+        for (j = 1; j <= last; j++) {
+            if (j == i || j == n + 1 - i) {
+                printf("*");
+            } else {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+5
+---
+*   *
+ * *
+  *
+ * *
+*   *
+=== sample
+3
+---
+* *
+ *
+* *
+=== sample
+1
+---
+*
+=== test
+7
+=== test
+9
+##### 27
+=== title
+นาฬิกาทรายกลวง
+=== statement
+รับ n (เลขคี่) พิมพ์นาฬิกาทรายแบบข้อ 1 แต่แถวบนสุดและล่างสุดเต็ม ส่วนแถวอื่นมีดาวแค่ขอบซ้ายและขวา
+
+Input: n · Output: n บรรทัด ไม่มีช่องว่างท้ายบรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ใช้โครงนาฬิกาทราย แล้วพิมพ์ดาวเฉพาะขอบหรือแถวบนล่าง
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0, k = 0, w = 0;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        k = (i <= n / 2) ? i : n - 1 - i;   /* ช่องว่างหน้าแถว */
+        w = n - 2 * k;                      /* ความกว้างของแถว */
+        for (j = 0; j < k; j++) { printf(" "); }
+        for (j = 1; j <= w; j++) {
+            if (i == 0 || i == n - 1 || j == 1 || j == w) {
+                printf("*");
+            } else {
+                printf(" ");
+            }
+        }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+5
+---
+*****
+ * *
+  *
+ * *
+*****
+=== sample
+7
+---
+*******
+ *   *
+  * *
+   *
+  * *
+ *   *
+*******
+=== test
+1
+=== test
+3
+=== test
+9
+##### 28
+=== title
+หัวใจ
+=== statement
+รับ n (เลขคู่ ≥ 4) ส่วนบนคือก้อนดาว 2 ก้อนที่เริ่มกว้าง n/2 แล้วเพิ่มทีละ 2 ตราบที่ไม่เกิน n ก้อนซ้ายนำด้วยช่องว่าง ⌊(n−i)/2⌋ ช่อง และ 2 ก้อนห่างกัน n−i ช่อง (i คือความกว้างก้อน) ส่วนล่างคือสามเหลี่ยมกลับหัว n แถว แถวแรกกว้าง 2n−1 ดู pattern จากตัวอย่างแล้วเขียนให้ได้ผลตรงกันทุกตัวอักษร
+
+Input: n · Output: ตามตัวอย่าง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+แยกเป็นส่วนบน (2 ก้อน กว้างเพิ่มทีละ 2) กับส่วนล่าง (สามเหลี่ยมกลับหัว)
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0;
+    scanf("%d", &n);
+    /* ส่วนบน: 2 ก้อน แต่ละก้อนกว้างขึ้นทีละ 2 */
+    for (i = n / 2; i <= n; i = i + 2) {
+        for (j = 1; j < n - i; j = j + 2) { printf(" "); }
+        for (j = 1; j <= i; j++) { printf("*"); }
+        for (j = 1; j <= n - i; j++) { printf(" "); }
+        for (j = 1; j <= i; j++) { printf("*"); }
+        printf("\n");
+    }
+    /* ส่วนล่าง: สามเหลี่ยมกลับหัว */
+    for (i = n; i >= 1; i--) {
+        for (j = i; j < n; j++) { printf(" "); }
+        for (j = 1; j <= 2 * i - 1; j++) { printf("*"); }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+6
+---
+ ***   ***
+***** *****
+***********
+ *********
+  *******
+   *****
+    ***
+     *
+=== sample
+4
+---
+ **  **
+********
+*******
+ *****
+  ***
+   *
+=== test
+8
+=== test
+10
+##### 29
+=== title
+จองสนามแบด (โจทย์ยาว เขียนตามคำบอก)
+=== statement
+รับจำนวนการจอง n แต่ละบรรทัดมี ชื่อ (ไม่มีช่องว่าง) ประเภท (ตัวอักษร M สมาชิก หรือ G ทั่วไป) และจำนวนชั่วโมง สมาชิกชั่วโมงละ 120 บาท ทั่วไปชั่วโมงละ 150 บาท จองตั้งแต่ 3 ชั่วโมงลด 10% ถ้าประเภทไม่ใช่ M หรือ G ให้พิมพ์ ชื่อ = Invalid type และไม่นับรายการนั้น สุดท้ายพิมพ์ยอดรวม จำนวนการจองแบบสมาชิก และชื่อคนที่จ่ายมากที่สุด (ถ้าเท่ากันเอาคนแรก ถ้าไม่มีรายการที่ถูกต้องให้พิมพ์ -) ใช้ %s รับชื่อ (ไม่ใส่ &) และ strcpy เก็บชื่อ
+
+Input: n แล้ว n บรรทัด ชื่อ ประเภท ชั่วโมง · Output: ตามตัวอย่าง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+อ่านด้วย "%s %c %d" และเก็บชื่อคนจ่ายมากสุดด้วย strcpy เมื่อมากกว่า (ไม่ใช่ >=)
+=== ref
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    int n = 0, i = 0, hours = 0, members = 0, valid = 0;
+    char name[50] = "", type = ' ', top[50] = "-";
+    double price = 0, total = 0, maxPrice = 0;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        scanf("%s %c %d", name, &type, &hours);
+        valid = 1;
+        if (type == 'M') {
+            price = hours * 120;
+            members++;
+        } else if (type == 'G') {
+            price = hours * 150;
+        } else {
+            valid = 0;
+        }
+        if (valid == 0) {
+            printf("%s = Invalid type\n", name);
+        } else {
+            if (hours >= 3) { price = price * 0.9; }
+            printf("%s = %.2f\n", name, price);
+            total = total + price;
+            if (price > maxPrice) {
+                maxPrice = price;
+                strcpy(top, name);
+            }
+        }
+    }
+    printf("Total = %.2f\n", total);
+    printf("Members = %d\n", members);
+    printf("Top = %s\n", top);
+    return 0;
+}
+=== sample
+3
+Ploy M 2
+Ton G 3
+Beam M 4
+---
+Ploy = 240.00
+Ton = 405.00
+Beam = 432.00
+Total = 1077.00
+Members = 2
+Top = Beam
+=== sample
+2
+Kai X 2
+Nok G 1
+---
+Kai = Invalid type
+Nok = 150.00
+Total = 150.00
+Members = 0
+Top = Nok
+=== test
+1
+Aom Z 5
+=== test
+3
+A G 2
+B G 2
+C M 5

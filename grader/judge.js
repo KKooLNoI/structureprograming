@@ -39,6 +39,8 @@ function same(expected, actual, mode) {
     const a = tokens(expected), b = tokens(actual);
     return a.length === b.length && a.every((t, i) => t === b[i]);
   }
+  // exact = แบบห้องสอบ: ช่องว่างท้ายบรรทัดและการขึ้นบรรทัดท้ายต้องตรง
+  if (mode === 'exact') return expected.replace(/\r\n?/g, '\n') === actual.replace(/\r\n?/g, '\n');
   return normLines(expected) === normLines(actual);
 }
 

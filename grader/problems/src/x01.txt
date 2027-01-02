@@ -1,0 +1,505 @@
+##### 1
+=== title
+นาฬิกาทราย
+=== statement
+รับ n (เลขคี่) พิมพ์นาฬิกาทรายด้วย * แถวบนสุดและล่างสุดมีดาว n ดวง แถวกลางมี 1 ดวง
+
+Input: n 1 ตัว · Output: n บรรทัด ไม่มีช่องว่างท้ายบรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+แถวที่ i (นับจาก 0) มีช่องว่างหน้า k = i หรือ n-1-i แล้วแต่อยู่ครึ่งบนหรือล่าง ดาว n-2k ดวง
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0, k = 0, stars = 0;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        k = (i <= n / 2) ? i : n - 1 - i;
+        stars = n - 2 * k;
+        for (j = 0; j < k; j++) { printf(" "); }
+        for (j = 0; j < stars; j++) { printf("*"); }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+5
+---
+*****
+ ***
+  *
+ ***
+*****
+=== sample
+7
+---
+*******
+ *****
+  ***
+   *
+  ***
+ *****
+*******
+=== test
+1
+=== test
+3
+=== test
+11
+##### 2
+=== title
+รับจนเจอ 0 (Count/Sum/Average/Max/Min)
+=== statement
+รับจำนวนเต็มไปเรื่อยๆ จนเจอ 0 (ไม่นับ 0) พิมพ์จำนวนตัว ผลรวม ค่าเฉลี่ยทศนิยม 2 ตำแหน่ง ค่ามาก ค่าน้อย ถ้าตัวแรกเป็น 0 ให้พิมพ์ No data
+
+Input: จำนวนเต็มคั่นด้วยช่องว่าง ปิดท้ายด้วย 0 · Output: 5 บรรทัดตามตัวอย่าง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+เช็ค 0 ด้วย break ก่อนนับ และให้ตัวแรกเป็นค่าเริ่มต้นของ max/min
+=== ref
+#include <stdio.h>
+
+int main() {
+    int x = 0, count = 0, sum = 0, max = 0, min = 0;
+    while (1) {
+        scanf("%d", &x);
+        if (x == 0) { break; }
+        if (count == 0) { max = x; min = x; }
+        if (x > max) { max = x; }
+        if (x < min) { min = x; }
+        sum = sum + x;
+        count++;
+    }
+    if (count == 0) {
+        printf("No data\n");
+    } else {
+        printf("Count = %d\n", count);
+        printf("Sum = %d\n", sum);
+        printf("Average = %.2f\n", sum * 1.0 / count);
+        printf("Max = %d\n", max);
+        printf("Min = %d\n", min);
+    }
+    return 0;
+}
+=== sample
+4 8 15 -3 10 0
+---
+Count = 5
+Sum = 34
+Average = 6.80
+Max = 15
+Min = -3
+=== sample
+0
+---
+No data
+=== sample
+-7 -2 0
+---
+Count = 2
+Sum = -9
+Average = -4.50
+Max = -2
+Min = -7
+=== test
+5 0
+=== test
+-1 1 0
+=== test
+3 3 3 0
+##### 3
+=== title
+จำนวนเฉพาะ 2 ถึง n
+=== statement
+รับ n พิมพ์จำนวนเฉพาะตั้งแต่ 2 ถึง n คั่นด้วยช่องว่าง แล้วพิมพ์จำนวนที่พบ (1 ไม่ใช่จำนวนเฉพาะ)
+
+Input: n · Output: บรรทัดแรกเป็นจำนวนเฉพาะ บรรทัดสองเป็น Total = k
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ลองหารด้วย d ตั้งแต่ 2 จน d*d เกิน i และคุมช่องว่างด้วยตัวนับ
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, d = 0, isPrime = 0, total = 0;
+    scanf("%d", &n);
+    for (i = 2; i <= n; i++) {
+        isPrime = 1;
+        for (d = 2; d * d <= i; d++) {
+            if (i % d == 0) { isPrime = 0; break; }
+        }
+        if (isPrime == 1) {
+            if (total > 0) { printf(" "); }
+            printf("%d", i);
+            total++;
+        }
+    }
+    printf("\n");
+    printf("Total = %d\n", total);
+    return 0;
+}
+=== sample
+20
+---
+2 3 5 7 11 13 17 19
+Total = 8
+=== sample
+2
+---
+2
+Total = 1
+=== test
+3
+=== test
+100
+##### 4
+=== title
+ร้านค้า ส่วนลด + VAT
+=== statement
+รับ n แล้วรับราคา (ทศนิยม) กับจำนวนชิ้น n ชุด รวมเงิน ถ้ายอด ตั้งแต่ 1000 ลด 10% ตั้งแต่ 500 ลด 5% ต่ำกว่านั้นไม่ลด แล้วคิด VAT 7% จากยอดหลังลด
+
+Input: n ตามด้วย ราคา จำนวน n คู่ · Output: Total, Discount, VAT, Net ทศนิยม 2 ตำแหน่ง
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+เช็คยอด 1000 ก่อน 500 แล้วคิด VAT จากยอดหลังหักส่วนลด
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, qty = 0;
+    double price = 0, total = 0, discount = 0, vat = 0, net = 0;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        scanf("%lf %d", &price, &qty);
+        total = total + price * qty;
+    }
+    if (total >= 1000) {
+        discount = total * 0.10;
+    } else if (total >= 500) {
+        discount = total * 0.05;
+    } else {
+        discount = 0;
+    }
+    vat = (total - discount) * 0.07;
+    net = total - discount + vat;
+    printf("Total = %.2f\n", total);
+    printf("Discount = %.2f\n", discount);
+    printf("VAT = %.2f\n", vat);
+    printf("Net = %.2f\n", net);
+    return 0;
+}
+=== sample
+3 120 2 45.5 4 99 3
+---
+Total = 719.00
+Discount = 35.95
+VAT = 47.81
+Net = 730.86
+=== sample
+1 500 1
+---
+Total = 500.00
+Discount = 25.00
+VAT = 33.25
+Net = 508.25
+=== sample
+2 100 1 50 2
+---
+Total = 200.00
+Discount = 0.00
+VAT = 14.00
+Net = 214.00
+=== test
+1 999.99 1
+=== test
+1 1000 1
+##### 5
+=== title
+พีระมิดตัวเลข
+=== statement
+รับ n แถวที่ i พิมพ์ตัวเลข 1 ถึง i แล้วไล่กลับลงมาถึง 1
+
+Input: n · Output: n บรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+ใช้ลูปนับขึ้น 1..i แล้วต่อด้วยลูปนับลง i-1..1
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        for (j = 1; j <= i; j++) { printf("%d", j); }
+        for (j = i - 1; j >= 1; j--) { printf("%d", j); }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+4
+---
+1
+121
+12321
+1234321
+=== sample
+1
+---
+1
+=== test
+9
+##### 6
+=== title
+ว่าวขอบ (hollow diamond)
+=== statement
+รับ n (เลขคี่) พิมพ์ว่าวกลวงด้วย * สูง n แถว
+
+Input: n · Output: n บรรทัด ไม่มีช่องว่างท้ายบรรทัด
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+หาช่องว่างหน้าดาวแรกจากระยะห่างจากแถวกลาง แถวบนสุดและล่างสุดมีดาวเดียว
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, j = 0, k = 0, mid = 0;
+    scanf("%d", &n);
+    mid = n / 2;
+    for (i = 0; i < n; i++) {
+        k = (i <= mid) ? mid - i : i - mid;   /* ช่องว่างหน้าดาวตัวแรก */
+        for (j = 0; j < k; j++) { printf(" "); }
+        printf("*");
+        if (i != 0 && i != n - 1) {
+            for (j = 0; j < n - 2 - 2 * k; j++) { printf(" "); }
+            printf("*");
+        }
+        printf("\n");
+    }
+    return 0;
+}
+=== sample
+5
+---
+  *
+ * *
+*   *
+ * *
+  *
+=== sample
+7
+---
+   *
+  * *
+ *   *
+*     *
+ *   *
+  * *
+   *
+=== sample
+1
+---
+*
+=== test
+3
+=== test
+11
+##### 7
+=== title
+ห.ร.ม. ของ n จำนวน
+=== statement
+รับ n แล้วรับจำนวนเต็มบวก n ตัว พิมพ์ ห.ร.ม. ของทั้งหมด
+
+Input: n ตามด้วยตัวเลข n ตัว · Output: GCD = g
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+หา ห.ร.ม. ทีละคู่ด้วยวิธีของยุคลิด: g = gcd(g, x)
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, x = 0, g = 0, a = 0, b = 0, t = 0;
+    scanf("%d", &n);
+    for (i = 0; i < n; i++) {
+        scanf("%d", &x);
+        if (i == 0) {
+            g = x;
+        } else {
+            a = g;
+            b = x;
+            while (b != 0) {
+                t = a % b;
+                a = b;
+                b = t;
+            }
+            g = a;
+        }
+    }
+    printf("GCD = %d\n", g);
+    return 0;
+}
+=== sample
+4
+12 18 24 30
+---
+GCD = 6
+=== sample
+3
+7 13 5
+---
+GCD = 1
+=== sample
+1
+9
+---
+GCD = 9
+=== test
+2
+100 75
+=== test
+3
+8 8 8
+##### 8
+=== title
+เกรดจนเจอ 0
+=== statement
+รับคะแนนไปเรื่อยๆ จนเจอ 0 นับคนที่ได้ A (80 ขึ้นไป) B (70–79) C (60–69) F (ต่ำกว่า 60) แล้วพิมพ์คะแนนสูงสุด ถ้าตัวแรกเป็น 0 ให้พิมพ์ No data
+
+Input: คะแนนปิดท้ายด้วย 0 · Output: A, B, C, F, Max
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+เช็คช่วงคะแนนจากสูงไปต่ำด้วย else if
+=== ref
+#include <stdio.h>
+
+int main() {
+    int s = 0, a = 0, b = 0, c = 0, f = 0, max = 0, count = 0;
+    while (1) {
+        scanf("%d", &s);
+        if (s == 0) { break; }
+        if (count == 0 || s > max) { max = s; }
+        if (s >= 80) {
+            a++;
+        } else if (s >= 70) {
+            b++;
+        } else if (s >= 60) {
+            c++;
+        } else {
+            f++;
+        }
+        count++;
+    }
+    if (count == 0) {
+        printf("No data\n");
+    } else {
+        printf("A = %d\nB = %d\nC = %d\nF = %d\n", a, b, c, f);
+        printf("Max = %d\n", max);
+    }
+    return 0;
+}
+=== sample
+85 72 64 50 91 78 0
+---
+A = 2
+B = 2
+C = 1
+F = 1
+Max = 91
+=== sample
+0
+---
+No data
+=== sample
+80 70 60 59 0
+---
+A = 1
+B = 1
+C = 1
+F = 1
+Max = 80
+=== test
+100 0
+=== test
+59 10 0
+##### 9
+=== title
+ค่าน้ำขั้นบันได
+=== statement
+รับจำนวนลูกค้า n แล้วรับหน่วยน้ำของแต่ละคน 10 หน่วยแรกหน่วยละ 5 บาท หน่วยที่ 11–20 หน่วยละ 8 บาท เกิน 20 หน่วยละ 12 บาท พิมพ์ค่าน้ำแต่ละคนและยอดรวม
+
+Input: n ตามด้วยหน่วยน้ำ n ตัว · Output: Customer i: x.xx ทีละคน แล้ว Total = x.xx
+
+ตรวจแบบห้องสอบ: ทุกบรรทัดต้องจบด้วยการขึ้นบรรทัดใหม่ และห้ามมีช่องว่างเกินท้ายบรรทัด
+=== options
+compare=exact
+=== hint
+แยก 3 ช่วง แต่ละช่วงคิดเฉพาะหน่วยที่เกินช่วงก่อนหน้า
+=== ref
+#include <stdio.h>
+
+int main() {
+    int n = 0, i = 0, u = 0;
+    double bill = 0, total = 0;
+    scanf("%d", &n);
+    for (i = 1; i <= n; i++) {
+        scanf("%d", &u);
+        if (u <= 10) {
+            bill = u * 5;
+        } else if (u <= 20) {
+            bill = 10 * 5 + (u - 10) * 8;
+        } else {
+            bill = 10 * 5 + 10 * 8 + (u - 20) * 12;
+        }
+        printf("Customer %d: %.2f\n", i, bill);
+        total = total + bill;
+    }
+    printf("Total = %.2f\n", total);
+    return 0;
+}
+=== sample
+3
+8 15 25
+---
+Customer 1: 40.00
+Customer 2: 90.00
+Customer 3: 190.00
+Total = 320.00
+=== sample
+3
+10 20 21
+---
+Customer 1: 50.00
+Customer 2: 130.00
+Customer 3: 142.00
+Total = 322.00
+=== test
+2
+0 11
+=== test
+1
+100

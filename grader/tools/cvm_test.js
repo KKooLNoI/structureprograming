@@ -1,7 +1,7 @@
 // ทดสอบ cvm.js: รันโค้ดเฉลยทุกข้อในตัวจำลอง แล้วเทียบ output กับ data.json  (node tools/cvm_test.js)
 const fs=require('fs');process.chdir(__dirname);const {VM,CError}=require('../public/cvm.js');
 const data=JSON.parse(fs.readFileSync('../problems/data.json'));
-const src={}; for(const f of fs.readdirSync('../problems/src')) if(/^[wap]\d+\.txt$/.test(f)) src[f.slice(0,-4)]=fs.readFileSync('../problems/src/'+f,'utf8');
+const src={}; for(const f of fs.readdirSync('../problems/src')) if(/^[wapx]\d+\.txt$/.test(f)) src[f.slice(0,-4)]=fs.readFileSync('../problems/src/'+f,'utf8');
 function ref(id){const [m,no]=id.split('-');const blk=src[m].split(/^##### /m).find(b=>b.split('\n')[0].trim()===no);const mm=/=== ref\n([\s\S]*?)\n=== /.exec(blk);return mm[1];}
 const norm=s=>s.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\s+$/,'');
 let ok=0,bad=0,unsup=0;const fails={};
