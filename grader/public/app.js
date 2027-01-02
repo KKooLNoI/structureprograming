@@ -309,8 +309,26 @@ async function openProblem(id) {
   code.addEventListener('input', changed);
   code.addEventListener('scroll', () => { gutter.scrollTop = code.scrollTop; });
   const PAIRS = { '(': ')', '[': ']', '{': '}' };
+  // คุมดำแล้วพิมพ์ / (หรือ //) หรือกด Ctrl+/ : ใส่ // หน้าทุกบรรทัดที่เลือก ทำซ้ำอีกครั้งเพื่อเอาออก
+  let slashAt = 0, slashSel = '';
+  const toggleComment = () => {
+    const a = code.selectionStart, b = code.selectionEnd, v = code.value;
+    const ls = v.lastIndexOf('\n', a - 1) + 1;
+    let le = v.indexOf('\n', b > a && v[b - 1] === '\n' ? b - 1 : b);
+    if (le < 0) le = v.length;
+    const rows = v.slice(ls, le).split('\n'), used = rows.filter(r => r.trim());
+    if (!used.length) return;
+    const off = used.every(r => /^\s*\/\//.test(r));
+    const pad = Math.min(...used.map(r => /^[ \t]*/.exec(r)[0].length));
+    const out = rows.map(r => !r.trim() ? r : off ? r.replace(/^(\s*)\/\/ ?/, '$1') : r.slice(0, pad) + '// ' + r.slice(pad)).join('\n');
+    code.setRangeText(out, ls, le);
+    code.setSelectionRange(ls, ls + out.length);
+    slashSel = ls + ':' + (ls + out.length);
+    changed();
+  };
   code.addEventListener('keydown', e => {
     const a = code.selectionStart, b = code.selectionEnd, v = code.value;
+    if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); toggleComment(); return; }
     if (e.key === 'Tab') { e.preventDefault(); code.setRangeText('    ', a, b, 'end'); changed(); }
     else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submit(); }
     else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
@@ -333,6 +351,16 @@ async function openProblem(id) {
     const a = code.selectionStart, b = code.selectionEnd, v = code.value;
     if (e.inputType === 'deleteContentBackward' && a === b && /["']/.test(v[a - 1] || '') && v[a] === v[a - 1] && v[a - 2] !== '\\') {
       e.preventDefault(); code.setRangeText('', a - 1, a + 1, 'end'); changed(); return;
+    }
+    if (e.inputType === 'insertText' && (e.data === '/' || e.data === '//') && a !== b) {
+      // เลือกตัวอักษรเดียวไว้แล้วพิมพ์ / = แทนที่ตามปกติ (เช่น เปลี่ยน * เป็น /)
+      if (b - a < 2) return;
+      e.preventDefault();
+      // / ตัวที่สองของ "//" ที่พิมพ์ติดกันไม่ทำซ้ำ
+      const again = slashSel === a + ':' + b && Date.now() - slashAt < 1500;
+      slashAt = again ? 0 : Date.now();
+      if (!again) toggleComment();
+      return;
     }
     if (e.inputType !== 'insertText' || !/^["'“”‘’]$/.test(e.data || '')) return;
     e.preventDefault();
