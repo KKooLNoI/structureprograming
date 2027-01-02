@@ -276,7 +276,8 @@ async function openProblem(id) {
     <div class="card" id="paneCode" ${judgeOn ? '' : 'hidden'}>
       <div class="drop" id="drop">ลากไฟล์ <b>.c</b> มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
       <input type="file" id="file" accept=".c,text/plain" hidden>
-      <div class="editor"><pre class="gutter" id="gutter">1</pre><textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" placeholder="เขียนหรือวางโค้ด C ที่นี่ แล้วกด ส่งตรวจ (Ctrl+Enter)"></textarea></div>
+      <div class="editor"><pre class="gutter" id="gutter">1</pre><textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" placeholder="เขียนหรือวางโค้ด C ที่นี่ แล้วกด ส่งตรวจ (Ctrl+Enter)"></textarea></div>
+      ${keybarHtml()}
       <div class="row"><button class="go" id="submit">ส่งตรวจ</button><button class="ghost" id="reset">ล้างโค้ด</button><span class="fname" id="fname"></span></div>
     </div>
     <div id="result"></div>
@@ -373,6 +374,32 @@ async function openProblem(id) {
     else { code.setRangeText(q + q, a, b); code.setSelectionRange(a + 1, a + 1); }
     changed();
   });
+  // ปุ่มสัญลักษณ์สำหรับ iPhone / iPad (กดแล้วแป้นพิมพ์ไม่หุบ)
+  const typeKey = k => {
+    const a = code.selectionStart, b = code.selectionEnd, v = code.value;
+    const put = (text, caret) => { code.setRangeText(text, a, b, 'end'); if (caret != null) code.setSelectionRange(caret, caret); };
+    if (k === 'left' || k === 'right') { const p = k === 'left' ? (a === b ? Math.max(0, a - 1) : a) : (a === b ? Math.min(v.length, b + 1) : b); code.setSelectionRange(p, p); return; }
+    if (k === '//') { if (a !== b) { toggleComment(); return; } put('// '); }
+    else if (k === 'tab') put('    ');
+    else if (PAIRS[k] && a === b) put(k + PAIRS[k], a + 1);
+    else if (/^[)\]}"']$/.test(k) && a === b && v[a] === k && v[a - 1] !== '\\') { code.setSelectionRange(a + 1, a + 1); return; }
+    else if (k === '"' || k === "'") {
+      if (a !== b) { put(k + v.slice(a, b) + k); code.setSelectionRange(a + 1, b + 1); }
+      else if (v[a - 1] === '\\') put(k); else put(k + k, a + 1);
+    } else put(k);
+    changed();
+  };
+  const bar = $('#keybar');
+  bar.addEventListener('mousedown', e => e.preventDefault()); // ไม่ให้ textarea เสียโฟกัส
+  bar.addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    const k = btn.dataset.k;
+    if (k === 'done') { code.blur(); return; }
+    if (k === 'run') { code.blur(); submit(); return; }
+    code.focus({ preventScroll: true }); typeKey(k);
+  });
+  code.addEventListener('focus', () => setTimeout(() => fitKeyboard(true), 350));
+  code.addEventListener('blur', () => setTimeout(fitKeyboard, 150));
   lines();
   const load = f => {
     if (!f) return;
@@ -437,6 +464,24 @@ function perfHtml(r, src) {
   } catch (e) { h += '<div>📈 Big O: วิเคราะห์โค้ดรูปแบบนี้อัตโนมัติไม่ได้</div>'; }
   return h + '</div>';
 }
+
+const KEYS = [['tab', '⇥'], ['{'], ['}'], ['('], [')'], [';'], ['"'], ['='], ['<'], ['>'], ['+'], ['-'], ['*'], ['/'], ['%'], ['&'], ['|'], ['!'], ['['], [']'], ["'"], ['#'], [','], ['\\n'], ['//'], ['left', '◀'], ['right', '▶']];
+function keybarHtml() {
+  return `<div class="keybar" id="keybar"><div class="keys">${KEYS.map(([k, t]) => `<button type="button" data-k="${esc(k)}" aria-label="${esc(t || k)}">${esc(t || k)}</button>`).join('')}</div><div class="kact"><button type="button" data-k="run" class="krun">ส่งตรวจ</button><button type="button" data-k="done" aria-label="ปิดแป้นพิมพ์">✓</button></div></div>`;
+}
+// แป้นพิมพ์บนจอเปิดอยู่: ให้แถบปุ่มลอยเหนือแป้น และย่อช่องโค้ดให้พอดีจอ
+function fitKeyboard(scroll) {
+  const bar = $('#keybar'), code = $('#code'), vv = window.visualViewport;
+  if (!bar || !code || !vv) return;
+  const open = document.activeElement === code && matchMedia('(pointer:coarse)').matches && window.innerHeight - vv.height > 120;
+  bar.classList.toggle('float', open);
+  document.body.classList.toggle('kb', open); // เผื่อที่ด้านล่างให้เลื่อนช่องโค้ดขึ้นไปบนสุดได้
+  const box = code.parentElement, head = document.querySelector('header').offsetHeight;
+  box.style.setProperty('--eh', open ? Math.max(100, vv.height - bar.offsetHeight - head - 10) + 'px' : '');
+  if (open) { bar.style.top = (vv.offsetTop + vv.height - bar.offsetHeight) + 'px'; if (scroll === true) box.scrollIntoView({ block: 'start' }); }
+  else bar.style.top = '';
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', () => fitKeyboard(true)); visualViewport.addEventListener('scroll', () => fitKeyboard()); }
 
 function renderResult(r, src) {
   const cls = r.verdict === 'AC' ? 'AC' : r.verdict === 'RULE' ? 'RULE' : 'bad';

@@ -274,6 +274,35 @@ details.sol pre{max-height:420px;background:var(--panel);border:1px solid var(--
 .brow.me{border-color:var(--brand);background:var(--brandsoft)}.brow .rk{width:34px;text-align:center;font-weight:800;font-size:17px}
 .ppanel{margin-top:12px}.pcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.pcols{grid-template-columns:1fr}}
 .ppanel .pl{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px;border-bottom:1px dashed var(--line)}.ppanel small{color:var(--mute)}.ppanel .none{color:var(--mute);font-size:13px;padding:6px 0}
+.keybar{display:none}
+@media(pointer:coarse){
+  .keybar{display:block;margin-top:8px}
+  .keys{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .keybar button{flex:none;min-width:42px;height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:600 17px ui-monospace,Menlo,monospace;touch-action:manipulation}
+  .keybar button:active{background:var(--brandsoft)}
+  .kact{display:none;gap:8px;margin-top:4px}.kact button{flex:1;font:600 15px inherit;height:40px}
+  .kact .krun{background:var(--brand);border-color:var(--brand);color:#fff}
+  .keybar.float{position:fixed;left:0;right:0;z-index:40;margin:0;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line)}
+  .keybar.float{display:flex;gap:6px;align-items:center}
+  .keybar.float .keys{flex:1;flex-wrap:nowrap;overflow-x:auto;padding:0;min-width:0}
+  .keybar.float .kact{display:flex;flex:none;margin:0}
+  .keybar.float .kact button{flex:none;padding:0 10px;height:44px}
+  body.kb main{padding-bottom:80vh}
+  .editor textarea,.editor .gutter,textarea.pout,.acform input,#q{font-size:16px!important;line-height:1.5!important}
+  .editor .gutter{height:var(--eh,55vh);min-width:38px;padding-left:4px;padding-right:6px}
+  .editor textarea{height:var(--eh,55vh);padding-left:8px}
+  button.go,.ghost,.tab{min-height:44px}
+}
+@media(pointer:coarse) and (min-width:700px){.keys{flex-wrap:wrap;overflow:visible}}
+@media(max-width:1000px){
+  header{gap:8px;padding:8px 12px}#stat{display:none}
+  .nav{margin-left:0}.nav button span{display:none}.gm .xpbar{display:none}.gm{white-space:nowrap}
+}
+@media(max-width:480px){
+  header{gap:4px;padding:6px 8px}.brand{display:none}
+  .nav{margin-left:0;gap:0}.nav button{padding:8px 6px}
+  .gm .lvn{white-space:nowrap}
+}
 </style>
 </head>
 <body>
